@@ -1,0 +1,239 @@
+# Fluid CSS — Especificación v0.2
+
+> **Nombre provisional:** Fluid CSS  
+> **Propósito:** Micro-framework CSS independiente, *container-first* y guiado por curvas para tipografía, *leading*, *tracking* y *spacing* fluidos, sin JavaScript en runtime y sin dependencia de Tailwind ni preprocesadores.
+
+---
+
+## 1. Principios de diseño
+
+1. **Independiente y CSS puro:** Cero dependencias externas, cero JavaScript en runtime. Funciona en cualquier proyecto (HTML estático, Astro, React, Vue, Svelte, etc.).
+2. **Container-first (`cqi`):** Todo el motor usa unidades de contenedor (`cqi`). Si un elemento no tiene un contenedor ancestro declarado, `cqi` cae automáticamente al viewport (`svi`). Un mismo sistema gobierna tanto páginas completas como componentes aislados (cards, sidebars, modales).
+3. **Guiado por curvas (con `linear` incluido):** La interpolación entre el tamaño mínimo y máximo sigue presets de curvas matemáticas en CSS puro (`editorial`, `linear`, `ease-out`, `ease-in`, `ease-in-out`, `dramatic`) más el exponente ajustable `--fluid-curve-power`.
+4. **Holístico (no solo `font-size`):** Un único progreso fluido gobierna `font-size`, `line-height` (leading), `letter-spacing` (tracking), `padding`, `gap` y ritmo vertical.
+5. **Accesible por defecto (WCAG 1.4.4):** Los tamaños finales se expresan en `rem` y el ancho del contenedor se normaliza contra `1rem`, garantizando que el zoom del navegador al 200% escale el texto correctamente.
+6. **Cascada predecible:** Organizado en `@layer` explícitos para poder sobrescribir cualquier regla sin `!important`.
+
+---
+
+## 2. Arquitectura de capas (`@layer`)
+
+```css
+@layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.utilities;
+```
+
+> **Importante sobre CSS Cascade Layers:** Cualquier reset global del proyecto (`* { margin: 0; }`) **debe ir dentro de `@layer reset`** (antes de `fluid.*`). Un reset sin `@layer` siempre tiene mayor prioridad que cualquier regla dentro de `@layer` y anularía `.flow` y las utilidades de spacing.
+
+| Archivo | Capa | Responsabilidad |
+| :--- | :--- | :--- |
+| `fluid.config.css` | `fluid.config` | Tokens editables por proyecto (rangos, curva por defecto, base, ratios y Variable Fonts). |
+| `fluid.engine.css` | `fluid.engine` | Cálculo de `--_t`/`--_e` con `tan(atan2())`, familias de curvas matemáticas (`pow()`, smoothstep, smootherstep), presets `data-curve` y `[data-fluid]`. |
+| `fluid.type.css` | `fluid.type` | Escala modular fluida (`step -2` a `5`), roles compuestos y ejes de Variable Fonts opt-in (`.vf-wght`, `.vf-opsz`). |
+| `fluid.space.css` | `fluid.space` | Escala espacial fluida, pares asimétricos (`s-l`, `m-xl`, etc.) y ritmo vertical (`.flow` con `lh`). |
+| `fluid.layout.css` | `fluid.layout` | Primitivas intrínsecas (`.container-page`, `.stack`, `.cluster`, `.grid-fluid`, `.measure`). |
+| `fluid.utilities.css` | `fluid.utilities` | Utilidades de padding/margin direccionales (`.p-*`, `.pt-*`, `.pb-*`, `.mt-*`, `.mb-*`), `.gap-*` y `.flow-*`. |
+| `fluid.css` | *(entrypoint)* | Importa las capas en el orden correcto. |
+
+---
+
+## 3. El Motor Matemático (`fluid.engine`)
+
+### 3.1. Progreso normalizado (`--_t`)
+
+Cada contexto fluido define un rango en **unidades `rem` sin unidad** (para facilitar aritmética):
+- `--fluid-min-w`: ancho mínimo donde el progreso es `0` (default global: `20` = `320px`).
+- `--fluid-max-w`: ancho máximo donde el progreso es `1` (default global: `80` = `1280px`).
+
+El ancho actual del contenedor en `rem` se obtiene en CSS puro como número adimensional usando trigonometría CSS:
+
+```css
+--_w: tan(atan2(100cqi, 1rem));
+--_t: clamp(
+  0,
+  (var(--_w) - var(--fluid-min-w)) / (var(--fluid-max-w) - var(--fluid-min-w)),
+  1
+);
+```
+
+### 3.2. Aplicación de la curva (`--_e`) — Motor Matemático Puro
+
+En lugar de usar `@keyframes` + `animation-delay` (que se rompe ante resets de `prefers-reduced-motion` o animaciones CSS en hijos de `[data-fluid]`), el motor calcula `--_e` directamente con funciones matemáticas CSS (`pow()` y polinomios *smoothstep* / *smootherstep*):
+
+```css
+--_e-out: calc(1 - pow(1 - var(--_t), var(--fluid-curve-power, 1.65)));
+--_e-in:  pow(var(--_t), var(--fluid-curve-power, 2.2));
+--_e-s:   calc(var(--_t) * var(--_t) * (3 - 2 * var(--_t)));
+--_e-q:   calc(var(--_t) * var(--_t) * var(--_t) * (var(--_t) * (var(--_t) * 6 - 15) + 10));
+```
+
+#### Presets de curvas incluidos
+
+| Preset (`data-curve`) | Fórmula | Comportamiento |
+| :--- | :--- | :--- |
+| `linear` | `t` (`power: 1`) | Crecimiento constante (equivalente a `clamp()` clásico / Utopia). |
+| `editorial` *(default)* | `1 - (1 - t)^1.65` | Ease-out equilibrado (~68% a mitad de rango; sigue creciendo entre tablet y desktop). |
+| `ease-out` | `1 - (1 - t)^2.4` | Arranca rápido en pantallas pequeñas y frena en desktop. |
+| `ease-in` | `t^2.2` | Se mantiene compacto en móvil y acelera en contenedores amplios. |
+| `ease-in-out` | `t²(3 - 2t)` | Curva en S suave (*smoothstep*) en ambos extremos. |
+| `dramatic` | `t³(t(6t - 15) + 10)` | Curva en S pronunciada (*smootherstep*). |
+
+> **Nota sobre `@property --_e`:** Se conserva únicamente para que `--_e` resuelva como `<number>` legible en DevTools y telemetría (`getComputedStyle`); el motor matemático no depende de `@property` para calcular las escalas.
+
+### 3.3. Regla crítica de Container Queries (`[data-fluid]`)
+
+En CSS, un elemento con `container-type: inline-size` **no puede consultar su propio tamaño con `cqi`**; sus unidades `cqi` consultan al contenedor ancestro.
+
+Por ello, el motor separa dos roles:
+1. **El contenedor (`[data-fluid]`):** Declara `container-type: inline-size` y define su configuración (`--fluid-min-w`, `--fluid-max-w`, `data-curve` o `--fluid-curve-power`).
+2. **Los hijos directos (`[data-fluid] > *`):** Evalúan `--_w`, `--_t` y `--_e` usando el `100cqi` del padre `[data-fluid]`.
+
+```html
+<!-- El contenedor declara el contexto -->
+<article class="card" data-fluid style="--fluid-min-w: 18; --fluid-max-w: 44;">
+  <!-- El hijo directo (o wrapper interno) recibe el --_e calculado del ancho de .card -->
+  <div class="card-body">
+    <h2 class="type-h2">Título fluido</h2>
+    <p class="type-body">Texto fluido según el ancho de la card.</p>
+  </div>
+</article>
+```
+
+> **Sin conflictos de animación:** Como el motor no usa `animation` ni `@keyframes`, los hijos de `[data-fluid]` pueden usar cualquier animación CSS libremente y el escalado es 100% inmune a resets de `prefers-reduced-motion`.
+
+### 3.4. Fórmula de interpolación universal
+
+Cualquier propiedad del sistema se calcula con:
+
+```css
+/* Interpolación entre --min y --max usando el progreso con curva --_e */
+calc(var(--min) + (var(--max) - var(--min)) * var(--_e))
+```
+
+---
+
+## 4. Sistema Tipográfico (`fluid.type`)
+
+### 4.1. Escala modular calculada en CSS puro
+
+En lugar de hardcodear 8 pares de tamaños, la escala se deriva de **4 tokens** usando `pow()`:
+
+```css
+:root {
+  --type-base-min: 1rem;      /* 16px en min-w */
+  --type-base-max: 1.125rem;  /* 18px en max-w */
+  --type-ratio-min: 1.15;     /* Escala más cerrada en móvil / cards pequeñas */
+  --type-ratio-max: 1.25;     /* Escala más expresiva en desktop / cards anchas */
+}
+```
+
+Para cualquier paso `n` (`-2, -1, 0, 1, 2, 3, 4, 5`):
+- `min(n) = var(--type-base-min) * pow(var(--type-ratio-min), n)`
+- `max(n) = var(--type-base-max) * pow(var(--type-ratio-max), n)`
+- `font-size(n) = calc(min(n) + (max(n) - min(n)) * var(--_e))`
+
+### 4.2. Roles tipográficos compuestos
+
+Cada rol agrupa **tamaño + leading inverso + tracking**, todos impulsados por `--_e`:
+
+| Clase | Paso | `line-height` (min → max) | `letter-spacing` (min → max) | Uso típico |
+| :--- | :---: | :---: | :---: | :--- |
+| `.type-display` | `5` | `1.15 → 1.02` | `-0.015em → -0.04em` | Heroes, titulares editoriales |
+| `.type-h1` | `4` | `1.20 → 1.08` | `-0.01em → -0.03em` | Título principal de página |
+| `.type-h2` | `3` | `1.25 → 1.12` | `-0.005em → -0.02em` | Secciones / títulos de card grande |
+| `.type-h3` | `2` | `1.30 → 1.18` | `0em → -0.015em` | Subsecciones |
+| `.type-h4` | `1` | `1.35 → 1.25` | `0em → -0.01em` | Encabezados menores |
+| `.type-body` | `0` | `1.60 → 1.50` | `0em → 0em` | Párrafos y cuerpo principal |
+| `.type-sm` | `-1` | `1.50 → 1.45` | `0.005em → 0em` | Metadatos, subtítulos |
+| `.type-xs` | `-2` | `1.45 → 1.40` | `0.02em → 0.01em` | Etiquetas, captions |
+
+*(Opcionalmente, si se usan Variable Fonts, el mismo `--_e` puede modular `font-variation-settings` como `opsz` o `wght`.)*
+
+---
+
+## 5. Sistema Espacial (`fluid.space`)
+
+### 5.1. Escala base fluida
+
+Derivada de `--space-base-min` (`1rem`) y `--space-base-max` (`1.25rem`):
+
+| Token | Multiplicador | Uso típico |
+| :--- | :---: | :--- |
+| `--space-3xs` | `0.25×` | Separación mínima (icono-texto) |
+| `--space-2xs` | `0.5×` | Padding compacto de badges/inputs |
+| `--space-xs` | `0.75×` | Gaps pequeños |
+| `--space-s` | `1×` | Padding base de elementos |
+| `--space-m` | `1.5×` | Padding de cards, separación estándar |
+| `--space-l` | `2×` | Separación entre bloques |
+| `--space-xl` | `3×` | Margen de secciones medianas |
+| `--space-2xl` | `4×` | Padding de secciones amplias |
+| `--space-3xl` | `6×` | Espaciado editorial / heroes |
+
+### 5.2. Pares asimétricos (saltos fluidos)
+
+Para casos donde un espacio debe ser compacto en contenedores estrechos pero muy generoso en contenedores anchos:
+- `--space-s-l`: interpola de `s (min)` a `l (max)` con `--_e`
+- `--space-m-xl`: interpola de `m (min)` a `xl (max)` con `--_e`
+- `--space-l-2xl`: interpola de `l (min)` a `2xl (max)` con `--_e`
+
+### 5.3. Ritmo vertical ligado a la tipografía (`lh`)
+
+Utilidad `.flow` para mantener ritmo vertical proporcional a la altura de línea actual:
+
+```css
+.flow > * + * {
+  margin-block-start: var(--flow-space, 1lh);
+}
+```
+
+---
+
+## 6. API y Ergonomía de Uso
+
+### Contexto global (Viewport)
+Sin agregar atributos extra, `:root` actúa como contexto fluido usando `100svi` (`cqi` sin contenedor).
+
+### Contexto local (Componente / Card)
+```html
+<!-- Usa valores por defecto de componente o personalizados -->
+<article data-fluid data-curve="editorial" style="--fluid-min-w: 18; --fluid-max-w: 48;">
+  <div class="card-inner flow" style="padding: var(--space-s-l);">
+    <span class="type-xs">Categoría</span>
+    <h2 class="type-h2">Una card que se adapta a su propio ancho</h2>
+    <p class="type-body">El tamaño, el leading y el padding siguen la misma curva.</p>
+  </div>
+</article>
+```
+
+### Cambiar a modo lineal (global o local)
+```css
+/* Global (en CSS) */
+:root { --fluid-curve-power: 1; }
+```
+```html
+<!-- Global (en HTML) o local en un componente -->
+<html data-curve="linear">...</html>
+<section data-fluid data-curve="linear">...</section>
+```
+
+---
+
+## 7. Compatibilidad de Navegadores
+
+Requiere soporte moderno de CSS (Baseline 2024+):
+- Container Queries (`container-type: inline-size`, `cqi`)
+- `@property`
+- Funciones matemáticas CSS (`tan()`, `atan2()`, `pow()`, `clamp()`)
+- `@layer`
+- Unidad `lh`
+
+Soporte: **Chrome/Edge 111+**, **Safari 16.4+**, **Firefox 128+**.
+
+---
+
+## 8. Novedades integradas en v0.2
+
+1. **Motor matemático CSS puro (sin `animation`):** Los hijos de `[data-fluid]` pueden animarse libremente y el escalado es inmune a resets de `prefers-reduced-motion`.
+2. **Primitivas de layout (`fluid.layout.css`):** `.container-page`, `.stack`, `.cluster`, `.grid-fluid` y `.measure` (`65ch`).
+3. **Utilidades direccionales:** `.pt-*`, `.pb-*`, `.mt-*`, `.mb-*` en `fluid.utilities.css`.
+4. **Variable Fonts opt-in:** `.vf-wght` / `[data-vf~="wght"]` y `.vf-opsz` / `[data-vf~="opsz"]` conectan `font-weight` y `opsz` a `--_e`.
+5. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` y `npm test` ejecuta la suite de regresión en Chrome headless sin dependencias externas.

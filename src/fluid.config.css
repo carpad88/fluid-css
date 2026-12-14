@@ -1,0 +1,48 @@
+/* ==========================================================================
+   Fluid CSS v0.2 — Config Layer
+   Tokens editables por proyecto (rangos, curvas, escalas base y ratios).
+   ========================================================================== */
+
+@layer fluid.config {
+  :root {
+    /* Rangos globales en rem (sin unidad) para el viewport (:root) */
+    --fluid-min-w: 20;   /* 320px */
+    --fluid-max-w: 80;   /* 1280px */
+
+    /* Rangos por defecto para componentes con [data-fluid] */
+    --fluid-component-min-w: 16; /* 256px */
+    --fluid-component-max-w: 48; /* 768px */
+
+    /* Curva por defecto (editorial = ease-out suave con power 1.65; power 1 = linear) */
+    --fluid-curve-power: 1.65;
+
+    /* Escala tipográfica modular (min → max) */
+    --type-base-min: 1rem;       /* 16px */
+    --type-base-max: 1.125rem;   /* 18px */
+    --type-ratio-min: 1.15;      /* Escala compacta en contenedores pequeños */
+    --type-ratio-max: 1.25;      /* Escala expresiva en contenedores amplios */
+
+    /* Escala espacial base (min → max) y multiplicadores (fuente única de verdad) */
+    --space-base-min: 1rem;      /* 16px */
+    --space-base-max: 1.25rem;   /* 20px */
+    --space-3xs-k: 0.25;
+    --space-2xs-k: 0.5;
+    --space-xs-k:  0.75;
+    --space-s-k:   1;
+    --space-m-k:   1.5;
+    --space-l-k:   2;
+    --space-xl-k:  3;
+    --space-2xl-k: 4;
+    --space-3xl-k: 6;
+
+    /* Layout defaults */
+    --page-max: 84rem;
+    --measure: 65ch;
+
+    /* Variable Fonts (opt-in con .vf-wght / .vf-opsz / [data-vf]) */
+    --vf-wght-min: 480;
+    --vf-wght-max: 340;
+    --vf-opsz-min: 16;
+    --vf-opsz-max: 72;
+  }
+}

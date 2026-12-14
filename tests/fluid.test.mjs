@@ -1,0 +1,434 @@
+import { describe, it, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const root = resolve(__dirname, "..");
+const cssText = readFileSync(resolve(root, "dist/fluid.min.css"), "utf8");
+
+function findChrome() {
+  const candidates = [
+    process.env.CHROME_PATH,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+  ].filter(Boolean);
+
+  for (const p of candidates) {
+    if (existsSync(p)) return p;
+  }
+  throw new Error("Chrome/Chromium binary not found. Set CHROME_PATH env var.");
+}
+
+class CDPBrowser {
+  constructor() {
+    this.proc = null;
+    this.ws = null;
+    this.msgId = 0;
+    this.pending = new Map();
+  }
+
+  async start() {
+    const chromePath = findChrome();
+    this.proc = spawn(
+      chromePath,
+      [
+        "--headless=new",
+        "--disable-gpu",
+        "--no-sandbox",
+        "--remote-debugging-port=0",
+        "about:blank",
+      ],
+      { stdio: ["ignore", "pipe", "pipe"] }
+    );
+
+    const wsUrl = await new Promise((resolveUrl, reject) => {
+      let stderr = "";
+      const timeout = setTimeout(
+        () => reject(new Error(`Timed out starting Chrome. stderr: ${stderr}`)),
+        10000
+      );
+      this.proc.stderr.on("data", (chunk) => {
+        stderr += chunk.toString();
+        const m = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);
+        if (m) {
+          clearTimeout(timeout);
+          resolveUrl(m[1]);
+        }
+      });
+      this.proc.on("exit", (code) => {
+        clearTimeout(timeout);
+        reject(new Error(`Chrome exited early (${code}). stderr: ${stderr}`));
+      });
+    });
+
+    // Discover the page target WebSocket URL
+    const port = new URL(wsUrl).port;
+    const targets = await fetch(`http://127.0.0.1:${port}/json/list`).then((r) =>
+      r.json()
+    );
+    const pageTarget = targets.find((t) => t.type === "page");
+    if (!pageTarget) throw new Error("No page target found in Chrome");
+
+    this.ws = new WebSocket(pageTarget.webSocketDebuggerUrl);
+    await new Promise((res, rej) => {
+      this.ws.addEventListener("open", res, { once: true });
+      this.ws.addEventListener("error", rej, { once: true });
+    });
+
+    this.ws.addEventListener("message", (event) => {
+      const msg = JSON.parse(event.data);
+      if (msg.id && this.pending.has(msg.id)) {
+        const { resolve: res, reject: rej } = this.pending.get(msg.id);
+        this.pending.delete(msg.id);
+        if (msg.error) rej(new Error(msg.error.message));
+        else res(msg.result);
+      }
+    });
+
+    await this.send("Page.enable");
+    await this.send("Runtime.enable");
+  }
+
+  send(method, params = {}) {
+    const id = ++this.msgId;
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+
+  async setViewport(width, height = 900) {
+    await this.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+  }
+
+  async setHTML(bodyHtml, extraCss = "", htmlAttrs = "") {
+    const doc = `<!DOCTYPE html>
+<html lang="en" ${htmlAttrs}>
+<head>
+  <meta charset="UTF-8" />
+  <style>${cssText}</style>
+  <style>
+    @layer reset { *, *::before, *::after { box-sizing: border-box; margin: 0; } }
+    ${extraCss}
+  </style>
+</head>
+<body>${bodyHtml}</body>
+</html>`;
+
+    const { frameTree } = await this.send("Page.getFrameTree");
+    await this.send("Page.setDocumentContent", {
+      frameId: frameTree.frame.id,
+      html: doc,
+    });
+    // Allow layout & computed styles to settle
+    await this.eval("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))");
+  }
+
+  async eval(expression) {
+    const res = await this.send("Runtime.evaluate", {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    if (res.exceptionDetails) {
+      throw new Error(res.exceptionDetails.text || "Runtime evaluation error");
+    }
+    return res.result.value;
+  }
+
+  async close() {
+    try {
+      this.ws?.close();
+    } catch {}
+    if (this.proc) {
+      this.proc.kill("SIGTERM");
+    }
+  }
+}
+
+function assertClose(actual, expected, tolerance = 0.25, label = "") {
+  assert.ok(
+    Math.abs(actual - expected) <= tolerance,
+    `${label}: expected ${expected} ± ${tolerance}, got ${actual}`
+  );
+}
+
+describe("Fluid CSS v0.2 — Browser Regression Suite (dist/fluid.min.css)", () => {
+  const browser = new CDPBrowser();
+
+  before(async () => {
+    await browser.start();
+  });
+
+  after(async () => {
+    await browser.close();
+  });
+
+  it("1. Viewport scaling (:root) across min (320px), mid (800px) and max (1280px)", async () => {
+    await browser.setViewport(320);
+    await browser.setHTML(`<h1 class="type-h1">H1</h1><p class="type-body p-s-l">Body</p>`);
+
+    const atMin = await browser.eval(`(() => {
+      const h1 = getComputedStyle(document.querySelector('.type-h1'));
+      const p = getComputedStyle(document.querySelector('.type-body'));
+      const e = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--_e'));
+      return { e, h1: parseFloat(h1.fontSize), body: parseFloat(p.fontSize), pad: parseFloat(p.paddingTop) };
+    })()`);
+
+    assertClose(atMin.e, 0, 0.01, "root --_e at 320px");
+    assertClose(atMin.body, 16, 0.1, "body at 320px");
+    assertClose(atMin.h1, 16 * 1.15 ** 4, 0.15, "h1 at 320px");
+    assertClose(atMin.pad, 16, 0.1, ".p-s-l at 320px");
+
+    await browser.setViewport(800);
+    await browser.eval("new Promise(r => requestAnimationFrame(r))");
+    const atMid = await browser.eval(`(() => {
+      const h1 = getComputedStyle(document.querySelector('.type-h1'));
+      const e = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--_e'));
+      return { e, h1: parseFloat(h1.fontSize) };
+    })()`);
+
+    // editorial default (p=1.65) at t=0.5 => 1 - 0.5^1.65 ≈ 0.681
+    const expectedMidE = 1 - Math.pow(0.5, 1.65);
+    assertClose(atMid.e, expectedMidE, 0.01, "root --_e at 800px");
+    assert.ok(atMid.h1 > 34 && atMid.h1 < 41, `h1 at 800px should have headroom to desktop, got ${atMid.h1}`);
+
+    await browser.setViewport(1280);
+    await browser.eval("new Promise(r => requestAnimationFrame(r))");
+    const atMax = await browser.eval(`(() => {
+      const h1 = getComputedStyle(document.querySelector('.type-h1'));
+      const p = getComputedStyle(document.querySelector('.type-body'));
+      const e = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--_e'));
+      return { e, h1: parseFloat(h1.fontSize), body: parseFloat(p.fontSize), pad: parseFloat(p.paddingTop) };
+    })()`);
+
+    assertClose(atMax.e, 1, 0.01, "root --_e at 1280px");
+    assertClose(atMax.body, 18, 0.1, "body at 1280px");
+    assertClose(atMax.h1, 18 * 1.25 ** 4, 0.15, "h1 at 1280px");
+    assertClose(atMax.pad, 40, 0.1, ".p-s-l at 1280px");
+  });
+
+  it("2. Container-first [data-fluid] ignores viewport width and scales to its own cqi", async () => {
+    await browser.setViewport(1280);
+    await browser.setHTML(`
+      <article id="small" data-fluid style="width: 256px;">
+        <div class="p-s-l"><h2 class="type-h1">Small</h2></div>
+      </article>
+      <article id="large" data-fluid style="width: 768px;">
+        <div class="p-s-l"><h2 class="type-h1">Large</h2></div>
+      </article>
+    `);
+
+    const res = await browser.eval(`(() => {
+      const read = (id) => {
+        const inner = document.querySelector('#' + id + ' > div');
+        const h = inner.querySelector('.type-h1');
+        return {
+          e: parseFloat(getComputedStyle(inner).getPropertyValue('--_e')),
+          fs: parseFloat(getComputedStyle(h).fontSize),
+          pad: parseFloat(getComputedStyle(inner).paddingTop),
+        };
+      };
+      return { small: read('small'), large: read('large') };
+    })()`);
+
+    assertClose(res.small.e, 0, 0.01, "small card --_e");
+    assertClose(res.small.fs, 16 * 1.15 ** 4, 0.15, "small card h1");
+    assertClose(res.small.pad, 16, 0.1, "small card pad");
+
+    assertClose(res.large.e, 1, 0.01, "large card --_e");
+    assertClose(res.large.fs, 18 * 1.25 ** 4, 0.15, "large card h1");
+    assertClose(res.large.pad, 40, 0.1, "large card pad");
+  });
+
+  it("3. Nested [data-fluid] inside [data-fluid] isolates inner container scale", async () => {
+    await browser.setViewport(1280);
+    await browser.setHTML(`
+      <section data-fluid style="width: 768px;">
+        <div class="outer-inner">
+          <h2 id="outer-h" class="type-h1">Outer</h2>
+          <article data-fluid style="width: 256px;">
+            <div class="inner-body">
+              <h3 id="inner-h" class="type-h1">Inner</h3>
+            </div>
+          </article>
+        </div>
+      </section>
+    `);
+
+    const res = await browser.eval(`({
+      outer: parseFloat(getComputedStyle(document.getElementById('outer-h')).fontSize),
+      inner: parseFloat(getComputedStyle(document.getElementById('inner-h')).fontSize),
+    })`);
+
+    assertClose(res.outer, 18 * 1.25 ** 4, 0.15, "outer h1 at 768px");
+    assertClose(res.inner, 16 * 1.15 ** 4, 0.15, "inner nested h1 at 256px");
+  });
+
+  it("4. All 6 curve presets + inheritance from :root + local override", async () => {
+    await browser.setViewport(1280);
+    // Card width 384px = 24rem => t = (24 - 16) / (48 - 16) = 0.25
+    // Card width 512px = 32rem => t = (32 - 16) / (48 - 16) = 0.50
+    await browser.setHTML(
+      `
+      <div id="c-linear"      data-fluid data-curve="linear"      style="width:512px;"><div></div></div>
+      <div id="c-editorial"   data-fluid data-curve="editorial"   style="width:512px;"><div></div></div>
+      <div id="c-ease-out"    data-fluid data-curve="ease-out"    style="width:512px;"><div></div></div>
+      <div id="c-ease-in"     data-fluid data-curve="ease-in"     style="width:512px;"><div></div></div>
+      <div id="c-ease-in-out" data-fluid data-curve="ease-in-out" style="width:384px;"><div></div></div>
+      <div id="c-dramatic"    data-fluid data-curve="dramatic"    style="width:384px;"><div></div></div>
+      <div id="c-inherited"   data-fluid                          style="width:512px;"><div></div></div>
+    `,
+      "",
+      `data-curve="ease-in"`
+    );
+
+    const e = await browser.eval(`(() => {
+      const get = (id) => parseFloat(getComputedStyle(document.querySelector('#' + id + ' > div')).getPropertyValue('--_e'));
+      return {
+        linear: get('c-linear'),
+        editorial: get('c-editorial'),
+        easeOut: get('c-ease-out'),
+        easeIn: get('c-ease-in'),
+        easeInOut: get('c-ease-in-out'),
+        dramatic: get('c-dramatic'),
+        inherited: get('c-inherited'),
+      };
+    })()`);
+
+    assertClose(e.linear, 0.5, 0.005, "linear at t=0.5");
+    assertClose(e.editorial, 1 - Math.pow(0.5, 1.65), 0.005, "editorial at t=0.5");
+    assertClose(e.easeOut, 1 - Math.pow(0.5, 2.4), 0.005, "ease-out at t=0.5");
+    assertClose(e.easeIn, Math.pow(0.5, 2.2), 0.005, "ease-in at t=0.5");
+    assertClose(e.easeInOut, 0.25 * 0.25 * (3 - 2 * 0.25), 0.005, "smoothstep at t=0.25");
+    assertClose(e.dramatic, 0.25 ** 3 * (0.25 * (0.25 * 6 - 15) + 10), 0.005, "smootherstep at t=0.25");
+    assertClose(e.inherited, Math.pow(0.5, 2.2), 0.005, "inherited ease-in from :root");
+  });
+
+  it("5. Inverse leading and tighter tracking coupled to --_e", async () => {
+    await browser.setViewport(1280);
+    await browser.setHTML(`
+      <div id="min" data-fluid style="width:256px;"><div class="type-display">Display</div></div>
+      <div id="max" data-fluid style="width:768px;"><div class="type-display">Display</div></div>
+    `);
+
+    const res = await browser.eval(`(() => {
+      const read = (id) => {
+        const cs = getComputedStyle(document.querySelector('#' + id + ' > div'));
+        const fs = parseFloat(cs.fontSize);
+        return {
+          lhRatio: parseFloat(cs.lineHeight) / fs,
+          lsEm: parseFloat(cs.letterSpacing) / fs,
+        };
+      };
+      return { min: read('min'), max: read('max') };
+    })()`);
+
+    assertClose(res.min.lhRatio, 1.15, 0.02, "display leading at min");
+    assertClose(res.max.lhRatio, 1.02, 0.02, "display leading at max");
+    assert.ok(res.max.lsEm < res.min.lsEm, "tracking should tighten as display grows");
+  });
+
+  it("6. Immune to prefers-reduced-motion resets (animation-duration & animation: none)", async () => {
+    await browser.setViewport(800);
+    await browser.setHTML(
+      `<article data-fluid style="width: 300px;"><div class="type-h1">Title</div></article>`,
+      `
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        animation: none !important;
+      }
+      `
+    );
+
+    const fs = await browser.eval(
+      `parseFloat(getComputedStyle(document.querySelector('.type-h1')).fontSize)`
+    );
+
+    // 300px = 18.75rem => t = (18.75 - 16) / 32 = 0.0859375; editorial p=1.65 => e ≈ 0.1376
+    const t = (300 / 16 - 16) / 32;
+    const e = 1 - Math.pow(1 - t, 1.65);
+    const minH1 = 16 * 1.15 ** 4;
+    const maxH1 = 18 * 1.25 ** 4;
+    const expected = minH1 + (maxH1 - minH1) * e;
+
+    assertClose(fs, expected, 0.2, "h1 under aggressive reduced-motion reset");
+  });
+
+  it("7. Immune to user CSS animation on direct child of [data-fluid]", async () => {
+    await browser.setViewport(1280);
+    await browser.setHTML(
+      `<article data-fluid style="width: 300px;"><h1 class="type-h1 animated">Fade</h1></article>`,
+      `
+      @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+      .animated { animation: fade 1s linear infinite; }
+      `
+    );
+
+    const fs = await browser.eval(
+      `parseFloat(getComputedStyle(document.querySelector('.type-h1')).fontSize)`
+    );
+
+    const t = (300 / 16 - 16) / 32;
+    const e = 1 - Math.pow(1 - t, 1.65);
+    const expected = 16 * 1.15 ** 4 + (18 * 1.25 ** 4 - 16 * 1.15 ** 4) * e;
+
+    assertClose(fs, expected, 0.2, "direct child h1 with its own CSS animation");
+  });
+
+  it("8. @layer reset does not clobber .flow vertical rhythm", async () => {
+    await browser.setViewport(1024);
+    await browser.setHTML(`
+      <div class="flow">
+        <p class="type-body">First</p>
+        <p id="second" class="type-body">Second</p>
+      </div>
+    `);
+
+    const mt = await browser.eval(
+      `parseFloat(getComputedStyle(document.getElementById('second')).marginTop)`
+    );
+    assert.ok(mt > 20, `expected .flow margin-top > 20px (~1lh), got ${mt}px`);
+  });
+
+  it("9. WCAG 1.4.4 accessibility: scales properly under 200% root font-size zoom", async () => {
+    await browser.setViewport(800);
+    await browser.setHTML(
+      `<p class="type-body">Accessible copy</p>`,
+      `html { font-size: 32px; }`
+    );
+
+    const fs = await browser.eval(
+      `parseFloat(getComputedStyle(document.querySelector('.type-body')).fontSize)`
+    );
+    assert.ok(fs >= 32, `expected body font-size >= 32px at 200% root zoom, got ${fs}px`);
+  });
+
+  it("10. Variable Fonts opt-in (.vf-wght) interpolates weight with --_e", async () => {
+    await browser.setViewport(1280);
+    await browser.setHTML(`
+      <div id="w-min" data-fluid style="width:256px;"><div class="type-display vf-wght">A</div></div>
+      <div id="w-max" data-fluid style="width:768px;"><div class="type-display vf-wght">A</div></div>
+    `);
+
+    const res = await browser.eval(`({
+      min: parseFloat(getComputedStyle(document.querySelector('#w-min > div')).fontWeight),
+      max: parseFloat(getComputedStyle(document.querySelector('#w-max > div')).fontWeight),
+    })`);
+
+    assertClose(res.min, 480, 1, ".vf-wght at min");
+    assertClose(res.max, 340, 1, ".vf-wght at max");
+  });
+});

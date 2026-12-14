@@ -1,0 +1,419 @@
+/*! Fluid CSS v0.2.0 | MIT License | Container-first, curve-driven CSS */
+
+/* ==========================================================================
+   Fluid CSS — Entrypoint v0.2
+   ========================================================================== */
+
+@layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.utilities;
+
+/* ==========================================================================
+   Fluid CSS v0.2 — Config Layer
+   Tokens editables por proyecto (rangos, curvas, escalas base y ratios).
+   ========================================================================== */
+
+@layer fluid.config {
+  :root {
+    /* Rangos globales en rem (sin unidad) para el viewport (:root) */
+    --fluid-min-w: 20;   /* 320px */
+    --fluid-max-w: 80;   /* 1280px */
+
+    /* Rangos por defecto para componentes con [data-fluid] */
+    --fluid-component-min-w: 16; /* 256px */
+    --fluid-component-max-w: 48; /* 768px */
+
+    /* Curva por defecto (editorial = ease-out suave con power 1.65; power 1 = linear) */
+    --fluid-curve-power: 1.65;
+
+    /* Escala tipográfica modular (min → max) */
+    --type-base-min: 1rem;       /* 16px */
+    --type-base-max: 1.125rem;   /* 18px */
+    --type-ratio-min: 1.15;      /* Escala compacta en contenedores pequeños */
+    --type-ratio-max: 1.25;      /* Escala expresiva en contenedores amplios */
+
+    /* Escala espacial base (min → max) y multiplicadores (fuente única de verdad) */
+    --space-base-min: 1rem;      /* 16px */
+    --space-base-max: 1.25rem;   /* 20px */
+    --space-3xs-k: 0.25;
+    --space-2xs-k: 0.5;
+    --space-xs-k:  0.75;
+    --space-s-k:   1;
+    --space-m-k:   1.5;
+    --space-l-k:   2;
+    --space-xl-k:  3;
+    --space-2xl-k: 4;
+    --space-3xl-k: 6;
+
+    /* Layout defaults */
+    --page-max: 84rem;
+    --measure: 65ch;
+
+    /* Variable Fonts (opt-in con .vf-wght / .vf-opsz / [data-vf]) */
+    --vf-wght-min: 480;
+    --vf-wght-max: 340;
+    --vf-opsz-min: 16;
+    --vf-opsz-max: 72;
+  }
+}
+/* ==========================================================================
+   Fluid CSS v0.2 — Engine Layer (Pure CSS Math)
+   Motor container-first basado en cqi + curvas matemáticas puras (sin animation).
+   Inmune a prefers-reduced-motion y a colisiones con animaciones en componentes.
+   ========================================================================== */
+
+@property --_e {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer fluid.engine {
+  /* Presets de curvas heredables (aplicables en :root o en cualquier [data-fluid]):
+     Cada preset selecciona la base matemática mediante pesos (0 o 1) y exponente. */
+  [data-curve="linear"] {
+    --_w-out: 1; --_w-in: 0; --_w-s: 0; --_w-q: 0;
+    --fluid-curve-power: 1;
+  }
+
+  [data-curve="editorial"] {
+    --_w-out: 1; --_w-in: 0; --_w-s: 0; --_w-q: 0;
+    --fluid-curve-power: 1.65;
+  }
+
+  [data-curve="ease-out"] {
+    --_w-out: 1; --_w-in: 0; --_w-s: 0; --_w-q: 0;
+    --fluid-curve-power: 2.4;
+  }
+
+  [data-curve="ease-in"] {
+    --_w-out: 0; --_w-in: 1; --_w-s: 0; --_w-q: 0;
+    --fluid-curve-power: 2.2;
+  }
+
+  [data-curve="ease-in-out"] {
+    --_w-out: 0; --_w-in: 0; --_w-s: 1; --_w-q: 0;
+  }
+
+  [data-curve="dramatic"] {
+    --_w-out: 0; --_w-in: 0; --_w-s: 0; --_w-q: 1;
+  }
+
+  /* Contenedor fluido local: declara container-type y aplica defaults de componente.
+     Soporta anidamiento ([data-fluid] dentro de [data-fluid]). */
+  [data-fluid] {
+    container-type: inline-size;
+    --fluid-min-w: var(--fluid-component-min-w, 16);
+    --fluid-max-w: var(--fluid-component-max-w, 48);
+  }
+
+  /* Evaluadores del motor:
+     - :root evalúa contra el viewport (cqi sin contenedor cae a svi).
+     - [data-fluid] > * evalúa contra el ancho (100cqi) de su padre [data-fluid]. */
+  :root,
+  [data-fluid] > * {
+    --_w: tan(atan2(100cqi, 1rem));
+    --_t: clamp(
+      0,
+      (var(--_w) - var(--fluid-min-w)) / (var(--fluid-max-w) - var(--fluid-min-w)),
+      1
+    );
+
+    /* Familias de curvas en CSS puro */
+    --_e-out: calc(1 - pow(1 - var(--_t), var(--fluid-curve-power, 1.65)));
+    --_e-in:  pow(var(--_t), var(--fluid-curve-power, 2.2));
+    --_e-s:   calc(var(--_t) * var(--_t) * (3 - 2 * var(--_t)));
+    --_e-q:   calc(var(--_t) * var(--_t) * var(--_t) * (var(--_t) * (var(--_t) * 6 - 15) + 10));
+
+    /* Progreso final con curva (--_e en [0, 1]) */
+    --_e: calc(
+      var(--_e-out) * var(--_w-out, 1) +
+      var(--_e-in)  * var(--_w-in, 0) +
+      var(--_e-s)   * var(--_w-s, 0) +
+      var(--_e-q)   * var(--_w-q, 0)
+    );
+  }
+}
+/* ==========================================================================
+   Fluid CSS v0.2 — Typography Layer
+   Escala modular fluida (-2..5) + roles compuestos + Variable Fonts opt-in.
+   ========================================================================== */
+
+@layer fluid.type {
+  /* Recalcula la escala en :root y en cada contexto [data-fluid] > *
+     para que los hijos hereden los tamaños del contenedor y no del viewport. */
+  :root,
+  [data-fluid] > * {
+    --_step--2-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), -2));
+    --_step--2-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), -2));
+    --step--2: calc(var(--_step--2-min) + (var(--_step--2-max) - var(--_step--2-min)) * var(--_e));
+
+    --_step--1-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), -1));
+    --_step--1-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), -1));
+    --step--1: calc(var(--_step--1-min) + (var(--_step--1-max) - var(--_step--1-min)) * var(--_e));
+
+    --step-0: calc(var(--type-base-min) + (var(--type-base-max) - var(--type-base-min)) * var(--_e));
+
+    --_step-1-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), 1));
+    --_step-1-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), 1));
+    --step-1: calc(var(--_step-1-min) + (var(--_step-1-max) - var(--_step-1-min)) * var(--_e));
+
+    --_step-2-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), 2));
+    --_step-2-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), 2));
+    --step-2: calc(var(--_step-2-min) + (var(--_step-2-max) - var(--_step-2-min)) * var(--_e));
+
+    --_step-3-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), 3));
+    --_step-3-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), 3));
+    --step-3: calc(var(--_step-3-min) + (var(--_step-3-max) - var(--_step-3-min)) * var(--_e));
+
+    --_step-4-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), 4));
+    --_step-4-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), 4));
+    --step-4: calc(var(--_step-4-min) + (var(--_step-4-max) - var(--_step-4-min)) * var(--_e));
+
+    --_step-5-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), 5));
+    --_step-5-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), 5));
+    --step-5: calc(var(--_step-5-min) + (var(--_step-5-max) - var(--_step-5-min)) * var(--_e));
+  }
+
+  /* Roles tipográficos compuestos:
+     size crece con --_e, leading decrece suavemente, tracking se cierra en titulares. */
+  .type-display {
+    font-size: var(--step-5);
+    line-height: calc(1.15 + (1.02 - 1.15) * var(--_e));
+    letter-spacing: calc(-0.015em + (-0.04em - -0.015em) * var(--_e));
+    text-wrap: balance;
+  }
+
+  .type-h1 {
+    font-size: var(--step-4);
+    line-height: calc(1.20 + (1.08 - 1.20) * var(--_e));
+    letter-spacing: calc(-0.01em + (-0.03em - -0.01em) * var(--_e));
+    text-wrap: balance;
+  }
+
+  .type-h2 {
+    font-size: var(--step-3);
+    line-height: calc(1.25 + (1.12 - 1.25) * var(--_e));
+    letter-spacing: calc(-0.005em + (-0.02em - -0.005em) * var(--_e));
+    text-wrap: balance;
+  }
+
+  .type-h3 {
+    font-size: var(--step-2);
+    line-height: calc(1.30 + (1.18 - 1.30) * var(--_e));
+    letter-spacing: calc(0em + (-0.015em - 0em) * var(--_e));
+    text-wrap: balance;
+  }
+
+  .type-h4 {
+    font-size: var(--step-1);
+    line-height: calc(1.35 + (1.25 - 1.35) * var(--_e));
+    letter-spacing: calc(0em + (-0.01em - 0em) * var(--_e));
+  }
+
+  .type-body {
+    font-size: var(--step-0);
+    line-height: calc(1.60 + (1.50 - 1.60) * var(--_e));
+    letter-spacing: 0em;
+    text-wrap: pretty;
+  }
+
+  .type-sm {
+    font-size: var(--step--1);
+    line-height: calc(1.50 + (1.45 - 1.50) * var(--_e));
+    letter-spacing: calc(0.005em + (0em - 0.005em) * var(--_e));
+  }
+
+  .type-xs {
+    font-size: var(--step--2);
+    line-height: calc(1.45 + (1.40 - 1.45) * var(--_e));
+    letter-spacing: calc(0.02em + (0.01em - 0.02em) * var(--_e));
+  }
+
+  /* Variable Fonts (opt-in): conecta ejes tipográficos a la misma curva --_e */
+  .vf-wght,
+  [data-vf~="wght"] {
+    font-weight: calc(var(--vf-wght-min) + (var(--vf-wght-max) - var(--vf-wght-min)) * var(--_e));
+  }
+
+  .vf-opsz,
+  [data-vf~="opsz"] {
+    font-optical-sizing: none;
+    font-variation-settings: "opsz" calc(var(--vf-opsz-min) + (var(--vf-opsz-max) - var(--vf-opsz-min)) * var(--_e));
+  }
+}
+/* ==========================================================================
+   Fluid CSS v0.2 — Space Layer
+   Escala espacial fluida + pares asimétricos derivados de --space-*-k + ritmo (lh).
+   ========================================================================== */
+
+@layer fluid.space {
+  :root,
+  [data-fluid] > * {
+    --_space-unit: calc(
+      var(--space-base-min) + (var(--space-base-max) - var(--space-base-min)) * var(--_e)
+    );
+
+    /* Escala simple proporcional (derivada de los multiplicadores en fluid.config.css) */
+    --space-3xs: calc(var(--_space-unit) * var(--space-3xs-k));
+    --space-2xs: calc(var(--_space-unit) * var(--space-2xs-k));
+    --space-xs:  calc(var(--_space-unit) * var(--space-xs-k));
+    --space-s:   calc(var(--_space-unit) * var(--space-s-k));
+    --space-m:   calc(var(--_space-unit) * var(--space-m-k));
+    --space-l:   calc(var(--_space-unit) * var(--space-l-k));
+    --space-xl:  calc(var(--_space-unit) * var(--space-xl-k));
+    --space-2xl: calc(var(--_space-unit) * var(--space-2xl-k));
+    --space-3xl: calc(var(--_space-unit) * var(--space-3xl-k));
+
+    /* Pares asimétricos (saltos fluidos estilo Utopia, sin duplicar constantes) */
+    --_xs-min:  calc(var(--space-base-min) * var(--space-xs-k));
+    --_s-min:   calc(var(--space-base-min) * var(--space-s-k));
+    --_m-min:   calc(var(--space-base-min) * var(--space-m-k));
+    --_l-min:   calc(var(--space-base-min) * var(--space-l-k));
+
+    --_m-max:   calc(var(--space-base-max) * var(--space-m-k));
+    --_l-max:   calc(var(--space-base-max) * var(--space-l-k));
+    --_xl-max:  calc(var(--space-base-max) * var(--space-xl-k));
+    --_2xl-max: calc(var(--space-base-max) * var(--space-2xl-k));
+
+    --space-xs-m:  calc(var(--_xs-min) + (var(--_m-max)   - var(--_xs-min)) * var(--_e));
+    --space-s-l:   calc(var(--_s-min)  + (var(--_l-max)   - var(--_s-min))  * var(--_e));
+    --space-m-xl:  calc(var(--_m-min)  + (var(--_xl-max)  - var(--_m-min))  * var(--_e));
+    --space-l-2xl: calc(var(--_l-min)  + (var(--_2xl-max) - var(--_l-min))  * var(--_e));
+  }
+
+  /* Ritmo vertical automático ligado a la altura de línea (lh) */
+  .flow > * + * {
+    margin-block-start: var(--flow-space, 1lh);
+  }
+}
+/* ==========================================================================
+   Fluid CSS v0.2 — Layout Layer
+   Primitivas de layout intrínsecas y fluidas sin breakpoints manuales.
+   ========================================================================== */
+
+@layer fluid.layout {
+  /* Contenedor centrado de página con margen lateral fluido */
+  .container-page {
+    inline-size: min(100% - 2 * var(--space-s-l), var(--page-max, 84rem));
+    margin-inline: auto;
+  }
+
+  /* Pila vertical con separación fluida */
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-space, var(--space-m));
+  }
+
+  /* Grupo horizontal envolvente (navs, tags, metadatos, botones) */
+  .cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cluster-space, var(--space-s));
+  }
+
+  /* Retícula intrínseca auto-fit sin media queries */
+  .grid-fluid {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, var(--grid-min, 18rem)), 1fr)
+    );
+    gap: var(--grid-space, var(--space-m));
+  }
+
+  /* Medida óptima de lectura */
+  .measure        { max-inline-size: var(--measure, 65ch); }
+  .measure-narrow { max-inline-size: 48ch; }
+  .measure-wide   { max-inline-size: 78ch; }
+}
+/* ==========================================================================
+   Fluid CSS v0.2 — Utilities Layer
+   Utilidades mínimas y predecibles para padding, margin, gap y ritmo vertical.
+   ========================================================================== */
+
+@layer fluid.utilities {
+  /* Padding uniforme */
+  .p-2xs   { padding: var(--space-2xs); }
+  .p-xs    { padding: var(--space-xs); }
+  .p-s     { padding: var(--space-s); }
+  .p-m     { padding: var(--space-m); }
+  .p-l     { padding: var(--space-l); }
+  .p-xl    { padding: var(--space-xl); }
+  .p-2xl   { padding: var(--space-2xl); }
+  .p-xs-m  { padding: var(--space-xs-m); }
+  .p-s-l   { padding: var(--space-s-l); }
+  .p-m-xl  { padding: var(--space-m-xl); }
+  .p-l-2xl { padding: var(--space-l-2xl); }
+
+  /* Padding inline (horizontal) */
+  .px-s    { padding-inline: var(--space-s); }
+  .px-m    { padding-inline: var(--space-m); }
+  .px-l    { padding-inline: var(--space-l); }
+  .px-s-l  { padding-inline: var(--space-s-l); }
+  .px-m-xl { padding-inline: var(--space-m-xl); }
+
+  /* Padding block (vertical) */
+  .py-s     { padding-block: var(--space-s); }
+  .py-m     { padding-block: var(--space-m); }
+  .py-l     { padding-block: var(--space-l); }
+  .py-s-l   { padding-block: var(--space-s-l); }
+  .py-m-xl  { padding-block: var(--space-m-xl); }
+  .py-l-2xl { padding-block: var(--space-l-2xl); }
+
+  /* Padding direccional (block-start / block-end) */
+  .pt-xs    { padding-block-start: var(--space-xs); }
+  .pt-s     { padding-block-start: var(--space-s); }
+  .pt-m     { padding-block-start: var(--space-m); }
+  .pt-l     { padding-block-start: var(--space-l); }
+  .pt-xl    { padding-block-start: var(--space-xl); }
+  .pt-s-l   { padding-block-start: var(--space-s-l); }
+  .pt-m-xl  { padding-block-start: var(--space-m-xl); }
+  .pt-l-2xl { padding-block-start: var(--space-l-2xl); }
+
+  .pb-xs    { padding-block-end: var(--space-xs); }
+  .pb-s     { padding-block-end: var(--space-s); }
+  .pb-m     { padding-block-end: var(--space-m); }
+  .pb-l     { padding-block-end: var(--space-l); }
+  .pb-xl    { padding-block-end: var(--space-xl); }
+  .pb-s-l   { padding-block-end: var(--space-s-l); }
+  .pb-m-xl  { padding-block-end: var(--space-m-xl); }
+  .pb-l-2xl { padding-block-end: var(--space-l-2xl); }
+
+  /* Margin direccional (block-start / block-end) */
+  .mt-xs    { margin-block-start: var(--space-xs); }
+  .mt-s     { margin-block-start: var(--space-s); }
+  .mt-m     { margin-block-start: var(--space-m); }
+  .mt-l     { margin-block-start: var(--space-l); }
+  .mt-xl    { margin-block-start: var(--space-xl); }
+  .mt-s-l   { margin-block-start: var(--space-s-l); }
+  .mt-m-xl  { margin-block-start: var(--space-m-xl); }
+  .mt-l-2xl { margin-block-start: var(--space-l-2xl); }
+
+  .mb-xs    { margin-block-end: var(--space-xs); }
+  .mb-s     { margin-block-end: var(--space-s); }
+  .mb-m     { margin-block-end: var(--space-m); }
+  .mb-l     { margin-block-end: var(--space-l); }
+  .mb-xl    { margin-block-end: var(--space-xl); }
+  .mb-s-l   { margin-block-end: var(--space-s-l); }
+  .mb-m-xl  { margin-block-end: var(--space-m-xl); }
+  .mb-l-2xl { margin-block-end: var(--space-l-2xl); }
+
+  /* Gap */
+  .gap-2xs   { gap: var(--space-2xs); }
+  .gap-xs    { gap: var(--space-xs); }
+  .gap-s     { gap: var(--space-s); }
+  .gap-m     { gap: var(--space-m); }
+  .gap-l     { gap: var(--space-l); }
+  .gap-xl    { gap: var(--space-xl); }
+  .gap-xs-m  { gap: var(--space-xs-m); }
+  .gap-s-l   { gap: var(--space-s-l); }
+  .gap-m-xl  { gap: var(--space-m-xl); }
+
+  /* Modificadores de ritmo .flow */
+  .flow-tight  { --flow-space: 0.65lh; }
+  .flow-normal { --flow-space: 1lh; }
+  .flow-loose  { --flow-space: 1.5lh; }
+  .flow-s-l    { --flow-space: var(--space-s-l); }
+  .flow-m-xl   { --flow-space: var(--space-m-xl); }
+}

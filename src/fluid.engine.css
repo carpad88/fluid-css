@@ -1,0 +1,78 @@
+/* ==========================================================================
+   Fluid CSS v0.2 — Engine Layer (Pure CSS Math)
+   Motor container-first basado en cqi + curvas matemáticas puras (sin animation).
+   Inmune a prefers-reduced-motion y a colisiones con animaciones en componentes.
+   ========================================================================== */
+
+@property --_e {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer fluid.engine {
+  /* Presets de curvas heredables (aplicables en :root o en cualquier [data-fluid]):
+     Cada preset selecciona la base matemática mediante pesos (0 o 1) y exponente. */
+  [data-curve="linear"] {
+    --_w-out: 1; --_w-in: 0; --_w-s: 0; --_w-q: 0;
+    --fluid-curve-power: 1;
+  }
+
+  [data-curve="editorial"] {
+    --_w-out: 1; --_w-in: 0; --_w-s: 0; --_w-q: 0;
+    --fluid-curve-power: 1.65;
+  }
+
+  [data-curve="ease-out"] {
+    --_w-out: 1; --_w-in: 0; --_w-s: 0; --_w-q: 0;
+    --fluid-curve-power: 2.4;
+  }
+
+  [data-curve="ease-in"] {
+    --_w-out: 0; --_w-in: 1; --_w-s: 0; --_w-q: 0;
+    --fluid-curve-power: 2.2;
+  }
+
+  [data-curve="ease-in-out"] {
+    --_w-out: 0; --_w-in: 0; --_w-s: 1; --_w-q: 0;
+  }
+
+  [data-curve="dramatic"] {
+    --_w-out: 0; --_w-in: 0; --_w-s: 0; --_w-q: 1;
+  }
+
+  /* Contenedor fluido local: declara container-type y aplica defaults de componente.
+     Soporta anidamiento ([data-fluid] dentro de [data-fluid]). */
+  [data-fluid] {
+    container-type: inline-size;
+    --fluid-min-w: var(--fluid-component-min-w, 16);
+    --fluid-max-w: var(--fluid-component-max-w, 48);
+  }
+
+  /* Evaluadores del motor:
+     - :root evalúa contra el viewport (cqi sin contenedor cae a svi).
+     - [data-fluid] > * evalúa contra el ancho (100cqi) de su padre [data-fluid]. */
+  :root,
+  [data-fluid] > * {
+    --_w: tan(atan2(100cqi, 1rem));
+    --_t: clamp(
+      0,
+      (var(--_w) - var(--fluid-min-w)) / (var(--fluid-max-w) - var(--fluid-min-w)),
+      1
+    );
+
+    /* Familias de curvas en CSS puro */
+    --_e-out: calc(1 - pow(1 - var(--_t), var(--fluid-curve-power, 1.65)));
+    --_e-in:  pow(var(--_t), var(--fluid-curve-power, 2.2));
+    --_e-s:   calc(var(--_t) * var(--_t) * (3 - 2 * var(--_t)));
+    --_e-q:   calc(var(--_t) * var(--_t) * var(--_t) * (var(--_t) * (var(--_t) * 6 - 15) + 10));
+
+    /* Progreso final con curva (--_e en [0, 1]) */
+    --_e: calc(
+      var(--_e-out) * var(--_w-out, 1) +
+      var(--_e-in)  * var(--_w-in, 0) +
+      var(--_e-s)   * var(--_w-s, 0) +
+      var(--_e-q)   * var(--_w-q, 0)
+    );
+  }
+}

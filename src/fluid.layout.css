@@ -1,0 +1,42 @@
+/* ==========================================================================
+   Fluid CSS v0.2 — Layout Layer
+   Primitivas de layout intrínsecas y fluidas sin breakpoints manuales.
+   ========================================================================== */
+
+@layer fluid.layout {
+  /* Contenedor centrado de página con margen lateral fluido */
+  .container-page {
+    inline-size: min(100% - 2 * var(--space-s-l), var(--page-max, 84rem));
+    margin-inline: auto;
+  }
+
+  /* Pila vertical con separación fluida */
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-space, var(--space-m));
+  }
+
+  /* Grupo horizontal envolvente (navs, tags, metadatos, botones) */
+  .cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cluster-space, var(--space-s));
+  }
+
+  /* Retícula intrínseca auto-fit sin media queries */
+  .grid-fluid {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, var(--grid-min, 18rem)), 1fr)
+    );
+    gap: var(--grid-space, var(--space-m));
+  }
+
+  /* Medida óptima de lectura */
+  .measure        { max-inline-size: var(--measure, 65ch); }
+  .measure-narrow { max-inline-size: 48ch; }
+  .measure-wide   { max-inline-size: 78ch; }
+}

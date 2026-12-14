@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es" data-curve="editorial">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forma & Materia — Caso de uso de Fluid CSS</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./src/fluid.css" />
+
+  <style>
+    /* El reset DEBE ir en una capa previa a fluid.* para no anular @layer fluid.space (.flow) */
+    @layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.utilities;
+
+    @layer reset {
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+      }
+    }
+
+    /* ========================================================================
+       Tema Editorial: "Forma & Materia"
+       Personaliza los tokens de Fluid CSS sin modificar el core del framework.
+       ======================================================================== */
+    :root {
+      /* Escala más expresiva para uso editorial (personalizando Fluid CSS) */
+      --type-base-min: 1rem;
+      --type-base-max: 1.125rem;
+      --type-ratio-min: 1.16;
+      --type-ratio-max: 1.31;
+
+      /* Paleta editorial cálida */
+      --paper: #f5f2eb;
+      --paper-elevated: #fbf9f4;
+      --paper-tint: #eae5da;
+      --ink: #171614;
+      --ink-secondary: #534f48;
+      --ink-tertiary: #757067;
+      --rule: #d6d0c4;
+      --rule-strong: #171614;
+      --accent: #9c3d24;
+      --accent-tint: #f1e3dd;
+      --sage: #2d5a4c;
+
+      --font-serif: "Newsreader", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    ::selection {
+      background: var(--accent-tint);
+      color: var(--ink);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    html {
+      background: var(--paper);
+      color: var(--ink);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      padding-bottom: 5.5rem; /* espacio para la barra flotante de curva */
+    }
+
+    a {
+      color: inherit;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.22em;
+      text-decoration-color: var(--rule);
+      transition: text-decoration-color 160ms ease, color 160ms ease;
+    }
+
+    a:hover {
+      color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
+
+    /* Tipografía editorial conectada a las clases de Fluid CSS */
+    .type-display,
+    .type-h1,
+    .type-h2,
+    .type-h3 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+    }
+
+    .type-display em,
+    .type-h1 em,
+    .type-h2 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .type-h4 {
+      font-family: var(--font-sans);
+      font-weight: 600;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Contenedor principal de la publicación */
+    .issue {
+      max-width: 84rem;
+      margin-inline: auto;
+    }
+
+    /* Masthead editorial */
+    .masthead {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      border-bottom: 1px solid var(--rule-strong);
+      padding-block: var(--space-s);
+      gap: var(--space-s);
+    }
+
+    .masthead-meta {
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .masthead-brand {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      text-align: center;
+    }
+
+    .masthead-nav {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-m);
+      color: var(--ink-secondary);
+    }
+
+    @media (max-width: 44rem) {
+      .masthead {
+        grid-template-columns: 1fr auto;
+      }
+      .masthead-meta {
+        display: none;
+      }
+      .masthead-brand {
+        text-align: left;
+      }
+    }
+
+    /* Portada / Cover Story */
+    .cover {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      align-items: end;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    @media (max-width: 58rem) {
+      .cover {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cover-copy {
+      max-width: 44rem;
+    }
+
+    .cover-lead {
+      color: var(--ink-secondary);
+      max-width: 54ch;
+    }
+
+    .byline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs) var(--space-m);
+      color: var(--ink-secondary);
+      border-top: 1px solid var(--rule);
+      padding-top: var(--space-s);
+    }
+
+    .byline strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Ilustración arquitectónica editorial en SVG (luz, sombra, proporción) */
+    .plate {
+      position: relative;
+      background: var(--paper-tint);
+      border: 1px solid var(--rule);
+      overflow: hidden;
+      aspect-ratio: 4 / 5;
+      display: grid;
+      place-items: stretch;
+    }
+
+    .plate svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .plate-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-s);
+      color: var(--ink-tertiary);
+      padding-top: var(--space-xs);
+    }
+
+    /* Retícula editorial asimétrica (Ensayo principal + Columna lateral) */
+    .editorial-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 0.85fr);
+      align-items: start;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    @media (max-width: 56rem) {
+      .editorial-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Artículo de lectura larga */
+    .essay {
+      max-width: 66ch;
+    }
+
+    .essay h2,
+    .essay h3 {
+      margin-block-start: 1.85em;
+    }
+
+    .essay h2 + p,
+    .essay h3 + p {
+      margin-block-start: 0.65lh;
+    }
+
+    .essay p {
+      color: var(--ink);
+    }
+
+    .dropcap::first-letter {
+      font-family: var(--font-serif);
+      float: left;
+      font-size: 3.4em;
+      line-height: 0.82;
+      padding-inline-end: 0.14em;
+      padding-block-start: 0.06em;
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .pullquote {
+      margin-block: var(--space-l);
+      padding-block: var(--space-m);
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--ink);
+    }
+
+    .pullquote cite {
+      display: block;
+      margin-top: var(--space-xs);
+      font-family: var(--font-sans);
+      font-style: normal;
+      color: var(--ink-secondary);
+    }
+
+    /* Columna lateral: notas fluidas dentro de contenedores más estrechos */
+    .rail {
+      border-left: 1px solid var(--rule);
+      padding-left: var(--space-m-xl);
+      display: grid;
+      gap: var(--space-m);
+    }
+
+    @media (max-width: 56rem) {
+      .rail {
+        border-left: 0;
+        border-top: 1px solid var(--rule);
+        padding-left: 0;
+        padding-top: var(--space-l);
+      }
+    }
+
+    /* Componente reutilizable de nota editorial (usa [data-fluid]) */
+    .story-card {
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule);
+      transition: border-color 180ms ease, transform 180ms ease;
+    }
+
+    .story-card:hover {
+      border-color: var(--ink-secondary);
+    }
+
+    .story-card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-xs);
+      color: var(--ink-tertiary);
+      border-top: 1px solid var(--rule);
+      padding-top: var(--space-xs);
+    }
+
+    /* Banda de dos columnas con el MISMO componente .story-card en anchos distintos */
+    .feature-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.9fr);
+      align-items: stretch;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    @media (max-width: 52rem) {
+      .feature-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sección de Laboratorio Integrado (Colofón interactivo) */
+    .colophon-lab {
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule);
+    }
+
+    .lab-stage {
+      background: var(--paper-tint);
+      border: 1px solid var(--rule);
+      padding: var(--space-s-l);
+      overflow-x: auto;
+    }
+
+    .lab-resizable {
+      width: var(--lab-width, 460px);
+      max-width: 100%;
+      margin-inline: auto;
+    }
+
+    .lab-compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+      align-items: start;
+    }
+
+    .lab-readout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-xs) var(--space-m);
+      padding-top: var(--space-xs);
+      margin-top: var(--space-xs);
+      border-top: 1px solid var(--rule);
+      color: var(--ink-secondary);
+    }
+
+    .lab-readout strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-s);
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1 1 14rem;
+      accent-color: var(--accent);
+    }
+
+    /* Modo X-Ray opcional para inspeccionar tokens en la propia revista */
+    body.xray [data-fluid] {
+      outline: 1px dashed var(--accent);
+      outline-offset: 2px;
+    }
+
+    body.xray .type-display,
+    body.xray .type-h1,
+    body.xray .type-h2,
+    body.xray .type-h3,
+    body.xray .type-body {
+      background: color-mix(in srgb, var(--accent) 6%, transparent);
+    }
+
+    /* Dock flotante discreto para cambiar la curva en toda la revista */
+    .curve-dock {
+      position: fixed;
+      inset-inline: 1rem;
+      bottom: 1rem;
+      max-width: 54rem;
+      margin-inline: auto;
+      background: color-mix(in srgb, var(--ink) 94%, transparent);
+      color: var(--paper);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 0.5rem 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem 1rem;
+      box-shadow: 0 12px 32px rgba(23, 22, 20, 0.22);
+      z-index: 40;
+    }
+
+    .dock-group {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .dock-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #c8c3b8;
+    }
+
+    .dock-select {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--paper);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 0.3rem 0.75rem;
+      cursor: pointer;
+    }
+
+    .dock-select option {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .dock-btn {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: transparent;
+      color: var(--paper);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 0.3rem 0.7rem;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .dock-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .dock-stat {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #d6d0c4;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="issue px-s-l">
+    <!-- Masthead -->
+    <header class="masthead">
+      <div class="masthead-meta type-xs mono">Edición N.º 14 · Invierno</div>
+      <div class="masthead-brand type-h3">Forma &amp; Materia</div>
+      <nav class="masthead-nav type-sm" aria-label="Secciones">
+        <a href="#ensayo">Ensayo</a>
+        <a href="#cuadernos">Cuadernos</a>
+        <a href="#laboratorio">Probar curva</a>
+      </nav>
+    </header>
+
+    <!-- Portada editorial (usa :root -> viewport svi) -->
+    <section class="cover py-l-2xl gap-m-xl">
+      <div class="cover-copy flow flow-s-l">
+        <h1 class="type-display vf-wght vf-opsz">
+          La proporción no se quiebra en <em>tres cortes</em> de pantalla.
+        </h1>
+
+        <p class="type-body cover-lead">
+          Cuando una página tipográfica salta bruscamente entre móvil, tableta y escritorio,
+          el ojo percibe el andamiaje antes que la lectura. Este cuaderno demuestra un sistema
+          fluido guiado por curvas donde tamaño, interlineado y espacio respiran de forma continua.
+        </p>
+
+        <div class="byline type-sm">
+          <span>Por <strong>Elena Valdés</strong></span>
+          <span class="mono">Lectura · 6 min</span>
+          <span class="mono">Ciudad de México</span>
+        </div>
+      </div>
+
+      <figure>
+        <div class="plate" aria-label="Composición arquitectónica de luz y arcos">
+          <svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg" role="img">
+            <rect width="400" height="500" fill="#ebe6dc" />
+            <!-- Luz diagonal suave -->
+            <polygon points="0,0 400,0 400,260 0,390" fill="#e1d9ca" />
+            <!-- Muro principal en sombra cálida -->
+            <rect x="44" y="56" width="312" height="388" fill="#d8cebc" />
+            <!-- Arco arquitectónico en vacío profundo -->
+            <path d="M 106 444 L 106 235 A 94 94 0 0 1 294 235 L 294 444 Z" fill="#23201c" />
+            <!-- Luz interior reflejada sobre el muro curvo -->
+            <path d="M 134 444 L 134 245 A 66 66 0 0 1 248 198 L 248 444 Z" fill="#9c3d24" opacity="0.88" />
+            <!-- Columna fina y sombra de piso -->
+            <rect x="248" y="198" width="12" height="246" fill="#171614" />
+            <line x1="44" y1="444" x2="356" y2="444" stroke="#171614" stroke-width="1.5" />
+            <!-- Retícula constructiva sutil -->
+            <line x1="200" y1="56" x2="200" y2="141" stroke="#171614" stroke-width="0.6" stroke-dasharray="3 4" opacity="0.45" />
+            <circle cx="200" cy="235" r="94" fill="none" stroke="#f5f2eb" stroke-width="0.7" stroke-dasharray="2 5" opacity="0.4" />
+          </svg>
+        </div>
+        <figcaption class="plate-caption type-xs">
+          <span>Lámina I — Estudio de vano y luz oblicua</span>
+          <span class="mono">4:5</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Ensayo largo + Columna lateral con cards fluidas -->
+    <section id="ensayo" class="editorial-grid py-l-2xl gap-m-xl">
+      <article class="essay flow">
+        <p class="type-body dropcap">
+          En la tipografía impresa nunca existió una sola medida rígida para el cuerpo de texto
+          y otra desconectada para los titulares. El formato del pliego dictaba simultáneamente
+          los márgenes, la altura de línea y el contraste entre encabezados y notas al pie. En
+          la web, en cambio, heredamos la costumbre de diseñar tres maquetas congeladas y unirlas
+          con saltos bruscos.
+        </p>
+
+        <p class="type-body">
+          Cuando un diseño usa una escala fija y cambia solo en dos o tres puntos de ruptura,
+          casi todos los lectores reales habitan el terreno intermedio: una ventana de portátil
+          a medio abrir, una tableta en vertical o una columna dentro de una retícula asimétrica.
+          Es justo ahí donde el sistema fluido marca la diferencia entre una plantilla y una pieza
+          cuidada.
+        </p>
+
+        <h2 class="type-h2">El interlineado como contrapeso</h2>
+
+        <p class="type-body">
+          Escalar el tamaño de fuente sin ajustar el <em>leading</em> produce titulares descosidos
+          en pantallas grandes o párrafos asfixiados en pantallas pequeñas. Por eso, en esta
+          página cada rol tipográfico acopla tres decisiones en una sola curva: mientras el
+          tamaño crece, el interlineado se cierra progresivamente y el <em>tracking</em> acompaña
+          la densidad óptica del titular.
+        </p>
+
+        <blockquote class="pullquote type-h3">
+          «Una buena escala no se nota por su tamaño máximo, sino porque en cualquier ancho
+          parece haber sido compuesta expresamente para ese espacio.»
+          <cite class="type-sm">— Notas sobre ritmo editorial y contenedores fluidos</cite>
+        </blockquote>
+
+        <h3 class="type-h3">Del viewport al contenedor</h3>
+
+        <p class="type-body">
+          El segundo salto ocurre cuando dejamos de medir solo la pantalla completa. Observa las
+          notas de la columna derecha y compáralas con los cuadernos destacados más abajo: ambos
+          comparten el mismo componente HTML y las mismas clases, pero cada instancia calcula su
+          propio progreso según el ancho real que ocupa en la página.
+        </p>
+      </article>
+
+      <!-- Columna lateral (cada nota es un [data-fluid] en ancho estrecho) -->
+      <aside class="rail" aria-label="Notas breves">
+        <article class="story-card" data-fluid>
+          <div class="p-s-l flow flow-tight">
+            <h3 class="type-h2">Pabellón de tierra compactada</h3>
+            <p class="type-body" style="color: var(--ink-secondary);">
+              Esta nota usa <code>.type-h2</code> y <code>.p-s-l</code>, exactamente igual que
+              el bloque principal de abajo, pero al vivir en esta columna estrecha se compacta
+              de forma orgánica.
+            </p>
+            <div class="story-card-meta type-xs mono">
+              <span>Oaxaca</span>
+              <span>Archivo · 04</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="story-card" data-fluid>
+          <div class="p-s-l flow flow-tight">
+            <h3 class="type-h2">Luz cenital en patios domésticos</h3>
+            <p class="type-body" style="color: var(--ink-secondary);">
+              Sin escribir variantes como <code>.card--sm</code> ni media queries manuales:
+              el contenedor gobierna la escala interna de tipografía y márgenes.
+            </p>
+            <div class="story-card-meta type-xs mono">
+              <span>Guadalajara</span>
+              <span>Archivo · 09</span>
+            </div>
+          </div>
+        </article>
+      </aside>
+    </section>
+
+    <!-- Banda asimétrica: mismo componente .story-card en 2 anchos muy distintos -->
+    <section id="cuadernos" class="py-l-2xl flow flow-s-l">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:var(--space-xs);">
+        <h2 class="type-h1">Cuadernos de obra</h2>
+        <p class="type-sm" style="color: var(--ink-secondary);">
+          Mismo componente <code>[data-fluid]</code> en proporción 60 / 40
+        </p>
+      </div>
+
+      <div class="feature-strip gap-m pb-l">
+        <article class="story-card" data-fluid>
+          <div class="p-m-xl flow flow-tight">
+            <h3 class="type-h1">Hormigón visto y silencio acústico en bibliotecas públicas</h3>
+            <p class="type-body" style="color: var(--ink-secondary); max-width: 56ch;">
+              En una columna amplia, el mismo componente despliega un titular con presencia de
+              portada, un interlineado más cerrado y un padding generoso que salta de
+              <code>--space-m</code> hacia <code>--space-xl</code>.
+            </p>
+            <div class="story-card-meta type-xs mono">
+              <span>Ensayo fotográfico · 18 láminas</span>
+              <span>Leer cuaderno →</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="story-card" data-fluid>
+          <div class="p-m-xl flow flow-tight">
+            <h3 class="type-h1">Carpintería de ensamble sin herrajes metálicos</h3>
+            <p class="type-body" style="color: var(--ink-secondary);">
+              Aquí el ancho disponible es menor: la tipografía y el relleno retroceden siguiendo
+              la misma curva sin perder equilibrio.
+            </p>
+            <div class="story-card-meta type-xs mono">
+              <span>Taller · 7 láminas</span>
+              <span>Leer cuaderno →</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Colofón interactivo: comparador de curva en vivo sobre la misma tarjeta -->
+    <section id="laboratorio" class="colophon-lab p-m-xl mt-l flow flow-s-l">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:var(--space-xs);">
+        <h2 class="type-h2">Colofón interactivo: curva vs. lineal</h2>
+        <span class="type-xs mono" id="lab-width-label" style="color: var(--ink-secondary);">460px (28.8rem)</span>
+      </div>
+
+      <div class="slider-row">
+        <label for="lab-slider" class="type-sm" style="color: var(--ink-secondary);">
+          Arrastra el ancho del contenedor para comparar cómo responde la misma pieza:
+        </label>
+        <input id="lab-slider" type="range" min="256" max="800" value="460" />
+      </div>
+
+      <div class="lab-compare gap-m">
+        <div class="lab-stage">
+          <article id="lab-curved" class="story-card lab-resizable" data-fluid>
+            <div class="p-s-l flow flow-tight">
+              <h3 class="type-h2">Geometría y luz natural en el trópico</h3>
+              <p class="type-body" style="color: var(--ink-secondary);">
+                Usa la curva activa en la barra inferior. Observa el salto suave en anchos
+                medios (340–560px) y cómo se estabiliza al crecer.
+              </p>
+              <div class="lab-readout type-xs mono" id="readout-curved"></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="lab-stage">
+          <article id="lab-linear" class="story-card lab-resizable" data-fluid data-curve="linear">
+            <div class="p-s-l flow flow-tight">
+              <h3 class="type-h2">Geometría y luz natural en el trópico</h3>
+              <p class="type-body" style="color: var(--ink-secondary);">
+                Referencia con <code>data-curve="linear"</code> (comportamiento clásico tipo
+                Utopia) para contrastar directamente contra la curva.
+              </p>
+              <div class="lab-readout type-xs mono" id="readout-linear"></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Barra flotante discreta para controlar la curva de TODA la revista -->
+  <div class="curve-dock" role="region" aria-label="Control de Fluid CSS">
+    <div class="dock-group">
+      <label class="dock-label" for="global-curve">Curva global</label>
+      <select id="global-curve" class="dock-select">
+        <option value="editorial" selected>editorial · ease-out suave (p=1.65)</option>
+        <option value="linear">linear · p=1 (Utopia)</option>
+        <option value="ease-out">ease-out · p=2.4</option>
+        <option value="ease-in">ease-in · p=2.2</option>
+        <option value="ease-in-out">ease-in-out · smoothstep</option>
+        <option value="dramatic">dramatic · smootherstep</option>
+      </select>
+    </div>
+
+    <div class="dock-group">
+      <span class="dock-stat" id="dock-stat">Viewport · --_e 0%</span>
+      <button id="xray-toggle" class="dock-btn" type="button" aria-pressed="false">
+        Inspeccionar [data-fluid]
+      </button>
+    </div>
+  </div>
+
+  <!-- JS mínimo solo para el dock y el slider (el escalado es 100% CSS) -->
+  <script>
+    const htmlEl = document.documentElement;
+    const globalCurve = document.getElementById("global-curve");
+    const dockStat = document.getElementById("dock-stat");
+    const xrayBtn = document.getElementById("xray-toggle");
+    const labSlider = document.getElementById("lab-slider");
+    const labWidthLabel = document.getElementById("lab-width-label");
+    const labCurved = document.getElementById("lab-curved");
+    const labLinear = document.getElementById("lab-linear");
+
+    function updateReadout(cardEl, outId, label) {
+      const inner = cardEl.firstElementChild;
+      const h = cardEl.querySelector(".type-h2");
+      const csI = getComputedStyle(inner);
+      const csH = getComputedStyle(h);
+      const e = parseFloat(csI.getPropertyValue("--_e")) || 0;
+      const fs = parseFloat(csH.fontSize).toFixed(1);
+      const lh = (parseFloat(csH.lineHeight) / parseFloat(csH.fontSize)).toFixed(2);
+      const pad = parseFloat(csI.paddingTop).toFixed(0);
+
+      document.getElementById(outId).innerHTML = `
+        <span>${label}</span>
+        <span>--_e <strong>${(e * 100).toFixed(0)}%</strong></span>
+        <span>h2 <strong>${fs}px / ${lh}</strong></span>
+        <span>pad <strong>${pad}px</strong></span>
+      `;
+    }
+
+    function sync() {
+      const px = Number(labSlider.value);
+      labWidthLabel.textContent = `${px}px (${(px / 16).toFixed(1)}rem)`;
+      labCurved.style.setProperty("--lab-width", `${px}px`);
+      labLinear.style.setProperty("--lab-width", `${px}px`);
+
+      requestAnimationFrame(() => {
+        const rootE = parseFloat(getComputedStyle(htmlEl).getPropertyValue("--_e")) || 0;
+        dockStat.textContent = `${window.innerWidth}px · --_e ${(rootE * 100).toFixed(0)}%`;
+        updateReadout(labCurved, "readout-curved", globalCurve.value);
+        updateReadout(labLinear, "readout-linear", "linear");
+      });
+    }
+
+    globalCurve.addEventListener("change", () => {
+      htmlEl.setAttribute("data-curve", globalCurve.value);
+      sync();
+    });
+
+    xrayBtn.addEventListener("click", () => {
+      const active = document.body.classList.toggle("xray");
+      xrayBtn.setAttribute("aria-pressed", String(active));
+    });
+
+    labSlider.addEventListener("input", sync);
+    window.addEventListener("resize", sync);
+    sync();
+  </script>
+</body>
+</html>

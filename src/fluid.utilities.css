@@ -1,0 +1,90 @@
+/* ==========================================================================
+   Fluid CSS v0.2 — Utilities Layer
+   Utilidades mínimas y predecibles para padding, margin, gap y ritmo vertical.
+   ========================================================================== */
+
+@layer fluid.utilities {
+  /* Padding uniforme */
+  .p-2xs   { padding: var(--space-2xs); }
+  .p-xs    { padding: var(--space-xs); }
+  .p-s     { padding: var(--space-s); }
+  .p-m     { padding: var(--space-m); }
+  .p-l     { padding: var(--space-l); }
+  .p-xl    { padding: var(--space-xl); }
+  .p-2xl   { padding: var(--space-2xl); }
+  .p-xs-m  { padding: var(--space-xs-m); }
+  .p-s-l   { padding: var(--space-s-l); }
+  .p-m-xl  { padding: var(--space-m-xl); }
+  .p-l-2xl { padding: var(--space-l-2xl); }
+
+  /* Padding inline (horizontal) */
+  .px-s    { padding-inline: var(--space-s); }
+  .px-m    { padding-inline: var(--space-m); }
+  .px-l    { padding-inline: var(--space-l); }
+  .px-s-l  { padding-inline: var(--space-s-l); }
+  .px-m-xl { padding-inline: var(--space-m-xl); }
+
+  /* Padding block (vertical) */
+  .py-s     { padding-block: var(--space-s); }
+  .py-m     { padding-block: var(--space-m); }
+  .py-l     { padding-block: var(--space-l); }
+  .py-s-l   { padding-block: var(--space-s-l); }
+  .py-m-xl  { padding-block: var(--space-m-xl); }
+  .py-l-2xl { padding-block: var(--space-l-2xl); }
+
+  /* Padding direccional (block-start / block-end) */
+  .pt-xs    { padding-block-start: var(--space-xs); }
+  .pt-s     { padding-block-start: var(--space-s); }
+  .pt-m     { padding-block-start: var(--space-m); }
+  .pt-l     { padding-block-start: var(--space-l); }
+  .pt-xl    { padding-block-start: var(--space-xl); }
+  .pt-s-l   { padding-block-start: var(--space-s-l); }
+  .pt-m-xl  { padding-block-start: var(--space-m-xl); }
+  .pt-l-2xl { padding-block-start: var(--space-l-2xl); }
+
+  .pb-xs    { padding-block-end: var(--space-xs); }
+  .pb-s     { padding-block-end: var(--space-s); }
+  .pb-m     { padding-block-end: var(--space-m); }
+  .pb-l     { padding-block-end: var(--space-l); }
+  .pb-xl    { padding-block-end: var(--space-xl); }
+  .pb-s-l   { padding-block-end: var(--space-s-l); }
+  .pb-m-xl  { padding-block-end: var(--space-m-xl); }
+  .pb-l-2xl { padding-block-end: var(--space-l-2xl); }
+
+  /* Margin direccional (block-start / block-end) */
+  .mt-xs    { margin-block-start: var(--space-xs); }
+  .mt-s     { margin-block-start: var(--space-s); }
+  .mt-m     { margin-block-start: var(--space-m); }
+  .mt-l     { margin-block-start: var(--space-l); }
+  .mt-xl    { margin-block-start: var(--space-xl); }
+  .mt-s-l   { margin-block-start: var(--space-s-l); }
+  .mt-m-xl  { margin-block-start: var(--space-m-xl); }
+  .mt-l-2xl { margin-block-start: var(--space-l-2xl); }
+
+  .mb-xs    { margin-block-end: var(--space-xs); }
+  .mb-s     { margin-block-end: var(--space-s); }
+  .mb-m     { margin-block-end: var(--space-m); }
+  .mb-l     { margin-block-end: var(--space-l); }
+  .mb-xl    { margin-block-end: var(--space-xl); }
+  .mb-s-l   { margin-block-end: var(--space-s-l); }
+  .mb-m-xl  { margin-block-end: var(--space-m-xl); }
+  .mb-l-2xl { margin-block-end: var(--space-l-2xl); }
+
+  /* Gap */
+  .gap-2xs   { gap: var(--space-2xs); }
+  .gap-xs    { gap: var(--space-xs); }
+  .gap-s     { gap: var(--space-s); }
+  .gap-m     { gap: var(--space-m); }
+  .gap-l     { gap: var(--space-l); }
+  .gap-xl    { gap: var(--space-xl); }
+  .gap-xs-m  { gap: var(--space-xs-m); }
+  .gap-s-l   { gap: var(--space-s-l); }
+  .gap-m-xl  { gap: var(--space-m-xl); }
+
+  /* Modificadores de ritmo .flow */
+  .flow-tight  { --flow-space: 0.65lh; }
+  .flow-normal { --flow-space: 1lh; }
+  .flow-loose  { --flow-space: 1.5lh; }
+  .flow-s-l    { --flow-space: var(--space-s-l); }
+  .flow-m-xl   { --flow-space: var(--space-m-xl); }
+}

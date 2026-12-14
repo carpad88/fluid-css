@@ -1,0 +1,55 @@
+# Fluid CSS
+
+Micro-framework CSS independiente, **container-first (`cqi`)** y **guiado por curvas** (con opción `linear`) para tipografía, *leading*, *tracking*, *spacing* y layout intrínseco, sin JavaScript en runtime.
+
+## Instalación y uso
+
+### 1. Como archivo único (HTML estático, Astro, Vite, Next, etc.)
+Importa `dist/fluid.css` (o `dist/fluid.min.css`):
+
+```html
+<link rel="stylesheet" href="./dist/fluid.min.css" />
+```
+
+O desde tu bundler JS/CSS (tras instalar vía GitHub o paquete local):
+
+```js
+import "fluid-css"; // o "fluid-css/min"
+```
+
+### 2. Regla importante sobre resets (`@layer reset`)
+Fluid CSS organiza sus capas en este orden:
+
+```css
+@layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.utilities;
+```
+
+Cualquier reset global de tu proyecto (`* { margin: 0; }`) debe ir dentro de `@layer reset` para no sobrescribir `.flow` ni las utilidades de spacing.
+
+### 3. Contexto global vs. componentes (`[data-fluid]`)
+- **Viewport (`:root`):** Funciona automáticamente sin atributos extra (`20rem → 80rem`).
+- **Componentes / Cards (`[data-fluid]`):** Activa `container-type: inline-size` con rango por defecto `16rem → 48rem`. Los hijos directos (`[data-fluid] > *`) evalúan la escala según el ancho real del componente.
+
+```html
+<article class="card" data-fluid data-curve="editorial">
+  <div class="p-s-l flow flow-tight">
+    <h2 class="type-h2">Título adaptado a la card</h2>
+    <p class="type-body">Tamaño, leading, tracking y padding en una sola curva.</p>
+  </div>
+</article>
+```
+
+### 4. Curvas disponibles (`data-curve`)
+`editorial` *(default, ease-out suave `p=1.65`)* · `linear` (`p=1`) · `ease-out` (`p=2.4`) · `ease-in` (`p=2.2`) · `ease-in-out` *(smoothstep)* · `dramatic` *(smootherstep)*  
+El motor usa matemática CSS pura (`pow()`, `clamp()`, `tan(atan2())`) sin `@keyframes` ni `animation`, por lo que es inmune a `prefers-reduced-motion` y no interfiere con animaciones de tus componentes. También puedes ajustar `--fluid-curve-power` directamente.
+
+### 5. Variable Fonts (opt-in)
+Agrega `.vf-wght` y/o `.vf-opsz` en fuentes variables para vincular peso y tamaño óptico a la curva `--_e`.
+
+## Build
+
+```bash
+npm run build
+```
+
+Genera `dist/fluid.css` y `dist/fluid.min.css` sin dependencias externas. Consulta [SPEC.md](./SPEC.md) para el detalle técnico completo.

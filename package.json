@@ -1,0 +1,37 @@
+{
+  "name": "fluid-css",
+  "version": "0.2.0",
+  "description": "Container-first, curve-driven fluid CSS framework for typography, leading, tracking, spacing, and intrinsic layout.",
+  "type": "module",
+  "style": "./dist/fluid.css",
+  "exports": {
+    ".": "./dist/fluid.css",
+    "./min": "./dist/fluid.min.css",
+    "./src": "./src/fluid.css",
+    "./config": "./src/fluid.config.css",
+    "./engine": "./src/fluid.engine.css",
+    "./type": "./src/fluid.type.css",
+    "./space": "./src/fluid.space.css",
+    "./layout": "./src/fluid.layout.css",
+    "./utilities": "./src/fluid.utilities.css"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "SPEC.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test tests/fluid.test.mjs"
+  },
+  "keywords": [
+    "css",
+    "fluid-typography",
+    "container-queries",
+    "cqi",
+    "design-tokens",
+    "spacing"
+  ],
+  "license": "MIT"
+}
