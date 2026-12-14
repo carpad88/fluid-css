@@ -403,7 +403,7 @@ describe("Fluid CSS v0.2 — Browser Regression Suite (dist/fluid.min.css)", () 
     assert.ok(mt > 20, `expected .flow margin-top > 20px (~1lh), got ${mt}px`);
   });
 
-  it("9. WCAG 1.4.4 accessibility: scales properly under 200% root font-size zoom", async () => {
+  it("9. Respects user default font-size preference (root 32px)", async () => {
     await browser.setViewport(800);
     await browser.setHTML(
       `<p class="type-body">Accessible copy</p>`,
@@ -413,10 +413,102 @@ describe("Fluid CSS v0.2 — Browser Regression Suite (dist/fluid.min.css)", () 
     const fs = await browser.eval(
       `parseFloat(getComputedStyle(document.querySelector('.type-body')).fontSize)`
     );
-    assert.ok(fs >= 32, `expected body font-size >= 32px at 200% root zoom, got ${fs}px`);
+    assert.ok(fs >= 32, `expected body font-size >= 32px at 32px root font-size, got ${fs}px`);
   });
 
-  it("10. Variable Fonts opt-in (.vf-wght) interpolates weight with --_e", async () => {
+  it("10. WCAG 1.4.4 browser zoom: 500% zoom reaches >= 200% visual size (all roles & [data-fluid])", async () => {
+    const roles = [
+      ".type-display",
+      ".type-h1",
+      ".type-h2",
+      ".type-h3",
+      ".type-h4",
+      ".type-body",
+      ".type-sm",
+      ".type-xs",
+    ];
+    const html = `
+      <div id="vp">
+        ${roles.map((r) => `<div class="${r.slice(1)}">Sample</div>`).join("")}
+      </div>
+      <article id="zoom-card" data-fluid style="width: 768px;">
+        <div>
+          <div class="type-display">Card Display</div>
+          <div class="type-h1">Card H1</div>
+        </div>
+      </article>
+    `;
+
+    await browser.setHTML(html);
+
+    const readRoles = async (selectorPrefix) =>
+      browser.eval(`(() => {
+        const out = {};
+        for (const cls of ${JSON.stringify(roles)}) {
+          const el = document.querySelector(${JSON.stringify(selectorPrefix)} + ' ' + cls);
+          if (el) out[cls] = parseFloat(getComputedStyle(el).fontSize);
+        }
+        return out;
+      })()`);
+
+    // 1) Viewport test across 1280, 1600, 1920 at z = 5 (W/5 = 256, 320, 384)
+    for (const W of [1280, 1600, 1920]) {
+      await browser.setViewport(W);
+      await browser.eval("new Promise(r => requestAnimationFrame(r))");
+      const at100 = await readRoles("#vp");
+
+      await browser.setViewport(Math.round(W / 5));
+      await browser.eval("new Promise(r => requestAnimationFrame(r))");
+      const at500 = await readRoles("#vp");
+
+      for (const role of roles) {
+        const visual500 = 5 * at500[role];
+        const minRequired = 2 * at100[role];
+        assert.ok(
+          visual500 >= minRequired - 0.05,
+          `WCAG 1.4.4 failed for ${role} at W=${W}px: 5×${at500[role].toFixed(2)} (${visual500.toFixed(2)}px) < 2×${at100[role].toFixed(2)} (${minRequired.toFixed(2)}px)`
+        );
+      }
+    }
+
+    // 2) [data-fluid] container under 500% zoom (768px CSS -> 153.6px CSS)
+    await browser.setViewport(1280);
+    await browser.eval(`document.getElementById('zoom-card').style.width = '768px'`);
+    await browser.eval("new Promise(r => requestAnimationFrame(r))");
+    const card100 = await readRoles("#zoom-card");
+
+    await browser.eval(`document.getElementById('zoom-card').style.width = '${768 / 5}px'`);
+    await browser.eval("new Promise(r => requestAnimationFrame(r))");
+    const card500 = await readRoles("#zoom-card");
+
+    for (const role of [".type-display", ".type-h1"]) {
+      const visual500 = 5 * card500[role];
+      const minRequired = 2 * card100[role];
+      assert.ok(
+        visual500 >= minRequired - 0.05,
+        `WCAG 1.4.4 failed for [data-fluid] ${role}: 5×${card500[role].toFixed(2)} < 2×${card100[role].toFixed(2)}`
+      );
+    }
+
+    // 3) Structural guard: max/min ratio <= 2.5 across all scale roles
+    await browser.setViewport(320);
+    await browser.eval("new Promise(r => requestAnimationFrame(r))");
+    const minSizes = await readRoles("#vp");
+
+    await browser.setViewport(1280);
+    await browser.eval("new Promise(r => requestAnimationFrame(r))");
+    const maxSizes = await readRoles("#vp");
+
+    for (const role of roles) {
+      const ratio = maxSizes[role] / minSizes[role];
+      assert.ok(
+        ratio <= 2.5,
+        `Scale ratio max/min for ${role} is ${ratio.toFixed(2)} (> 2.5 breaks WCAG 1.4.4 at 500% zoom)`
+      );
+    }
+  });
+
+  it("11. Variable Fonts opt-in (.vf-wght) interpolates weight with --_e", async () => {
     await browser.setViewport(1280);
     await browser.setHTML(`
       <div id="w-min" data-fluid style="width:256px;"><div class="type-display vf-wght">A</div></div>
