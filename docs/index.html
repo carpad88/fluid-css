@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="es" data-curve="editorial">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluid CSS — Documentación y Caso de Uso Vivo</title>
+  <meta
+    name="description"
+    content="Documentación interactiva de Fluid CSS v0.2: micro-framework CSS container-first y guiado por curvas para tipografía, espacio y layout intrínseco sin JavaScript."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./fluid.min.css" />
+  <link rel="stylesheet" href="./docs.css" />
+</head>
+<body>
+  <a class="skip-link type-sm" href="#contenido">Saltar al contenido</a>
+
+  <!-- Barra superior -->
+  <header class="topbar">
+    <div class="container-page topbar-inner">
+      <div class="cluster" style="--cluster-space: var(--space-xs);">
+        <button
+          id="menu-toggle"
+          class="menu-toggle type-sm"
+          type="button"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <line x1="2.5" y1="4" x2="13.5" y2="4" />
+            <line x1="2.5" y1="8" x2="13.5" y2="8" />
+            <line x1="2.5" y1="12" x2="13.5" y2="12" />
+          </svg>
+          <span>Índice</span>
+        </button>
+
+        <a class="brand" href="#inicio">
+          <span class="brand-name type-h3">Fluid CSS</span>
+          <span class="brand-version type-xs">v0.2.0</span>
+        </a>
+      </div>
+
+      <nav class="topbar-actions type-sm" aria-label="Enlaces rápidos">
+        <a class="topbar-link topbar-link--desktop" href="#inicio-rapido">Inicio rápido</a>
+        <a class="topbar-link topbar-link--desktop" href="#referencia-tokens">Tokens</a>
+        <a class="topbar-link" href="../index.html">
+          <span>Revista demo</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 11L11 5" />
+            <path d="M6 5H11V10" />
+          </svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" data-open="false" aria-hidden="true"></div>
+
+  <!-- Estructura principal: sidebar pegajoso + documentación -->
+  <div class="container-page docs-shell py-m-xl">
+    <aside id="docs-sidebar" class="sidebar" data-open="false" aria-label="Tabla de contenidos">
+      <nav>
+        <div class="toc-group">
+          <p class="toc-heading type-xs">Empezar</p>
+          <ul class="toc-list type-sm">
+            <li><a class="toc-link" href="#inicio">Introducción</a></li>
+            <li><a class="toc-link" href="#inicio-rapido">Inicio rápido</a></li>
+            <li><a class="toc-link" href="#capas">Arquitectura @layer</a></li>
+          </ul>
+        </div>
+
+        <div class="toc-group">
+          <p class="toc-heading type-xs">Motor y contextos</p>
+          <ul class="toc-list type-sm">
+            <li><a class="toc-link" href="#motor-curvas">Motor y curvas</a></li>
+            <li><a class="toc-link" href="#contenedores">Viewport vs. [data-fluid]</a></li>
+          </ul>
+        </div>
+
+        <div class="toc-group">
+          <p class="toc-heading type-xs">Escalas y layout</p>
+          <ul class="toc-list type-sm">
+            <li><a class="toc-link" href="#tipografia">Tipografía y Variable Fonts</a></li>
+            <li><a class="toc-link" href="#espacio">Sistema espacial y .flow</a></li>
+            <li><a class="toc-link" href="#layout">Primitivas de layout</a></li>
+            <li><a class="toc-link" href="#utilidades">Utilidades</a></li>
+          </ul>
+        </div>
+
+        <div class="toc-group">
+          <p class="toc-heading type-xs">Referencia</p>
+          <ul class="toc-list type-sm">
+            <li><a class="toc-link" href="#referencia-tokens">Configuración y tokens</a></li>
+            <li><a class="toc-link" href="#accesibilidad">Accesibilidad y soporte</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-meta stack type-xs" style="--stack-space: var(--space-3xs);">
+        <p class="mono">dist/fluid.min.css · 2.07 kB gzip</p>
+        <p>Toda esta página está maquetada con la escala por defecto de Fluid CSS.</p>
+      </div>
+    </aside>
+
+    <main id="contenido" class="docs-main">
+      <!-- Portada -->
+      <section id="inicio" class="docs-hero pb-l-2xl flow flow-s-l">
+        <h1 class="type-display vf-wght vf-opsz">
+          Tipografía, espacio y layout <em>guiados por curvas</em> en CSS puro.
+        </h1>
+
+        <p class="type-body measure hero-lead">
+          Fluid CSS es un micro-framework independiente y <strong>container-first (<code>cqi</code>)</strong>.
+          Un único progreso matemático <code>--_e</code> coordina tamaño tipográfico, interlineado inverso,
+          <em>tracking</em>, rellenos, brechas y ritmo vertical sin JavaScript en runtime ni breakpoints manuales.
+        </p>
+
+        <div class="callout callout--tip p-s-l flow flow-tight">
+          <p class="callout-title type-h4">
+            <svg class="callout-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.25" />
+              <line x1="8" y1="7.2" x2="8" y2="11" />
+              <circle cx="8" cy="5" r="0.6" fill="currentColor" stroke="none" />
+            </svg>
+            Esta documentación es un caso de uso en vivo
+          </p>
+          <p class="type-sm measure muted">
+            Los títulos, párrafos, márgenes, tarjetas de ejemplo y retículas que ves en esta página usan
+            directamente <code>fluid.min.css</code> con sus valores por defecto. Redimensiona la ventana,
+            cambia la curva en la barra inferior o activa <strong>Inspeccionar escala</strong> para ver
+            cómo responde cada pieza en tiempo real.
+          </p>
+        </div>
+
+        <div class="hero-facts type-sm">
+          <span class="hero-fact"><strong>2.07 kB</strong> <span class="mono">min + gzip</span></span>
+          <span class="hero-fact"><strong>0 KB</strong> <span>JavaScript en runtime</span></span>
+          <span class="hero-fact"><strong>6 curvas</strong> <span>en matemática CSS pura</span></span>
+          <span class="hero-fact"><strong>WCAG 1.4.4</strong> <span>seguro hasta 500% zoom</span></span>
+        </div>
+      </section>
+
+      <!-- 1. Inicio rápido -->
+      <section id="inicio-rapido" class="doc-section flow flow-s-l">
+        <h2 class="type-h1">Inicio rápido</h2>
+
+        <p class="type-body measure muted">
+          Puedes usar Fluid CSS como una sola hoja de estilos en HTML estático o importarlo por capas
+          desde tu bundler (Vite, Astro, Next.js, SvelteKit o cualquier flujo CSS estándar).
+        </p>
+
+        <h3 class="type-h3">1. Importación en HTML estático</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span class="code-lang type-xs">HTML</span>
+            <button class="copy-btn" type="button" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="tok-k">&lt;link</span> <span class="tok-v">rel</span>=<span class="tok-s">"stylesheet"</span> <span class="tok-v">href</span>=<span class="tok-s">"./dist/fluid.min.css"</span> <span class="tok-k">/&gt;</span></code></pre>
+        </div>
+
+        <h3 class="type-h3">2. Importación con bundler o por módulos</h3>
+        <p class="type-body measure muted">
+          El paquete expone el bundle completo, el minificado y cada capa individual de <code>src/</code>
+          en <code>package.json</code>:
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span class="code-lang type-xs">JS / CSS</span>
+            <button class="copy-btn" type="button" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="tok-c">/* Bundle completo o minificado */</span>
+<span class="tok-k">import</span> <span class="tok-s">"fluid-css"</span>;      <span class="tok-c">// dist/fluid.css</span>
+<span class="tok-k">import</span> <span class="tok-s">"fluid-css/min"</span>;  <span class="tok-c">// dist/fluid.min.css</span>
+
+<span class="tok-c">/* O solo las capas que necesites */</span>
+<span class="tok-k">import</span> <span class="tok-s">"fluid-css/config"</span>;
+<span class="tok-k">import</span> <span class="tok-s">"fluid-css/engine"</span>;
+<span class="tok-k">import</span> <span class="tok-s">"fluid-css/type"</span>;
+<span class="tok-k">import</span> <span class="tok-s">"fluid-css/space"</span>;
+<span class="tok-k">import</span> <span class="tok-s">"fluid-css/layout"</span>;
+<span class="tok-k">import</span> <span class="tok-s">"fluid-css/utilities"</span>;</code></pre>
+        </div>
+
+        <h3 class="type-h3">3. Regla obligatoria para resets globales</h3>
+        <div class="callout callout--important p-s-l flow flow-tight">
+          <p class="callout-title type-h4">
+            <svg class="callout-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 2.2L14.2 13.2H1.8L8 2.2Z" />
+              <line x1="8" y1="6.4" x2="8" y2="9.6" />
+              <circle cx="8" cy="11.4" r="0.55" fill="currentColor" stroke="none" />
+            </svg>
+            <span>Envuelve siempre tu reset en <code>@layer reset</code></span>
+          </p>
+          <p class="type-sm measure">
+            En CSS Cascade Layers, cualquier regla <em>fuera</em> de un <code>@layer</code> tiene más
+            prioridad que cualquier regla dentro de una capa. Si escribes <code>* { margin: 0; }</code> sin
+            capa, anulará <code>.flow</code> y las utilidades <code>.mt-*</code> / <code>.mb-*</code>.
+          </p>
+        </div>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span class="code-lang type-xs">CSS</span>
+            <button class="copy-btn" type="button" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="tok-k">@layer</span> reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.utilities;
+
+<span class="tok-k">@layer</span> reset {
+  *, *::before, *::after {
+    <span class="tok-v">box-sizing</span>: border-box;
+    <span class="tok-v">margin</span>: 0;
+  }
+}</code></pre>
+        </div>
+
+        <h3 class="type-h3">4. Primer componente fluido</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span class="code-lang type-xs">HTML</span>
+            <button class="copy-btn" type="button" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="tok-k">&lt;article</span> <span class="tok-v">data-fluid</span> <span class="tok-v">data-curve</span>=<span class="tok-s">"editorial"</span><span class="tok-k">&gt;</span>
+  <span class="tok-k">&lt;div</span> <span class="tok-v">class</span>=<span class="tok-s">"p-s-l flow flow-tight"</span><span class="tok-k">&gt;</span>
+    <span class="tok-k">&lt;h2</span> <span class="tok-v">class</span>=<span class="tok-s">"type-h2"</span><span class="tok-k">&gt;</span>Título adaptado a su propio contenedor<span class="tok-k">&lt;/h2&gt;</span>
+    <span class="tok-k">&lt;p</span> <span class="tok-v">class</span>=<span class="tok-s">"type-body"</span><span class="tok-k">&gt;</span>
+      Tamaño, interlineado, tracking y padding responden juntos al ancho real de la tarjeta.
+    <span class="tok-k">&lt;/p&gt;</span>
+  <span class="tok-k">&lt;/div&gt;</span>
+<span class="tok-k">&lt;/article&gt;</span></code></pre>
+        </div>
+      </section>
+
+      <!-- 2. Arquitectura de capas -->
+      <section id="capas" class="doc-section flow flow-s-l">
+        <h2 class="type-h1">Arquitectura de capas (<code>@layer</code>)</h2>
+
+        <p class="type-body measure muted">
+          Fluid CSS declara explícitamente el orden de precedencia desde el punto de entrada
+          <code>src/fluid.css</code>. Así puedes sobrescribir cualquier token o clase desde tu propia hoja
+          de estilos sin recurrir jamás a <code>!important</code>.
+        </p>
+
+        <div class="layer-strip type-xs mono" aria-label="Orden de precedencia de capas CSS">
+          <span class="layer-pill layer-pill--reset">reset</span>
+          <span class="layer-arrow" aria-hidden="true">→</span>
+          <span class="layer-pill">fluid.config</span>
+          <span class="layer-arrow" aria-hidden="true">→</span>
+          <span class="layer-pill">fluid.engine</span>
+          <span class="layer-arrow" aria-hidden="true">→</span>
+          <span class="layer-pill">fluid.type</span>
+          <span class="layer-arrow" aria-hidden="true">→</span>
+          <span class="layer-pill">fluid.space</span>
+          <span class="layer-arrow" aria-hidden="true">→</span>
+          <span class="layer-pill">fluid.layout</span>
+          <span class="layer-arrow" aria-hidden="true">→</span>
+          <span class="layer-pill">fluid.utilities</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ref-table type-sm">
+            <thead>
+              <tr>
+                <th>Archivo</th>
+                <th>Capa</th>
+                <th>Responsabilidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">fluid.config.css</td>
+                <td class="mono">fluid.config</td>
+                <td>Tokens editables por proyecto: rangos de ancho, potencia de curva, escala base, ratios, layout y Variable Fonts.</td>
+              </tr>
+              <tr>
+                <td class="mono">fluid.engine.css</td>
+                <td class="mono">fluid.engine</td>
+                <td>Cálculo de <code>--_w</code>, <code>--_t</code> y <code>--_e</code>, presets <code>data-curve</code> y activación de <code>[data-fluid]</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono">fluid.type.css</td>
+                <td class="mono">fluid.type</td>
+                <td>Escala modular fluida (<code>--step--2</code> a <code>--step-5</code>), 8 roles compuestos y ejes opt-in de Variable Fonts.</td>
+              </tr>
+              <tr>
+                <td class="mono">fluid.space.css</td>
+                <td class="mono">fluid.space</td>
+                <td>Escala espacial (<code>--space-3xs</code> a <code>--space-3xl</code>), 4 pares asimétricos y ritmo vertical <code>.flow</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono">fluid.layout.css</td>
+                <td class="mono">fluid.layout</td>
+                <td>Primitivas intrínsecas: <code>.container-page</code>, <code>.stack</code>, <code>.cluster</code>, <code>.grid-fluid</code> y <code>.measure*</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono">fluid.utilities.css</td>
+                <td class="mono">fluid.utilities</td>
+                <td>Utilidades direccionales de padding, margin, <code>.gap-*</code> y modificadores <code>.flow-*</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Motor matemático y curvas -->
+      <section id="motor-curvas" class="doc-section flow flow-s-l">
+        <h2 class="type-h1">Motor matemático y curvas</h2>
+
+        <p class="type-body measure muted">
+          A diferencia de enfoques basados en <code>@keyframes</code> o JavaScript, el motor convierte
+          <code>100cqi</code> en un número adimensional en unidades <code>rem</code> mediante trigonometría
+          CSS (<code>tan(atan2(100cqi, 1rem))</code>), lo normaliza a <code>--_t ∈ [0, 1]</code> y aplica una
+          curva matemática pura para obtener <code>--_e</code>.
+        </p>
+
+        <ul class="doc-list type-body measure muted">
+          <li><strong>Inmune a <code>prefers-reduced-motion</code>:</strong> al no usar <code>animation</code>, ningún reset de accesibilidad rompe el escalado.</li>
+          <li><strong>Compatible con animaciones propias:</strong> los hijos directos de <code>[data-fluid]</code> pueden declarar cualquier <code>animation</code> sin colisiones.</li>
+          <li><strong>Inspeccionable en DevTools:</strong> <code>@property --_e</code> registra la variable como <code>&lt;number&gt;</code> para leerla con <code>getComputedStyle</code>.</li>
+        </ul>
+
+        <!-- Explorador interactivo SVG de curvas -->
+        <div class="demo-stage p-m stack" style="--stack-space: var(--space-m);">
+          <div class="demo-header">
+            <h3 class="type-h3" style="margin-block-start: 0;">Explorador interactivo de curvas</h3>
+            <span id="curve-formula-label" class="type-xs mono muted">1 - (1 - t)^1.65</span>
+          </div>
+
+          <div class="chip-group" role="group" aria-label="Seleccionar curva a inspeccionar">
+            <button class="chip-btn type-xs" type="button" data-curve-pick="editorial" aria-pressed="true">editorial</button>
+            <button class="chip-btn type-xs" type="button" data-curve-pick="linear" aria-pressed="false">linear</button>
+            <button class="chip-btn type-xs" type="button" data-curve-pick="ease-out" aria-pressed="false">ease-out</button>
+            <button class="chip-btn type-xs" type="button" data-curve-pick="ease-in" aria-pressed="false">ease-in</button>
+            <button class="chip-btn type-xs" type="button" data-curve-pick="ease-in-out" aria-pressed="false">ease-in-out</button>
+            <button class="chip-btn type-xs" type="button" data-curve-pick="dramatic" aria-pressed="false">dramatic</button>
+          </div>
+
+          <div class="demo-controls">
+            <label for="curve-t-slider" class="type-sm muted">Progreso normalizado <code>--_t</code>:</label>
+            <input id="curve-t-slider" type="range" min="0" max="100" value="50" />
+            <span id="curve-t-value" class="type-xs mono">t = 0.50</span>
+          </div>
+
+          <div class="curve-viz-grid">
+            <div class="curve-svg-wrap">
+              <svg id="curve-svg" class="curve-svg" viewBox="0 0 360 220" role="img" aria-label="Gráfica comparativa entre la curva seleccionada y la línea lineal">
+                <defs>
+                  <pattern id="curve-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                    <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#e4dfd4" stroke-width="1" />
+                  </pattern>
+                </defs>
+                <!-- Área del gráfico: x de 42 a 338 (ancho 296), y de 18 a 182 (alto 164) -->
+                <rect x="42" y="18" width="296" height="164" fill="url(#curve-grid)" stroke="#d6d0c4" stroke-width="1" />
+                <!-- Referencia lineal punteada -->
+                <line x1="42" y1="182" x2="338" y2="18" stroke="#8b857a" stroke-width="1.2" stroke-dasharray="4 4" />
+                <!-- Líneas guía del punto activo -->
+                <line id="curve-guide-x" x1="190" y1="182" x2="190" y2="70" stroke="#9c3d24" stroke-width="1" stroke-dasharray="2 3" opacity="0.55" />
+                <line id="curve-guide-y" x1="42" y1="70" x2="190" y2="70" stroke="#9c3d24" stroke-width="1" stroke-dasharray="2 3" opacity="0.55" />
+                <!-- Trazo de la curva activa -->
+                <path id="curve-path" d="" fill="none" stroke="#9c3d24" stroke-width="2.5" stroke-linecap="round" />
+                <!-- Puntos de comparación -->
+                <circle id="curve-dot-linear" cx="190" cy="100" r="4" fill="#fbf9f4" stroke="#534f48" stroke-width="1.6" />
+                <circle id="curve-dot" cx="190" cy="70" r="5.5" fill="#9c3d24" stroke="#fbf9f4" stroke-width="2" />
+                <!-- Etiquetas de ejes -->
+                <text x="42" y="202" fill="#635e55" font-family="IBM Plex Mono, monospace" font-size="10">0 (min-w)</text>
+                <text x="190" y="202" text-anchor="middle" fill="#635e55" font-family="IBM Plex Mono, monospace" font-size="10">0.5</text>
+                <text x="338" y="202" text-anchor="end" fill="#635e55" font-family="IBM Plex Mono, monospace" font-size="10">1 (max-w)</text>
+                <text x="34" y="185" text-anchor="end" fill="#635e55" font-family="IBM Plex Mono, monospace" font-size="10">0</text>
+                <text x="34" y="103" text-anchor="end" fill="#635e55" font-family="IBM Plex Mono, monospace" font-size="10">0.5</text>
+                <text x="34" y="22" text-anchor="end" fill="#635e55" font-family="IBM Plex Mono, monospace" font-size="10">1</text>
+              </svg>
+            </div>
+
+            <div class="curve-readout-panel p-s stack" style="--stack-space: var(--space-3xs);">
+              <p class="type-xs mono subtle">Lectura en el punto seleccionado</p>
+              <div class="metric-row type-sm">
+                <span class="muted">Preset</span>
+                <strong id="readout-curve-name" class="mono">editorial</strong>
+              </div>
+              <div class="metric-row type-sm">
+                <span class="muted">Ancho equiv. (:root)</span>
+                <strong id="readout-curve-px" class="mono">800px (50rem)</strong>
+              </div>
+              <div class="metric-row type-sm">
+                <span class="muted">Progreso lineal (--_t)</span>
+                <strong id="readout-curve-t" class="mono">50.0%</strong>
+              </div>
+              <div class="metric-row type-sm">
+                <span class="muted">Progreso curva (--_e)</span>
+                <strong id="readout-curve-e" class="mono" style="color: var(--accent);">68.1%</strong>
+              </div>
+              <div class="metric-row type-sm">
+                <span class="muted">Diferencia vs. lineal</span>
+                <strong id="readout-curve-delta" class="mono" style="color: var(--sage);">+18.1 pp</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ref-table type-sm">
+            <thead>
+              <tr>
+                <th>Preset (<code>data-curve</code>)</th>
+                <th>Fórmula</th>
+                <th><code>--_e</code> en <code>t = 0.5</code></th>
+                <th>Comportamiento</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">editorial <span class="subtle">(default)</span></td>
+                <td class="mono">1 - (1 - t)^1.65</td>
+                <td class="mono">0.681</td>
+                <td>Ease-out equilibrado: gana presencia pronto sin agotar el crecimiento antes de desktop.</td>
+              </tr>
+              <tr>
+                <td class="mono">linear</td>
+                <td class="mono">t <span class="subtle">(p = 1)</span></td>
+                <td class="mono">0.500</td>
+                <td>Crecimiento constante proporcional, equivalente al <code>clamp()</code> clásico tipo Utopia.</td>
+              </tr>
+              <tr>
+                <td class="mono">ease-out</td>
+                <td class="mono">1 - (1 - t)^2.4</td>
+                <td class="mono">0.810</td>
+                <td>Arranca rápido en móvil/cards pequeñas y se estabiliza en anchos grandes.</td>
+              </tr>
+              <tr>
+                <td class="mono">ease-in</td>
+                <td class="mono">t^2.2</td>
+                <td class="mono">0.218</td>
+                <td>Se mantiene compacto en anchos chicos y acelera solo en contenedores amplios.</td>
+              </tr>
+              <tr>
+                <td class="mono">ease-in-out</td>
+                <td class="mono">t²(3 - 2t)</td>
+                <td class="mono">0.500</td>
+                <td>Curva en S suave (<em>smoothstep</em>) con desaceleración en ambos extremos.</td>
+              </tr>
+              <tr>
+                <td class="mono">dramatic</td>
+                <td class="mono">t³(t(6t - 15) + 10)</td>
+                <td class="mono">0.500</td>
+                <td>Curva en S pronunciada (<em>smootherstep</em>) con transición más marcada al centro.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="type-h3">Interpola tus propias propiedades con <code>--_e</code></h3>
+        <p class="type-body measure muted">
+          Cualquier propiedad CSS de tu proyecto puede conectarse al mismo progreso fluido mediante la
+          fórmula universal de interpolación lineal ponderada por <code>--_e</code>:
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span class="code-lang type-xs">CSS</span>
+            <button class="copy-btn" type="button" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="tok-c">/* Interpola cualquier longitud, ángulo o radio entre mínimo y máximo */</span>
+.hero-card {
+  <span class="tok-v">border-radius</span>: <span class="tok-k">calc</span>(0.5rem + (1.5rem - 0.5rem) * <span class="tok-k">var</span>(--_e));
+}
+
+<span class="tok-c">/* O cambia a modo lineal globalmente o en un solo componente */</span>
+:root { <span class="tok-v">--fluid-curve-power</span>: 1; }</code></pre>
+        </div>
+      </section>
+
+      <!-- 4. Viewport vs [data-fluid] -->
+      <section id="contenedores" class="doc-section flow flow-s-l">
+        <h2 class="type-h1">Contexto global vs. componentes (<code>[data-fluid]</code>)</h2>
+
+        <p class="type-body measure muted">
+          Sin ningún atributo adicional, <code>:root</code> evalúa <code>100cqi</code> contra el viewport
+          (<code>20rem → 80rem</code>). Cuando añades <code>data-fluid</code> a cualquier tarjeta, barra
+          lateral o modal, ese elemento activa <code>container-type: inline-size</code> con un rango
+          propio por defecto (<code>16rem → 48rem</code>).
+        </p>
+
+        <div class="callout callout--important p-s-l flow flow-tight">
+          <p class="callout-title type-h4">
+            <svg class="callout-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.25" />
+              <line x1="8" y1="5" x2="8" y2="8.6" />
+              <circle cx="8" cy="11" r="0.6" fill="currentColor" stroke="none" />
+            </svg>
+            Regla de Container Queries: el wrapper interno es clave
+          </p>
+          <p class="type-sm measure">
+            En CSS, un contenedor con <code>container-type: inline-size</code> <strong>no puede consultar
+            su propio ancho</strong> con <code>cqi</code>; solo sus descendientes lo ven. Por eso
+            <code>[data-fluid]</code> declara el contenedor y su configuración, mientras
+            <code>[data-fluid] &gt; *</code> recalcula <code>--_e</code>, <code>--step-*</code> y
+            <code>--space-*</code> usando el ancho real del padre. Coloca las clases de padding y tipografía
+            en el hijo interno, no en el elemento que lleva <code>data-fluid</code>.
+          </p>
+        </div>
+
+        <!-- Laboratorio interactivo: Curva vs Lineal -->
+        <div class="demo-stage p-m stack" style="--stack-space: var(--space-m);">
+          <div class="demo-header">
+            <h3 class="type-h3" style="margin-block-start: 0;">Comparador de contenedor en vivo</h3>
+            <span id="comp-width-label" class="type-xs mono muted">448px (28.0rem)</span>
+          </div>
+
+          <div class="demo-controls">
+            <label for="comp-slider" class="type-sm muted">Ancho de ambas tarjetas <code>[data-fluid]</code>:</label>
+            <input id="comp-slider" type="range" min="256" max="768" value="448" />
+          </div>
+
+          <div class="compare-grid">
+            <div class="specimen-frame">
+              <article id="demo-curved" class="specimen-card" data-fluid>
+                <div class="p-s-l flow flow-tight">
+                  <h4 class="type-h2">Mismo componente, curva activa</h4>
+                  <p class="type-body muted">
+                    Hereda la curva global seleccionada en la barra inferior. Observa cómo la tipografía
+                    y el padding <code>.p-s-l</code> se adaptan al ancho de esta tarjeta y no a tu pantalla.
+                  </p>
+                  <div id="demo-curved-readout" class="specimen-telemetry type-xs mono"></div>
+                </div>
+              </article>
+            </div>
+
+            <div class="specimen-frame">
+              <article id="demo-linear" class="specimen-card" data-fluid data-curve="linear">
+                <div class="p-s-l flow flow-tight">
+                  <h4 class="type-h2">Mismo componente, modo lineal</h4>
+                  <p class="type-body muted">
+                    Fijado con <code>data-curve="linear"</code> para contrastar directamente contra la
+                    curva activa en exactamente el mismo ancho de contenedor.
+                  </p>
+                  <div id="demo-linear-readout" class="specimen-telemetry type-xs mono"></div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="type-h3">Anidamiento aislado (<code>[data-fluid]</code> dentro de <code>[data-fluid]</code>)</h3>
+        <p class="type-body measure muted">
+          Cada <code>[data-fluid] &gt; *</code> recalcula toda la escala en su alcance. Puedes anidar una
+          tarjeta estrecha dentro de un bloque amplio y cada uno conservará su propia escala sin interferencias:
+        </p>
+
+        <div class="demo-stage p-m">
+          <section id="nested-outer" class="nested-outer" data-fluid>
+            <div class="p-s-l stack" style="--stack-space: var(--space-m);">
+              <div class="nested-split">
+                <div class="flow flow-tight">
+                  <h4 class="type-h2">Contenedor exterior <code>[data-fluid]</code></h4>
+                  <p class="type-body muted">
+                    Este titular usa <code>.type-h2</code> evaluado contra todo el ancho del bloque exterior.
+                  </p>
+                  <p id="nested-outer-stat" class="type-xs mono subtle"></p>
+                </div>
+
+                <aside id="nested-inner" class="nested-inner" data-fluid>
+                  <div class="p-s-l flow flow-tight">
+                    <h4 class="type-h2">Contenedor interior</h4>
+                    <p class="type-body muted">
+                      Usa exactamente la misma clase <code>.type-h2</code> y <code>.p-s-l</code>, pero
+                      evalúa contra su columna reducida.
+                    </p>
+                    <p id="nested-inner-stat" class="type-xs mono subtle"></p>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 5. Tipografía fluida y Variable Fonts -->
+      <section id="tipografia" class="doc-section flow flow-s-l">
+        <h2 class="type-h1">Tipografía fluida y Variable Fonts</h2>
+
+        <p class="type-body measure muted">
+          En lugar de escribir ocho pares manuales de tamaños, la escala modular se deriva en CSS puro de
+          cuatro tokens usando <code>pow()</code>: <code>--type-base-min</code> (<code>1rem</code>),
+          <code>--type-base-max</code> (<code>1.125rem</code>), <code>--type-ratio-min</code>
+          (<code>1.15</code>) y <code>--type-ratio-max</code> (<code>1.25</code>). Cada rol compuesto
+          acopla <code>font-size</code>, <code>line-height</code> inverso y <code>letter-spacing</code>
+          al mismo progreso <code>--_e</code>.
+        </p>
+
+        <!-- Espécimen vivo calculado en tiempo real -->
+        <div class="type-specimen-list" id="type-specimen-list" aria-label="Espécimen vivo de la escala tipográfica">
+          <div class="type-specimen-row" data-specimen-role=".type-display">
+            <div class="type-specimen-meta type-xs mono">
+              <strong>.type-display</strong>
+              <span>--step-5</span>
+              <span data-live-metrics>—</span>
+            </div>
+            <p class="type-display">Proporción continua</p>
+          </div>
+
+          <div class="type-specimen-row" data-specimen-role=".type-h1">
+            <div class="type-specimen-meta type-xs mono">
+              <strong>.type-h1</strong>
+              <span>--step-4</span>
+              <span data-live-metrics>—</span>
+            </div>
+            <p class="type-h1">Encabezado principal de sección</p>
+          </div>
+
+          <div class="type-specimen-row" data-specimen-role=".type-h2">
+            <div class="type-specimen-meta type-xs mono">
+              <strong>.type-h2</strong>
+              <span>--step-3</span>
+              <span data-live-metrics>—</span>
+            </div>
+            <p class="type-h2">Jerarquía secundaria y títulos de tarjeta</p>
+          </div>
+
+          <div class="type-specimen-row" data-specimen-role=".type-h3">
+            <div class="type-specimen-meta type-xs mono">
+              <strong>.type-h3</strong>
+              <span>--step-2</span>
+              <span data-live-metrics>—</span>
+            </div>
+            <p class="type-h3">Subsección con interlineado adaptativo</p>
+          </div>
+
+          <div class="type-specimen-row" data-specimen-role=".type-h4">
+            <div class="type-specimen-meta type-xs mono">
+              <strong>.type-h4</strong>
+              <span>--step-1</span>
+              <span data-live-metrics>—</span>
+            </div>
+            <p class="type-h4">Encabezado compacto para bloques de interfaz</p>
+          </div>
+
+          <div class="type-specimen-row" data-specimen-role=".type-body">
+            <div class="type-specimen-meta type-xs mono">
+              <strong>.type-body</strong>
+              <span>--step-0</span>
+              <span data-live-metrics>—</span>
+            </div>
+            <p class="type-body measure">
+              Texto de lectura continua con <code>text-wrap: pretty</code> y altura de línea que se cierra
+              suavemente de <code>1.60</code> a <code>1.50</code> conforme crece el contenedor.
+            </p>
+          </div>
+
+          <div class="type-specimen-row" data-specimen-role=".type-sm">
+            <div class="type-specimen-meta type-xs mono">
+              <strong>.type-sm</strong>
+              <span>--step--1</span>
+              <span data-live-metrics>—</span>
+            </div>
+            <p class="type-sm">Metadatos, subtítulos, tablas y controles secundarios.</p>
+          </div>
+
+          <div class="type-specimen-row" data-specimen-role=".type-xs">
+            <div class="type-specimen-meta type-xs mono">
+              <strong>.type-xs</strong>
+              <span>--step--2</span>
+              <span data-live-metrics>—</span>
+            </div>
+            <p class="type-xs">Etiquetas breves, pies de figura y telemetría numérica.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ref-table type-sm">
+            <thead>
+              <tr>
+                <th>Clase</th>
+                <th>Token</th>
+                <th><code>line-height</code> (min → max)</th>
+                <th><code>letter-spacing</code> (min → max)</th>
+                <th>Extra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">.type-display</td><td class="mono">--step-5</td><td class="mono">1.15 → 1.02</td><td class="mono">-0.015em → -0.04em</td><td class="mono">text-wrap: balance</td></tr>
+              <tr><td class="mono">.type-h1</td><td class="mono">--step-4</td><td class="mono">1.20 → 1.08</td><td class="mono">-0.01em → -0.03em</td><td class="mono">text-wrap: balance</td></tr>
+              <tr><td class="mono">.type-h2</td><td class="mono">--step-3</td><td class="mono">1.25 → 1.12</td><td class="mono">-0.005em → -0.02em</td><td class="mono">text-wrap: balance</td></tr>
+              <tr><td class="mono">.type-h3</td><td class="mono">--step-2</td><td class="mono">1.30 → 1.18</td><td class="mono">0em → -0.015em</td><td class="mono">text-wrap: balance</td></tr>
+              <tr><td class="mono">.type-h4</td><td class="mono">--step-1</td><td class="mono">1.35 → 1.25</td><td class="mono">0em → -0.01em</td><td>—</td></tr>
+              <tr><td class="mono">.type-body</td><td class="mono">--step-0</td><td class="mono">1.60 → 1.50</td><td class="mono">0em</td><td class="mono">text-wrap: pretty</td></tr>
+              <tr><td class="mono">.type-sm</td><td class="mono">--step--1</td><td class="mono">1.50 → 1.45</td><td class="mono">0.005em → 0em</td><td>—</td></tr>
+              <tr><td class="mono">.type-xs</td><td class="mono">--step--2</td><td class="mono">1.45 → 1.40</td><td class="mono">0.02em → 0.01em</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="type-h3">Variable Fonts opt-in (<code>.vf-wght</code> y <code>.vf-opsz</code>)</h3>
+        <p class="type-body measure muted">
+          Si cargas una fuente variable (como <em>Newsreader</em> en esta página), puedes acoplar el peso
+          y el eje óptico <code>opsz</code> al progreso <code>--_e</code> mediante clases o el atributo
+          <code>data-vf="wght opsz"</code>. En anchos pequeños el titular gana peso para mantenerse firme;
+          en anchos grandes se estiliza y activa el corte óptico display.
+        </p>
+
+        <div class="demo-stage p-m stack" style="--stack-space: var(--space-s);">
+          <div class="demo-controls">
+            <label for="vf-slider" class="type-sm muted">Ancho del titular variable:</label>
+            <input id="vf-slider" type="range" min="256" max="768" value="620" />
+            <span id="vf-width-label" class="type-xs mono">620px</span>
+          </div>
+
+          <div class="specimen-frame">
+            <div id="vf-demo" class="specimen-card" data-fluid style="--demo-width: 620px;">
+              <div class="p-s-l flow flow-tight">
+                <p id="vf-sample" class="type-display vf-wght vf-opsz">Forma y contraste óptico</p>
+                <div id="vf-readout" class="specimen-telemetry type-xs mono"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span class="code-lang type-xs">HTML</span>
+            <button class="copy-btn" type="button" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="tok-c">&lt;!-- Equivalentes: clases o atributo data-vf --&gt;</span>
+<span class="tok-k">&lt;h1</span> <span class="tok-v">class</span>=<span class="tok-s">"type-display vf-wght vf-opsz"</span><span class="tok-k">&gt;</span>Titular editorial<span class="tok-k">&lt;/h1&gt;</span>
+<span class="tok-k">&lt;h1</span> <span class="tok-v">class</span>=<span class="tok-s">"type-display"</span> <span class="tok-v">data-vf</span>=<span class="tok-s">"wght opsz"</span><span class="tok-k">&gt;</span>Titular editorial<span class="tok-k">&lt;/h1&gt;</span></code></pre>
+        </div>
+      </section>
+
+      <!-- 6. Sistema espacial y ritmo .flow -->
+      <section id="espacio" class="doc-section flow flow-s-l">
+        <h2 class="type-h1">Sistema espacial y ritmo vertical</h2>
+
+        <p class="type-body measure muted">
+          La unidad base espacial interpola entre <code>--space-base-min</code> (<code>1rem</code>) y
+          <code>--space-base-max</code> (<code>1.25rem</code>) siguiendo la misma curva <code>--_e</code>.
+          Los nueve pasos proporcionales nacen de multiplicadores <code>--space-*-k</code> y los cuatro
+          pares asimétricos permiten saltos más amplios entre contenedores estrechos y anchos.
+        </p>
+
+        <!-- Visualizador vivo de barras espaciales -->
+        <div class="space-list" id="space-visualizer" aria-label="Visualizador vivo de tokens de espacio">
+          <div class="space-row" data-space-token="--space-3xs"><code class="type-xs">--space-3xs</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar" style="width: var(--space-3xs);"></div></div></div>
+          <div class="space-row" data-space-token="--space-2xs"><code class="type-xs">--space-2xs</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar" style="width: var(--space-2xs);"></div></div></div>
+          <div class="space-row" data-space-token="--space-xs"><code class="type-xs">--space-xs</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar" style="width: var(--space-xs);"></div></div></div>
+          <div class="space-row" data-space-token="--space-s"><code class="type-xs">--space-s</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar" style="width: var(--space-s);"></div></div></div>
+          <div class="space-row" data-space-token="--space-m"><code class="type-xs">--space-m</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar" style="width: var(--space-m);"></div></div></div>
+          <div class="space-row" data-space-token="--space-l"><code class="type-xs">--space-l</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar" style="width: var(--space-l);"></div></div></div>
+          <div class="space-row" data-space-token="--space-xl"><code class="type-xs">--space-xl</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar" style="width: var(--space-xl);"></div></div></div>
+          <div class="space-row" data-space-token="--space-2xl"><code class="type-xs">--space-2xl</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar" style="width: var(--space-2xl);"></div></div></div>
+          <div class="space-row" data-space-token="--space-3xl"><code class="type-xs">--space-3xl</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar" style="width: var(--space-3xl);"></div></div></div>
+          <div class="space-row" data-space-token="--space-xs-m"><code class="type-xs">--space-xs-m</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar space-bar--pair" style="width: var(--space-xs-m);"></div></div></div>
+          <div class="space-row" data-space-token="--space-s-l"><code class="type-xs">--space-s-l</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar space-bar--pair" style="width: var(--space-s-l);"></div></div></div>
+          <div class="space-row" data-space-token="--space-m-xl"><code class="type-xs">--space-m-xl</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar space-bar--pair" style="width: var(--space-m-xl);"></div></div></div>
+          <div class="space-row" data-space-token="--space-l-2xl"><code class="type-xs">--space-l-2xl</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar space-bar--pair" style="width: var(--space-l-2xl);"></div></div></div>
+        </div>
+
+        <p class="type-xs muted">
+          En terracota: escala proporcional (<code>0.25×</code> a <code>6×</code>). En verde salvia: pares asimétricos
+          (por ejemplo <code>--space-s-l</code> salta de <code>16px</code> a <code>40px</code>).
+        </p>
+
+        <h3 class="type-h3">Ritmo vertical automático con <code>.flow</code></h3>
+        <p class="type-body measure muted">
+          <code>.flow &gt; * + *</code> aplica <code>margin-block-start: var(--flow-space, 1lh)</code>. Al
+          usar la unidad <code>lh</code> (altura de línea calculada del elemento), la separación vertical
+          entre párrafos y bloques acompaña automáticamente la tipografía activa. Puedes modularlo con
+          <code>.flow-tight</code> (<code>0.65lh</code>), <code>.flow-normal</code> (<code>1lh</code>),
+          <code>.flow-loose</code> (<code>1.5lh</code>), <code>.flow-s-l</code>, <code>.flow-m-xl</code>
+          o definiendo <code>--flow-space</code> localmente.
+        </p>
+      </section>
+
+      <!-- 7. Primitivas de layout -->
+      <section id="layout" class="doc-section flow flow-s-l">
+        <h2 class="type-h1">Primitivas de layout (<code>fluid.layout</code>)</h2>
+
+        <p class="type-body measure muted">
+          Cinco primitivas intrínsecas resuelven la gran mayoría de composiciones de página y componente
+          sin media queries manuales. Cada primitiva expone variables CSS opcionales con valor por defecto
+          integrado para personalizarlas en línea o mediante una clase propia.
+        </p>
+
+        <div class="callout p-s-l flow flow-tight">
+          <p class="callout-title type-h4">
+            <svg class="callout-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.2" y="2.2" width="11.6" height="11.6" rx="2" />
+              <line x1="6.2" y1="2.2" x2="6.2" y2="13.8" />
+            </svg>
+            Variables opcionales con fallback local
+          </p>
+          <p class="type-sm measure muted">
+            Variables como <code>--grid-min</code>, <code>--grid-space</code>, <code>--stack-space</code>,
+            <code>--cluster-space</code> y <code>--flow-space</code> no se declaran en <code>:root</code> a
+            propósito: cada primitiva lee un fallback seguro (por ejemplo <code>var(--grid-min, 18rem)</code>)
+            para que solo tengas que definirlas en el elemento donde necesitas cambiar el comportamiento.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ref-table type-sm">
+            <thead>
+              <tr>
+                <th>Clase</th>
+                <th>Variables opcionales</th>
+                <th>Valor por defecto</th>
+                <th>Comportamiento</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">.container-page</td>
+                <td class="mono">--page-max</td>
+                <td class="mono">84rem</td>
+                <td>Contenedor centrado con margen lateral fluido <code>2 * var(--space-s-l)</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono">.stack</td>
+                <td class="mono">--stack-space</td>
+                <td class="mono">var(--space-m)</td>
+                <td>Columna Flexbox vertical con <code>gap</code> uniforme entre hijos.</td>
+              </tr>
+              <tr>
+                <td class="mono">.cluster</td>
+                <td class="mono">--cluster-space</td>
+                <td class="mono">var(--space-s)</td>
+                <td>Grupo horizontal envolvente (<code>flex-wrap: wrap</code>) para navs, badges y acciones.</td>
+              </tr>
+              <tr>
+                <td class="mono">.grid-fluid</td>
+                <td class="mono">--grid-min, --grid-space</td>
+                <td class="mono">18rem, var(--space-m)</td>
+                <td>Retícula <code>auto-fit</code> con <code>minmax(min(100%, var(--grid-min, 18rem)), 1fr)</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono">.measure</td>
+                <td class="mono">--measure</td>
+                <td class="mono">65ch</td>
+                <td>Limita el ancho de lectura. Incluye variantes <code>.measure-narrow</code> (<code>48ch</code>) y <code>.measure-wide</code> (<code>78ch</code>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Demo interactivo de .grid-fluid con --grid-min -->
+        <div class="demo-stage p-m stack" style="--stack-space: var(--space-m);">
+          <div class="demo-header">
+            <h3 class="type-h3" style="margin-block-start: 0;">Demo en vivo: <code>.grid-fluid</code> y <code>--grid-min</code></h3>
+            <span id="grid-min-label" class="type-xs mono muted">--grid-min: 14rem</span>
+          </div>
+
+          <div class="demo-controls">
+            <label for="grid-min-slider" class="type-sm muted">Ajusta el ancho mínimo de columna (<code>--grid-min</code>):</label>
+            <input id="grid-min-slider" type="range" min="10" max="24" step="1" value="14" />
+          </div>
+
+          <div id="grid-fluid-demo" class="grid-fluid" style="--grid-min: 14rem; --grid-space: var(--space-s);">
+            <div class="layout-cell flow flow-tight">
+              <p class="type-h4">Bloque A</p>
+              <p class="type-sm muted">Sin media queries: las columnas refluyen automáticamente al cambiar <code>--grid-min</code>.</p>
+            </div>
+            <div class="layout-cell flow flow-tight">
+              <p class="type-h4">Bloque B</p>
+              <p class="type-sm muted">Usa <code>min(100%, var(--grid-min))</code> para evitar desbordamiento en móviles estrechos.</p>
+            </div>
+            <div class="layout-cell flow flow-tight">
+              <p class="type-h4">Bloque C</p>
+              <p class="type-sm muted">La brecha entre celdas sigue <code>--grid-space</code> (por defecto <code>var(--space-m)</code>).</p>
+            </div>
+            <div class="layout-cell flow flow-tight">
+              <p class="type-h4">Bloque D</p>
+              <p class="type-sm muted">Combínalo con <code>data-fluid</code> en cada celda para tarjetas autónomas.</p>
+            </div>
+          </div>
+
+          <div class="layout-demo-box p-s stack" style="--stack-space: var(--space-xs);">
+            <p class="type-xs mono subtle">.cluster con --cluster-space: var(--space-xs)</p>
+            <div class="cluster type-xs mono" style="--cluster-space: var(--space-xs);">
+              <span class="cluster-pill">.container-page</span>
+              <span class="cluster-pill">.stack</span>
+              <span class="cluster-pill">.cluster</span>
+              <span class="cluster-pill">.grid-fluid</span>
+              <span class="cluster-pill">.measure</span>
+              <span class="cluster-pill">.measure-narrow</span>
+              <span class="cluster-pill">.measure-wide</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span class="code-lang type-xs">HTML</span>
+            <button class="copy-btn" type="button" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="tok-k">&lt;div</span> <span class="tok-v">class</span>=<span class="tok-s">"grid-fluid"</span> <span class="tok-v">style</span>=<span class="tok-s">"--grid-min: 14rem; --grid-space: var(--space-s-l);"</span><span class="tok-k">&gt;</span>
+  <span class="tok-k">&lt;article</span> <span class="tok-v">data-fluid</span><span class="tok-k">&gt;&lt;div</span> <span class="tok-v">class</span>=<span class="tok-s">"p-s-l flow flow-tight"</span><span class="tok-k">&gt;</span>...<span class="tok-k">&lt;/div&gt;&lt;/article&gt;</span>
+  <span class="tok-k">&lt;article</span> <span class="tok-v">data-fluid</span><span class="tok-k">&gt;&lt;div</span> <span class="tok-v">class</span>=<span class="tok-s">"p-s-l flow flow-tight"</span><span class="tok-k">&gt;</span>...<span class="tok-k">&lt;/div&gt;&lt;/article&gt;</span>
+<span class="tok-k">&lt;/div&gt;</span></code></pre>
+        </div>
+      </section>
+
+      <!-- 8. Utilidades -->
+      <section id="utilidades" class="doc-section flow flow-s-l">
+        <h2 class="type-h1">Utilidades (<code>fluid.utilities</code>)</h2>
+
+        <p class="type-body measure muted">
+          Un conjunto acotado y predecible de utilidades lógicas (<code>padding-inline</code>,
+          <code>padding-block</code>, <code>margin-block-*</code>, <code>gap</code> y modificadores de
+          <code>.flow</code>) que leen directamente los tokens espaciales del contexto fluido actual.
+        </p>
+
+        <div class="util-grid">
+          <div class="util-group p-s flow flow-tight">
+            <h3 class="type-h4" style="margin-block-start: 0;">Padding uniforme</h3>
+            <div class="util-tokens type-xs">
+              <code>.p-2xs</code><code>.p-xs</code><code>.p-s</code><code>.p-m</code><code>.p-l</code>
+              <code>.p-xl</code><code>.p-2xl</code><code>.p-xs-m</code><code>.p-s-l</code><code>.p-m-xl</code><code>.p-l-2xl</code>
+            </div>
+          </div>
+
+          <div class="util-group p-s flow flow-tight">
+            <h3 class="type-h4" style="margin-block-start: 0;">Padding inline y block</h3>
+            <div class="util-tokens type-xs">
+              <code>.px-s</code><code>.px-m</code><code>.px-l</code><code>.px-s-l</code><code>.px-m-xl</code>
+              <code>.py-s</code><code>.py-m</code><code>.py-l</code><code>.py-s-l</code><code>.py-m-xl</code><code>.py-l-2xl</code>
+            </div>
+          </div>
+
+          <div class="util-group p-s flow flow-tight">
+            <h3 class="type-h4" style="margin-block-start: 0;">Padding direccional</h3>
+            <div class="util-tokens type-xs">
+              <code>.pt-xs</code><code>.pt-s</code><code>.pt-m</code><code>.pt-l</code><code>.pt-xl</code>
+              <code>.pt-s-l</code><code>.pt-m-xl</code><code>.pt-l-2xl</code>
+              <code>.pb-xs</code><code>.pb-s</code><code>.pb-m</code><code>.pb-l</code><code>.pb-xl</code>
+              <code>.pb-s-l</code><code>.pb-m-xl</code><code>.pb-l-2xl</code>
+            </div>
+          </div>
+
+          <div class="util-group p-s flow flow-tight">
+            <h3 class="type-h4" style="margin-block-start: 0;">Margin direccional</h3>
+            <div class="util-tokens type-xs">
+              <code>.mt-xs</code><code>.mt-s</code><code>.mt-m</code><code>.mt-l</code><code>.mt-xl</code>
+              <code>.mt-s-l</code><code>.mt-m-xl</code><code>.mt-l-2xl</code>
+              <code>.mb-xs</code><code>.mb-s</code><code>.mb-m</code><code>.mb-l</code><code>.mb-xl</code>
+              <code>.mb-s-l</code><code>.mb-m-xl</code><code>.mb-l-2xl</code>
+            </div>
+          </div>
+
+          <div class="util-group p-s flow flow-tight">
+            <h3 class="type-h4" style="margin-block-start: 0;">Gap</h3>
+            <div class="util-tokens type-xs">
+              <code>.gap-2xs</code><code>.gap-xs</code><code>.gap-s</code><code>.gap-m</code>
+              <code>.gap-l</code><code>.gap-xl</code><code>.gap-xs-m</code><code>.gap-s-l</code><code>.gap-m-xl</code>
+            </div>
+          </div>
+
+          <div class="util-group p-s flow flow-tight">
+            <h3 class="type-h4" style="margin-block-start: 0;">Ritmo .flow</h3>
+            <div class="util-tokens type-xs">
+              <code>.flow-tight</code><code>.flow-normal</code><code>.flow-loose</code>
+              <code>.flow-s-l</code><code>.flow-m-xl</code>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Configuración y referencia de tokens -->
+      <section id="referencia-tokens" class="doc-section flow flow-s-l">
+        <h2 class="type-h1">Configuración y referencia de tokens</h2>
+
+        <p class="type-body measure muted">
+          Todos los parámetros del framework viven en <code>@layer fluid.config</code>. Puedes
+          sobrescribir cualquiera en tu <code>:root</code> (o localmente en un <code>[data-fluid]</code>)
+          sin editar el código fuente de Fluid CSS.
+        </p>
+
+        <div class="table-wrap">
+          <table class="ref-table type-sm">
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Default</th>
+                <th>Ámbito</th>
+                <th>Propósito</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">--fluid-min-w</td><td class="mono">20</td><td>Global / Local</td><td>Ancho mínimo en <code>rem</code> sin unidad (<code>320px</code>) donde <code>--_t = 0</code>.</td></tr>
+              <tr><td class="mono">--fluid-max-w</td><td class="mono">80</td><td>Global / Local</td><td>Ancho máximo en <code>rem</code> sin unidad (<code>1280px</code>) donde <code>--_t = 1</code>.</td></tr>
+              <tr><td class="mono">--fluid-component-min-w</td><td class="mono">16</td><td><code>[data-fluid]</code></td><td>Ancho mínimo por defecto de componentes (<code>256px</code>).</td></tr>
+              <tr><td class="mono">--fluid-component-max-w</td><td class="mono">48</td><td><code>[data-fluid]</code></td><td>Ancho máximo por defecto de componentes (<code>768px</code>).</td></tr>
+              <tr><td class="mono">--fluid-curve-power</td><td class="mono">1.65</td><td>Global / Local</td><td>Exponente de las familias <code>ease-out</code> / <code>ease-in</code> (<code>1</code> equivale a lineal).</td></tr>
+              <tr><td class="mono">--type-base-min / max</td><td class="mono">1rem / 1.125rem</td><td>Global / Local</td><td>Tamaño del paso base (<code>--step-0</code>) en los extremos del rango.</td></tr>
+              <tr><td class="mono">--type-ratio-min / max</td><td class="mono">1.15 / 1.25</td><td>Global / Local</td><td>Razón modular tipográfica en mínimo y máximo (mantener <code>max/min ≤ 2.5</code> para WCAG).</td></tr>
+              <tr><td class="mono">--space-base-min / max</td><td class="mono">1rem / 1.25rem</td><td>Global / Local</td><td>Unidad espacial base que alimenta <code>--space-*</code> y pares asimétricos.</td></tr>
+              <tr><td class="mono">--space-3xs-k … 3xl-k</td><td class="mono">0.25 … 6</td><td>Global / Local</td><td>Multiplicadores únicos para todos los pasos espaciales (<code>0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6</code>).</td></tr>
+              <tr><td class="mono">--page-max</td><td class="mono">84rem</td><td><code>.container-page</code></td><td>Ancho máximo de <code>.container-page</code>.</td></tr>
+              <tr><td class="mono">--measure</td><td class="mono">65ch</td><td><code>.measure</code></td><td>Longitud máxima de línea para bloques de lectura.</td></tr>
+              <tr><td class="mono">--grid-min</td><td class="mono">18rem <span class="subtle">(fallback)</span></td><td><code>.grid-fluid</code></td><td>Ancho mínimo deseado por columna antes de hacer salto de fila.</td></tr>
+              <tr><td class="mono">--grid-space</td><td class="mono">var(--space-m)</td><td><code>.grid-fluid</code></td><td>Separación (<code>gap</code>) entre celdas de <code>.grid-fluid</code>.</td></tr>
+              <tr><td class="mono">--stack-space</td><td class="mono">var(--space-m)</td><td><code>.stack</code></td><td>Separación vertical entre hijos de <code>.stack</code>.</td></tr>
+              <tr><td class="mono">--cluster-space</td><td class="mono">var(--space-s)</td><td><code>.cluster</code></td><td>Separación entre elementos de <code>.cluster</code>.</td></tr>
+              <tr><td class="mono">--flow-space</td><td class="mono">1lh <span class="subtle">(fallback)</span></td><td><code>.flow</code></td><td>Margen superior entre hermanos dentro de <code>.flow</code>.</td></tr>
+              <tr><td class="mono">--vf-wght-min / max</td><td class="mono">480 / 340</td><td><code>.vf-wght</code></td><td>Rango de peso interpolado para fuentes variables.</td></tr>
+              <tr><td class="mono">--vf-opsz-min / max</td><td class="mono">16 / 72</td><td><code>.vf-opsz</code></td><td>Rango del eje óptico <code>opsz</code> interpolado por <code>--_e</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="type-h3">Receta: crear un tema personalizado</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span class="code-lang type-xs">CSS</span>
+            <button class="copy-btn" type="button" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="tok-c">/* Personaliza la personalidad de tu proyecto sin tocar dist/fluid.min.css */</span>
+:root {
+  <span class="tok-v">--fluid-min-w</span>: 22;
+  <span class="tok-v">--fluid-max-w</span>: 90;
+  <span class="tok-v">--type-ratio-min</span>: 1.16;
+  <span class="tok-v">--type-ratio-max</span>: 1.28;
+  <span class="tok-v">--page-max</span>: 78rem;
+}
+
+<span class="tok-c">/* Y ajusta una tarjeta puntual en su propio contenedor */</span>
+.feature-card {
+  <span class="tok-v">--fluid-min-w</span>: 18;
+  <span class="tok-v">--fluid-max-w</span>: 44;
+  <span class="tok-v">--grid-min</span>: 14rem;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 10. Accesibilidad, soporte y scripts -->
+      <section id="accesibilidad" class="doc-section flow flow-s-l">
+        <h2 class="type-h1">Accesibilidad, soporte y pruebas</h2>
+
+        <div class="grid-fluid" style="--grid-min: 17rem;">
+          <div class="layout-demo-box p-s-l flow flow-tight">
+            <h3 class="type-h4" style="margin-block-start: 0;">WCAG 1.4.4 (Zoom hasta 500%)</h3>
+            <p class="type-sm muted">
+              Todos los tamaños finales se calculan en <code>rem</code> y el ancho del contenedor se
+              normaliza contra <code>1rem</code>. Con la relación por defecto <code>max/min ≤ 2.5</code>,
+              el texto siempre supera el 200% visual al hacer zoom del navegador y respeta el tamaño de
+              fuente preferido del usuario.
+            </p>
+          </div>
+
+          <div class="layout-demo-box p-s-l flow flow-tight">
+            <h3 class="type-h4" style="margin-block-start: 0;">Baseline moderno (2024+)</h3>
+            <p class="type-sm muted">
+              Requiere soporte para Container Queries (<code>cqi</code>), <code>@layer</code>,
+              <code>@property</code>, funciones trigonométricas/exponenciales (<code>tan()</code>,
+              <code>atan2()</code>, <code>pow()</code>) y unidad <code>lh</code>:
+              <strong>Chrome/Edge 111+</strong>, <strong>Safari 16.4+</strong> y <strong>Firefox 128+</strong>.
+            </p>
+          </div>
+        </div>
+
+        <h3 class="type-h3">Compilación y suite de regresión en navegador</h3>
+        <p class="type-body measure muted">
+          El repositorio no instala dependencias externas: usa Node.js nativo para empaquetar
+          <code>dist/fluid.css</code>, <code>dist/fluid.min.css</code> y sincronizar esta documentación,
+          además de una suite de 11 pruebas reales en Chrome headless sobre zoom WCAG, curvas,
+          contenedores anidados y <code>prefers-reduced-motion</code>.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span class="code-lang type-xs">Shell</span>
+            <button class="copy-btn" type="button" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="tok-c"># Compila dist/fluid.css, dist/fluid.min.css y docs/fluid.min.css</span>
+npm run build
+
+<span class="tok-c"># Compila y ejecuta la suite de regresión en Chrome headless</span>
+npm test</code></pre>
+        </div>
+      </section>
+
+      <footer class="docs-footer pt-l mt-l flow flow-tight type-sm">
+        <p>
+          <strong>Fluid CSS v0.2.0</strong> · Licencia MIT · Sin dependencias ni JavaScript en runtime.
+        </p>
+        <p class="subtle">
+          Explora también el <a href="../index.html">caso de uso editorial completo («Forma &amp; Materia»)</a>
+          o consulta la <a href="../SPEC.md">especificación técnica (SPEC.md)</a>.
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Dock flotante global: controla la curva de TODA la documentación -->
+  <div class="curve-dock" role="region" aria-label="Control en vivo de Fluid CSS">
+    <div class="dock-group">
+      <label class="dock-label" for="global-curve">Curva de esta página</label>
+      <select id="global-curve" class="dock-select">
+        <option value="editorial" selected>editorial · p=1.65 (default)</option>
+        <option value="linear">linear · p=1 (Utopia)</option>
+        <option value="ease-out">ease-out · p=2.4</option>
+        <option value="ease-in">ease-in · p=2.2</option>
+        <option value="ease-in-out">ease-in-out · smoothstep</option>
+        <option value="dramatic">dramatic · smootherstep</option>
+      </select>
+    </div>
+
+    <div class="dock-group">
+      <span id="dock-stat" class="dock-stat">Viewport · --_e 0%</span>
+      <button id="xray-toggle" class="dock-btn" type="button" aria-pressed="false">
+        Inspeccionar escala
+      </button>
+    </div>
+  </div>
+
+  <script src="./docs.js"></script>
+</body>
+</html>

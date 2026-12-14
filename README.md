@@ -46,10 +46,15 @@ El motor usa matemática CSS pura (`pow()`, `clamp()`, `tan(atan2())`) sin `@key
 ### 5. Variable Fonts (opt-in)
 Agrega `.vf-wght` y/o `.vf-opsz` en fuentes variables para vincular peso y tamaño óptico a la curva `--_e`.
 
-## Build
+## Documentación interactiva
+
+Abre [`docs/index.html`](./docs/index.html) para consultar la guía completa y la referencia de tokens (tipografía, espacio, curvas, `[data-fluid]`, primitivas de layout como `--grid-min`, utilidades y accesibilidad). La propia documentación está construida con Fluid CSS como caso de uso en vivo.
+
+## Build y pruebas
 
 ```bash
 npm run build
+npm test
 ```
 
-Genera `dist/fluid.css` y `dist/fluid.min.css` sin dependencias externas. Consulta [SPEC.md](./SPEC.md) para el detalle técnico completo.
+`npm run build` genera `dist/fluid.css`, `dist/fluid.min.css` y sincroniza `docs/fluid.min.css` sin dependencias externas. Consulta [SPEC.md](./SPEC.md) para el detalle técnico completo.

@@ -7,6 +7,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
 const srcDir = resolve(root, "src");
 const distDir = resolve(root, "dist");
+const docsDir = resolve(root, "docs");
 const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
 
 const entryPath = resolve(srcDir, "fluid.css");
@@ -39,8 +40,10 @@ function minifyCss(css) {
 const minCss = `${banner}${minifyCss(bundledBody)}`;
 
 mkdirSync(distDir, { recursive: true });
+mkdirSync(docsDir, { recursive: true });
 writeFileSync(resolve(distDir, "fluid.css"), fullCss, "utf8");
 writeFileSync(resolve(distDir, "fluid.min.css"), minCss, "utf8");
+writeFileSync(resolve(docsDir, "fluid.min.css"), minCss, "utf8");
 
 function formatBytes(buf) {
   return `${(buf.length / 1024).toFixed(2)} kB`;
@@ -53,3 +56,4 @@ const minGzBuf = gzipSync(minBuf);
 console.log(`Built Fluid CSS v${pkg.version}:`);
 console.log(`  dist/fluid.css     ${formatBytes(fullBuf)}`);
 console.log(`  dist/fluid.min.css ${formatBytes(minBuf)} (gzip: ${formatBytes(minGzBuf)})`);
+console.log(`  docs/fluid.min.css ${formatBytes(minBuf)} (synced for docs)`);
