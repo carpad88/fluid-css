@@ -42,4 +42,11 @@
   .flow > * + * {
     margin-block-start: var(--flow-space, 1lh);
   }
+
+  /* Fallback para navegadores sin unidad lh (Chrome 99–108, Safari 15.4–16.3, Firefox 97–119) */
+  @supports not (margin-block-start: 1lh) {
+    .flow > * + * {
+      margin-block-start: var(--flow-space, 1.5em);
+    }
+  }
 }

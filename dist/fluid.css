@@ -1,4 +1,4 @@
-/*! Fluid CSS v0.3.0 | MIT License | Container-first, curve-driven CSS */
+/*! Fluid CSS v0.3.1 | MIT License | Container-first, curve-driven CSS */
 
 /* ==========================================================================
    Fluid CSS — Entrypoint v0.3
@@ -134,6 +134,24 @@
       var(--_e-q)   * var(--_w-q, 0)
     );
   }
+
+  /* Degradación progresiva:
+     1) Sin pow() (ej. Chrome 111–119): conserva escalado fluido cqi/linear y curvas S.
+     2) Sin cqi o tan(atan2()) (ej. Safari 15.4–16.3, Chrome 99–110): escala estática limpia en 0.5. */
+  @supports not (line-height: pow(2, 2)) {
+    :root,
+    [data-fluid] > * {
+      --_e-out: var(--_t);
+      --_e-in: var(--_t);
+    }
+  }
+
+  @supports not ((width: 100cqi) and (line-height: tan(atan2(100cqi, 1rem)))) {
+    :root,
+    [data-fluid] > * {
+      --_e: 0.5;
+    }
+  }
 }
 /* ==========================================================================
    Fluid CSS v0.3 — Typography Layer
@@ -151,38 +169,35 @@
 
 @layer fluid.type {
   /* Recalcula la escala en :root y en cada contexto [data-fluid] > *
-     para que los hijos hereden los tamaños del contenedor y no del viewport. */
+     para que los hijos hereden los tamaños del contenedor y no del viewport.
+     Usa multiplicación/división encadenada en calc() (sin pow()) para funcionar
+     también en navegadores que degradan al fallback estático o lineal. */
   :root,
   [data-fluid] > * {
-    --_step--2-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), -2));
-    --_step--2-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), -2));
+    --_step--1-min: calc(var(--type-base-min) / var(--type-ratio-min));
+    --_step--1-max: calc(var(--type-base-max) / var(--type-ratio-max));
+    --_step--2-min: calc(var(--_step--1-min) / var(--type-ratio-min));
+    --_step--2-max: calc(var(--_step--1-max) / var(--type-ratio-max));
+
+    --_step-1-min: calc(var(--type-base-min) * var(--type-ratio-min));
+    --_step-1-max: calc(var(--type-base-max) * var(--type-ratio-max));
+    --_step-2-min: calc(var(--_step-1-min) * var(--type-ratio-min));
+    --_step-2-max: calc(var(--_step-1-max) * var(--type-ratio-max));
+    --_step-3-min: calc(var(--_step-2-min) * var(--type-ratio-min));
+    --_step-3-max: calc(var(--_step-2-max) * var(--type-ratio-max));
+    --_step-4-min: calc(var(--_step-3-min) * var(--type-ratio-min));
+    --_step-4-max: calc(var(--_step-3-max) * var(--type-ratio-max));
+    --_step-5-min: calc(var(--_step-4-min) * var(--type-ratio-min));
+    --_step-5-max: calc(var(--_step-4-max) * var(--type-ratio-max));
+
     --step--2: calc(var(--_step--2-min) + (var(--_step--2-max) - var(--_step--2-min)) * var(--_e));
-
-    --_step--1-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), -1));
-    --_step--1-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), -1));
     --step--1: calc(var(--_step--1-min) + (var(--_step--1-max) - var(--_step--1-min)) * var(--_e));
-
-    --step-0: calc(var(--type-base-min) + (var(--type-base-max) - var(--type-base-min)) * var(--_e));
-
-    --_step-1-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), 1));
-    --_step-1-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), 1));
-    --step-1: calc(var(--_step-1-min) + (var(--_step-1-max) - var(--_step-1-min)) * var(--_e));
-
-    --_step-2-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), 2));
-    --_step-2-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), 2));
-    --step-2: calc(var(--_step-2-min) + (var(--_step-2-max) - var(--_step-2-min)) * var(--_e));
-
-    --_step-3-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), 3));
-    --_step-3-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), 3));
-    --step-3: calc(var(--_step-3-min) + (var(--_step-3-max) - var(--_step-3-min)) * var(--_e));
-
-    --_step-4-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), 4));
-    --_step-4-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), 4));
-    --step-4: calc(var(--_step-4-min) + (var(--_step-4-max) - var(--_step-4-min)) * var(--_e));
-
-    --_step-5-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), 5));
-    --_step-5-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), 5));
-    --step-5: calc(var(--_step-5-min) + (var(--_step-5-max) - var(--_step-5-min)) * var(--_e));
+    --step-0:  calc(var(--type-base-min) + (var(--type-base-max) - var(--type-base-min)) * var(--_e));
+    --step-1:  calc(var(--_step-1-min) + (var(--_step-1-max) - var(--_step-1-min)) * var(--_e));
+    --step-2:  calc(var(--_step-2-min) + (var(--_step-2-max) - var(--_step-2-min)) * var(--_e));
+    --step-3:  calc(var(--_step-3-min) + (var(--_step-3-max) - var(--_step-3-min)) * var(--_e));
+    --step-4:  calc(var(--_step-4-min) + (var(--_step-4-max) - var(--_step-4-min)) * var(--_e));
+    --step-5:  calc(var(--_step-5-min) + (var(--_step-5-max) - var(--_step-5-min)) * var(--_e));
   }
 
   /* Roles tipográficos compuestos:
@@ -339,6 +354,13 @@
   .flow > * + * {
     margin-block-start: var(--flow-space, 1lh);
   }
+
+  /* Fallback para navegadores sin unidad lh (Chrome 99–108, Safari 15.4–16.3, Firefox 97–119) */
+  @supports not (margin-block-start: 1lh) {
+    .flow > * + * {
+      margin-block-start: var(--flow-space, 1.5em);
+    }
+  }
 }
 /* ==========================================================================
    Fluid CSS v0.3 — Layout Layer
@@ -471,4 +493,10 @@
   .flow-loose  { --flow-space: 1.5lh; }
   .flow-s-l    { --flow-space: var(--space-s-l); }
   .flow-m-xl   { --flow-space: var(--space-m-xl); }
+
+  @supports not (margin-block-start: 1lh) {
+    .flow-tight  { --flow-space: 1em; }
+    .flow-normal { --flow-space: 1.5em; }
+    .flow-loose  { --flow-space: 2.25em; }
+  }
 }

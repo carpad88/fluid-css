@@ -42,7 +42,7 @@
 
         <a class="brand" href="#inicio">
           <span class="brand-name type-h3">Fluid CSS</span>
-          <span class="brand-version type-xs">v0.3.0</span>
+          <span class="brand-version type-xs">v0.3.1</span>
         </a>
       </div>
 
@@ -103,7 +103,7 @@
       </nav>
 
       <div class="sidebar-meta stack type-xs" style="--stack-space: var(--space-3xs);">
-        <p class="mono">dist/fluid.min.css · 2.28 kB gzip</p>
+        <p class="mono">dist/fluid.min.css · 2.37 kB gzip</p>
         <p>Toda esta página está maquetada con la escala por defecto de Fluid CSS.</p>
       </div>
     </aside>
@@ -139,7 +139,7 @@
         </div>
 
         <div class="hero-facts type-sm">
-          <span class="hero-fact"><strong>2.28 kB</strong> <span class="mono">min + gzip</span></span>
+          <span class="hero-fact"><strong>2.37 kB</strong> <span class="mono">min + gzip</span></span>
           <span class="hero-fact"><strong>0 KB</strong> <span>JavaScript en runtime</span></span>
           <span class="hero-fact"><strong>6 curvas</strong> <span>en matemática CSS pura</span></span>
           <span class="hero-fact"><strong>WCAG 1.4.4</strong> <span>seguro hasta 500% zoom</span></span>
@@ -1086,12 +1086,13 @@
           </div>
 
           <div class="layout-demo-box p-s-l flow flow-tight">
-            <h3 class="type-h4" style="margin-block-start: 0;">Baseline moderno (2024+)</h3>
+            <h3 class="type-h4" style="margin-block-start: 0;">Baseline moderno y degradación progresiva</h3>
             <p class="type-sm muted">
-              Requiere soporte para Container Queries (<code>cqi</code>), <code>@layer</code>,
-              <code>@property</code>, funciones trigonométricas/exponenciales (<code>tan()</code>,
-              <code>atan2()</code>, <code>pow()</code>) y unidad <code>lh</code>:
-              <strong>Chrome/Edge 120+</strong>, <strong>Safari 16.4+</strong> y <strong>Firefox 128+</strong>.
+              Experiencia fluida completa en <strong>Chrome/Edge 120+</strong>, <strong>Safari 16.4+</strong>
+              y <strong>Firefox 128+</strong>. Incluye fallbacks automáticos con <code>@supports not</code>:
+              en Chrome 111–119 conserva el escalado fluido (degradando solo las curvas <code>pow()</code> a lineal),
+              y en navegadores de 2022–2023 (iOS 15.4–16.3, Chrome 99–110, WebViews antiguos) fija
+              <code>--_e: 0.5</code> y <code>.flow</code> en <code>em</code> para mantener una escala estática limpia.
             </p>
           </div>
         </div>
@@ -1100,9 +1101,9 @@
         <p class="type-body measure muted">
           El repositorio no instala dependencias externas: usa Node.js nativo para empaquetar
           <code>dist/fluid.css</code>, <code>dist/fluid.min.css</code> y sincronizar esta documentación,
-          además de una suite de 15 pruebas reales en Chrome headless sobre zoom WCAG, curvas,
+          además de una suite de 16 pruebas reales en Chrome headless sobre zoom WCAG, curvas,
           contenedores anidados, aislamiento de <code>@property --_e</code>, roles configurables,
-          <code>.type-fluid</code> anidado y <code>prefers-reduced-motion</code>.
+          <code>.type-fluid</code> anidado, degradación progresiva y <code>prefers-reduced-motion</code>.
         </p>
 
         <div class="code-block">
@@ -1120,7 +1121,7 @@ npm test</code></pre>
 
       <footer class="docs-footer pt-l mt-l flow flow-tight type-sm">
         <p>
-          <strong>Fluid CSS v0.3.0</strong> · Licencia MIT · Sin dependencias ni JavaScript en runtime.
+          <strong>Fluid CSS v0.3.1</strong> · Licencia MIT · Sin dependencias ni JavaScript en runtime.
         </p>
         <p class="subtle">
           Explora también el <a href="../index.html">caso de uso editorial completo («Forma &amp; Materia»)</a>

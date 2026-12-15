@@ -14,38 +14,35 @@
 
 @layer fluid.type {
   /* Recalcula la escala en :root y en cada contexto [data-fluid] > *
-     para que los hijos hereden los tamaños del contenedor y no del viewport. */
+     para que los hijos hereden los tamaños del contenedor y no del viewport.
+     Usa multiplicación/división encadenada en calc() (sin pow()) para funcionar
+     también en navegadores que degradan al fallback estático o lineal. */
   :root,
   [data-fluid] > * {
-    --_step--2-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), -2));
-    --_step--2-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), -2));
+    --_step--1-min: calc(var(--type-base-min) / var(--type-ratio-min));
+    --_step--1-max: calc(var(--type-base-max) / var(--type-ratio-max));
+    --_step--2-min: calc(var(--_step--1-min) / var(--type-ratio-min));
+    --_step--2-max: calc(var(--_step--1-max) / var(--type-ratio-max));
+
+    --_step-1-min: calc(var(--type-base-min) * var(--type-ratio-min));
+    --_step-1-max: calc(var(--type-base-max) * var(--type-ratio-max));
+    --_step-2-min: calc(var(--_step-1-min) * var(--type-ratio-min));
+    --_step-2-max: calc(var(--_step-1-max) * var(--type-ratio-max));
+    --_step-3-min: calc(var(--_step-2-min) * var(--type-ratio-min));
+    --_step-3-max: calc(var(--_step-2-max) * var(--type-ratio-max));
+    --_step-4-min: calc(var(--_step-3-min) * var(--type-ratio-min));
+    --_step-4-max: calc(var(--_step-3-max) * var(--type-ratio-max));
+    --_step-5-min: calc(var(--_step-4-min) * var(--type-ratio-min));
+    --_step-5-max: calc(var(--_step-4-max) * var(--type-ratio-max));
+
     --step--2: calc(var(--_step--2-min) + (var(--_step--2-max) - var(--_step--2-min)) * var(--_e));
-
-    --_step--1-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), -1));
-    --_step--1-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), -1));
     --step--1: calc(var(--_step--1-min) + (var(--_step--1-max) - var(--_step--1-min)) * var(--_e));
-
-    --step-0: calc(var(--type-base-min) + (var(--type-base-max) - var(--type-base-min)) * var(--_e));
-
-    --_step-1-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), 1));
-    --_step-1-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), 1));
-    --step-1: calc(var(--_step-1-min) + (var(--_step-1-max) - var(--_step-1-min)) * var(--_e));
-
-    --_step-2-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), 2));
-    --_step-2-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), 2));
-    --step-2: calc(var(--_step-2-min) + (var(--_step-2-max) - var(--_step-2-min)) * var(--_e));
-
-    --_step-3-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), 3));
-    --_step-3-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), 3));
-    --step-3: calc(var(--_step-3-min) + (var(--_step-3-max) - var(--_step-3-min)) * var(--_e));
-
-    --_step-4-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), 4));
-    --_step-4-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), 4));
-    --step-4: calc(var(--_step-4-min) + (var(--_step-4-max) - var(--_step-4-min)) * var(--_e));
-
-    --_step-5-min: calc(var(--type-base-min) * pow(var(--type-ratio-min), 5));
-    --_step-5-max: calc(var(--type-base-max) * pow(var(--type-ratio-max), 5));
-    --step-5: calc(var(--_step-5-min) + (var(--_step-5-max) - var(--_step-5-min)) * var(--_e));
+    --step-0:  calc(var(--type-base-min) + (var(--type-base-max) - var(--type-base-min)) * var(--_e));
+    --step-1:  calc(var(--_step-1-min) + (var(--_step-1-max) - var(--_step-1-min)) * var(--_e));
+    --step-2:  calc(var(--_step-2-min) + (var(--_step-2-max) - var(--_step-2-min)) * var(--_e));
+    --step-3:  calc(var(--_step-3-min) + (var(--_step-3-max) - var(--_step-3-min)) * var(--_e));
+    --step-4:  calc(var(--_step-4-min) + (var(--_step-4-max) - var(--_step-4-min)) * var(--_e));
+    --step-5:  calc(var(--_step-5-min) + (var(--_step-5-max) - var(--_step-5-min)) * var(--_e));
   }
 
   /* Roles tipográficos compuestos:

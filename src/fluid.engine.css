@@ -78,4 +78,22 @@
       var(--_e-q)   * var(--_w-q, 0)
     );
   }
+
+  /* Degradación progresiva:
+     1) Sin pow() (ej. Chrome 111–119): conserva escalado fluido cqi/linear y curvas S.
+     2) Sin cqi o tan(atan2()) (ej. Safari 15.4–16.3, Chrome 99–110): escala estática limpia en 0.5. */
+  @supports not (line-height: pow(2, 2)) {
+    :root,
+    [data-fluid] > * {
+      --_e-out: var(--_t);
+      --_e-in: var(--_t);
+    }
+  }
+
+  @supports not ((width: 100cqi) and (line-height: tan(atan2(100cqi, 1rem)))) {
+    :root,
+    [data-fluid] > * {
+      --_e: 0.5;
+    }
+  }
 }

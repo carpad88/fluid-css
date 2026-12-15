@@ -639,4 +639,41 @@ describe("Fluid CSS v0.3 — Browser Regression Suite (dist/fluid.min.css)", () 
     assertClose(res.child.fs, 18, 0.15, "nested .type-fluid falls back to --step-0 (18px at max)");
     assertClose(res.child.lhRatio, 1.05, 0.02, "nested .type-fluid falls back to default 1.05 lh at max");
   });
+
+  it("16. Progressive fallbacks: cascaded calc() scale without pow() and @supports blocks present", async () => {
+    // 1) Verify @supports fallback blocks survived minification intact
+    assert.match(cssText, /@supports not \(line-height:pow\(2,2\)\)/);
+    assert.match(cssText, /@supports not \(\(width:100cqi\) and \(line-height:tan\(atan2\(100cqi,1rem\)\)\)\)/);
+    assert.match(cssText, /@supports not \(margin-block-start:1lh\)/);
+
+    // 2) Verify every step (-2..5) and space token resolves cleanly when :root falls back to --_e: 0.5
+    await browser.setViewport(800);
+    await browser.setHTML(
+      `
+      <div id="fb">
+        <p class="type-xs">xs</p>
+        <p class="type-body">body</p>
+        <h1 class="type-display">display</h1>
+        <div id="pad" class="p-s-l">pad</div>
+      </div>
+      `,
+      `:root { --_e: 0.5; }`
+    );
+
+    const res = await browser.eval(`(() => {
+      const readFs = (sel) => parseFloat(getComputedStyle(document.querySelector(sel)).fontSize);
+      return {
+        xs: readFs('#fb .type-xs'),
+        body: readFs('#fb .type-body'),
+        display: readFs('#fb .type-display'),
+        pad: parseFloat(getComputedStyle(document.getElementById('pad')).paddingTop),
+      };
+    })()`);
+
+    const mid = (min, max) => min + (max - min) * 0.5;
+    assertClose(res.xs, mid(16 * 1.15 ** -2, 18 * 1.25 ** -2), 0.15, "fallback --step--2 at e=0.5");
+    assertClose(res.body, mid(16, 18), 0.1, "fallback --step-0 at e=0.5");
+    assertClose(res.display, mid(16 * 1.15 ** 5, 18 * 1.25 ** 5), 0.2, "fallback --step-5 at e=0.5");
+    assertClose(res.pad, mid(16, 40), 0.1, "fallback .p-s-l at e=0.5");
+  });
 });

@@ -227,7 +227,12 @@ Requiere soporte moderno de CSS (Baseline 2024+):
 - `@layer`
 - Unidad `lh`
 
-Soporte: **Chrome/Edge 120+** (`pow()`), **Safari 16.4+**, **Firefox 128+**.
+Soporte completo: **Chrome/Edge 120+** (`pow()`), **Safari 16.4+**, **Firefox 128+**.
+
+**Degradación progresiva automática (`@supports not`):**
+- **Chrome/Edge 111–119** *(sin `pow()`)*: la escala tipográfica usa multiplicación/división encadenada en `calc()` (sin `pow()`), conservando el escalado fluido `cqi`, las curvas S (`ease-in-out`/`dramatic`) y degradando `editorial`/`ease-out`/`ease-in` a lineal (`var(--_t)`).
+- **Chrome 99–110, Safari 15.4–16.3, Firefox 97–117** *(sin `cqi` o `tan(atan2())`)*: `--_e` cae automáticamente a `0.5`, manteniendo intactos todos los pasos `--step-*`, los 13 `--space-*`, `.type-fluid` y las primitivas de layout en una escala estática equilibrada.
+- **Sin unidad `lh`** *(Chrome 99–108, Safari 15.4–16.3, Firefox 97–119)*: `.flow` y `.flow-tight/normal/loose` caen automáticamente a `em` (`1.5em`, `1em`, `2.25em`).
 
 ---
 
@@ -238,4 +243,5 @@ Soporte: **Chrome/Edge 120+** (`pow()`), **Safari 16.4+**, **Firefox 128+**.
 3. **Utilidades direccionales:** `.pt-*`, `.pb-*`, `.mt-*`, `.mb-*` en `fluid.utilities.css`.
 4. **Variable Fonts opt-in:** `.vf-wght` / `[data-vf~="wght"]` y `.vf-opsz` / `[data-vf~="opsz"]` conectan `font-weight` y `opsz` a `--_e`.
 5. **Leading/tracking configurables y `.type-fluid` (v0.3):** Todos los roles `.type-*` aceptan `--type-<rol>-lh-min/max` y `--type-<rol>-ls-min/max`, y `.type-fluid` interpola rangos arbitrarios (`--type-fluid-from`, `--type-fluid-to`, `--type-fluid-lh-min/max`, `--type-fluid-ls-min/max`) con `@property { inherits: false }` para evitar fugas por herencia al anidar.
-6. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` (y sincroniza `docs/fluid.min.css`), y `npm test` ejecuta 15 pruebas de regresión en Chrome headless sin dependencias externas.
+6. **Degradación progresiva (`@supports not`, v0.3.1):** Escala modular calculada con `calc()` encadenado (sin `pow()`) y fallbacks automáticos para navegadores sin `pow()`, `cqi`/`tan(atan2())` o `lh`, evitando colapsos de tipografía y espaciado en iOS 15 / WebViews antiguos.
+7. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` (y sincroniza `docs/fluid.min.css`), y `npm test` ejecuta 16 pruebas de regresión en Chrome headless sin dependencias externas.

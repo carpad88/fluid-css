@@ -87,4 +87,10 @@
   .flow-loose  { --flow-space: 1.5lh; }
   .flow-s-l    { --flow-space: var(--space-s-l); }
   .flow-m-xl   { --flow-space: var(--space-m-xl); }
+
+  @supports not (margin-block-start: 1lh) {
+    .flow-tight  { --flow-space: 1em; }
+    .flow-normal { --flow-space: 1.5em; }
+    .flow-loose  { --flow-space: 2.25em; }
+  }
 }
