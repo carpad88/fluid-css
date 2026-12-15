@@ -4,6 +4,9 @@
    Inmune a prefers-reduced-motion y a colisiones con animaciones en componentes.
    ========================================================================== */
 
+/* @property --_e es estructural: al registrarla como <number>, se evalúa en
+   :root o [data-fluid] > * y los descendientes heredan el número ya resuelto
+   sin re-evaluar 100cqi contra contenedores intermedios con container-type. */
 @property --_e {
   syntax: "<number>";
   inherits: true;

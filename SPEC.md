@@ -22,7 +22,7 @@
 @layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.utilities;
 ```
 
-> **Importante sobre CSS Cascade Layers:** Cualquier reset global del proyecto (`* { margin: 0; }`) **debe ir dentro de `@layer reset`** (antes de `fluid.*`). Un reset sin `@layer` siempre tiene mayor prioridad que cualquier regla dentro de `@layer` y anularía `.flow` y las utilidades de spacing.
+> **Importante sobre CSS Cascade Layers:** Cualquier reset global del proyecto (`* { margin: 0; }`) **debe ir dentro de `@layer reset`** (antes de `fluid.*`). Un reset o regla en bloques `<style>` de componentes (p. ej. Astro, Vue, Svelte) fuera de `@layer` siempre tiene mayor prioridad que cualquier regla dentro de `@layer` y anularía `.flow` y las utilidades de spacing. Si tu framework usa `<style>` con resets locales, mueve los resets a `@layer reset` o envuelve los estilos de componentes en una capa previa a `fluid.utilities`.
 
 | Archivo | Capa | Responsabilidad |
 | :--- | :--- | :--- |
@@ -77,7 +77,7 @@ En lugar de usar `@keyframes` + `animation-delay` (que se rompe ante resets de `
 | `ease-in-out` | `t²(3 - 2t)` | Curva en S suave (*smoothstep*) en ambos extremos. |
 | `dramatic` | `t³(t(6t - 15) + 10)` | Curva en S pronunciada (*smootherstep*). |
 
-> **Nota sobre `@property --_e`:** Se conserva únicamente para que `--_e` resuelva como `<number>` legible en DevTools y telemetría (`getComputedStyle`); el motor matemático no depende de `@property` para calcular las escalas.
+> **Nota sobre `@property --_e`:** Es **estructural** para el aislamiento de contenedores. Al registrarla como `<number>` con `inherits: true`, `--_e` se evalúa en `:root` o `[data-fluid] > *` y los descendientes heredan el número ya resuelto. Sin ese registro, los descendientes heredarían la expresión `100cqi` sin evaluar y la recalcularían contra cualquier ancestro intermedio con `container-type`, además de dejar de ser legible como número en DevTools (`getComputedStyle`).
 
 ### 3.3. Regla crítica de Container Queries (`[data-fluid]`)
 
@@ -133,7 +133,7 @@ Para cualquier paso `n` (`-2, -1, 0, 1, 2, 3, 4, 5`):
 
 ### 4.2. Roles tipográficos compuestos
 
-Cada rol agrupa **tamaño + leading inverso + tracking**, todos impulsados por `--_e`:
+Cada rol agrupa **tamaño + leading inverso + tracking**, todos impulsados por `--_e` y personalizables por rol vía `--type-<rol>-lh-min/max` y `--type-<rol>-ls-min/max` (por ejemplo `--type-display-lh-min: 0.88; --type-display-lh-max: 0.84;` para fuentes condensadas):
 
 | Clase | Paso | `line-height` (min → max) | `letter-spacing` (min → max) | Uso típico |
 | :--- | :---: | :---: | :---: | :--- |
@@ -145,6 +145,7 @@ Cada rol agrupa **tamaño + leading inverso + tracking**, todos impulsados por `
 | `.type-body` | `0` | `1.60 → 1.50` | `0em → 0em` | Párrafos y cuerpo principal |
 | `.type-sm` | `-1` | `1.50 → 1.45` | `0.005em → 0em` | Metadatos, subtítulos |
 | `.type-xs` | `-2` | `1.45 → 1.40` | `0.02em → 0.01em` | Etiquetas, captions |
+| `.type-fluid` | *libre* | `--fluid-lh-min/max` (`1.20 → 1.05`) | `--fluid-ls-min/max` (`0em → -0.02em`) | Display arbitrario fuera de escala (`--fluid-from` → `--fluid-to`) |
 
 *(Opcionalmente, si se usan Variable Fonts, el mismo `--_e` puede modular `font-variation-settings` como `opsz` o `wght`.)*
 
@@ -226,7 +227,7 @@ Requiere soporte moderno de CSS (Baseline 2024+):
 - `@layer`
 - Unidad `lh`
 
-Soporte: **Chrome/Edge 111+**, **Safari 16.4+**, **Firefox 128+**.
+Soporte: **Chrome/Edge 120+** (`pow()`), **Safari 16.4+**, **Firefox 128+**.
 
 ---
 

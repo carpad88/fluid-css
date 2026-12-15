@@ -11,20 +11,24 @@ Importa `dist/fluid.css` (o `dist/fluid.min.css`):
 <link rel="stylesheet" href="./dist/fluid.min.css" />
 ```
 
-O desde tu bundler JS/CSS (tras instalar vía GitHub o paquete local):
+O desde tu bundler JS/CSS (instalando vía GitHub con tag de versión o paquete local):
+
+```bash
+npm install github:carpad88/fluid-css#v0.2.0
+```
 
 ```js
 import "fluid-css"; // o "fluid-css/min"
 ```
 
-### 2. Regla importante sobre resets (`@layer reset`)
+### 2. Regla importante sobre resets y `@layer`
 Fluid CSS organiza sus capas en este orden:
 
 ```css
 @layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.utilities;
 ```
 
-Cualquier reset global de tu proyecto (`* { margin: 0; }`) debe ir dentro de `@layer reset` para no sobrescribir `.flow` ni las utilidades de spacing.
+Cualquier reset global de tu proyecto (`* { margin: 0; }`) debe ir dentro de `@layer reset` para no sobrescribir `.flow` ni las utilidades de spacing. En frameworks con `<style>` por componente (Astro, Vue, Svelte), ten en cuenta que cualquier regla fuera de `@layer` (como `p { margin: 0; }` en un componente) también vence a `@layer fluid.*`: centraliza los resets en `@layer reset` o envuelve los estilos de componentes en una capa previa a `fluid.utilities`.
 
 ### 3. Contexto global vs. componentes (`[data-fluid]`)
 - **Viewport (`:root`):** Funciona automáticamente sin atributos extra (`20rem → 80rem`).
@@ -43,8 +47,10 @@ Cualquier reset global de tu proyecto (`* { margin: 0; }`) debe ir dentro de `@l
 `editorial` *(default, ease-out suave `p=1.65`)* · `linear` (`p=1`) · `ease-out` (`p=2.4`) · `ease-in` (`p=2.2`) · `ease-in-out` *(smoothstep)* · `dramatic` *(smootherstep)*  
 El motor usa matemática CSS pura (`pow()`, `clamp()`, `tan(atan2())`) sin `@keyframes` ni `animation`, por lo que es inmune a `prefers-reduced-motion` y no interfiere con animaciones de tus componentes. También puedes ajustar `--fluid-curve-power` directamente.
 
-### 5. Variable Fonts (opt-in)
-Agrega `.vf-wght` y/o `.vf-opsz` en fuentes variables para vincular peso y tamaño óptico a la curva `--_e`.
+### 5. Tipografía configurable y Variable Fonts (opt-in)
+- **Leading y tracking por rol:** cada `.type-*` acepta `--type-<rol>-lh-min/max` y `--type-<rol>-ls-min/max` (ej. `--type-display-lh-min: 0.88; --type-display-lh-max: 0.84;`).
+- **Pares libres fuera de escala (`.type-fluid`):** interpola cualquier rango (`--fluid-from`, `--fluid-to`, `--fluid-lh-min/max`, `--fluid-ls-min/max`) con la misma curva `--_e`.
+- **Variable Fonts:** agrega `.vf-wght` y/o `.vf-opsz` en fuentes variables para vincular peso y tamaño óptico a `--_e`.
 
 ## Documentación interactiva
 

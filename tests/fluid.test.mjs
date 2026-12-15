@@ -523,4 +523,94 @@ describe("Fluid CSS v0.2 — Browser Regression Suite (dist/fluid.min.css)", () 
     assertClose(res.min, 480, 1, ".vf-wght at min");
     assertClose(res.max, 340, 1, ".vf-wght at max");
   });
+
+  it("12. Configurable leading & tracking tokens on .type-* roles (global and local)", async () => {
+    await browser.setViewport(1280);
+    await browser.setHTML(
+      `
+      <div id="min" data-fluid style="width:256px;"><h1 class="type-display">Condensed</h1></div>
+      <div id="max" data-fluid style="width:768px;"><h1 class="type-display">Condensed</h1></div>
+      `,
+      `
+      :root {
+        --type-display-lh-min: 0.88;
+        --type-display-lh-max: 0.84;
+        --type-display-ls-min: -0.01em;
+        --type-display-ls-max: -0.02em;
+      }
+      `
+    );
+
+    const res = await browser.eval(`(() => {
+      const read = (id) => {
+        const cs = getComputedStyle(document.querySelector('#' + id + ' .type-display'));
+        const fs = parseFloat(cs.fontSize);
+        return {
+          lhRatio: parseFloat(cs.lineHeight) / fs,
+          lsEm: parseFloat(cs.letterSpacing) / fs,
+        };
+      };
+      return { min: read('min'), max: read('max') };
+    })()`);
+
+    assertClose(res.min.lhRatio, 0.88, 0.02, "custom display leading at min");
+    assertClose(res.max.lhRatio, 0.84, 0.02, "custom display leading at max");
+    assertClose(res.min.lsEm, -0.01, 0.005, "custom display tracking at min");
+    assertClose(res.max.lsEm, -0.02, 0.005, "custom display tracking at max");
+  });
+
+  it("13. .type-fluid interpolates arbitrary display pairs (--fluid-from / --fluid-to)", async () => {
+    await browser.setViewport(1280);
+    await browser.setHTML(`
+      <div id="min" data-fluid style="width:256px;">
+        <h1 class="type-fluid" style="--fluid-from: 4.25rem; --fluid-to: 7rem; --fluid-lh-min: 0.88; --fluid-lh-max: 0.84; --fluid-ls-min: -0.01em; --fluid-ls-max: -0.01em;">Hero</h1>
+      </div>
+      <div id="mid" data-fluid data-curve="linear" style="width:512px;">
+        <h1 class="type-fluid" style="--fluid-from: 4.25rem; --fluid-to: 7rem; --fluid-lh-min: 0.88; --fluid-lh-max: 0.84; --fluid-ls-min: -0.01em; --fluid-ls-max: -0.01em;">Hero</h1>
+      </div>
+      <div id="max" data-fluid style="width:768px;">
+        <h1 class="type-fluid" style="--fluid-from: 4.25rem; --fluid-to: 7rem; --fluid-lh-min: 0.88; --fluid-lh-max: 0.84; --fluid-ls-min: -0.01em; --fluid-ls-max: -0.01em;">Hero</h1>
+      </div>
+    `);
+
+    const res = await browser.eval(`(() => {
+      const read = (id) => {
+        const cs = getComputedStyle(document.querySelector('#' + id + ' .type-fluid'));
+        const fs = parseFloat(cs.fontSize);
+        return { fs, lhRatio: parseFloat(cs.lineHeight) / fs };
+      };
+      return { min: read('min'), mid: read('mid'), max: read('max') };
+    })()`);
+
+    assertClose(res.min.fs, 4.25 * 16, 0.2, ".type-fluid font-size at min");
+    assertClose(res.mid.fs, 5.625 * 16, 0.2, ".type-fluid font-size at linear mid");
+    assertClose(res.max.fs, 7 * 16, 0.2, ".type-fluid font-size at max");
+    assertClose(res.min.lhRatio, 0.88, 0.02, ".type-fluid leading at min");
+    assertClose(res.max.lhRatio, 0.84, 0.02, ".type-fluid leading at max");
+  });
+
+  it("14. @property --_e preserves resolved value across unrelated intermediate container-type", async () => {
+    await browser.setViewport(1280);
+    await browser.setHTML(`
+      <section data-fluid style="width: 768px;">
+        <div>
+          <div style="container-type: inline-size; width: 256px;">
+            <h2 id="inside-other-cq" class="type-h1">Inherited</h2>
+          </div>
+        </div>
+      </section>
+    `);
+
+    const res = await browser.eval(`(() => {
+      const el = document.getElementById('inside-other-cq');
+      const cs = getComputedStyle(el);
+      return {
+        e: parseFloat(cs.getPropertyValue('--_e')),
+        fs: parseFloat(cs.fontSize),
+      };
+    })()`);
+
+    assertClose(res.e, 1, 0.01, "inherited --_e inside unrelated narrower container");
+    assertClose(res.fs, 18 * 1.25 ** 4, 0.15, "h1 font-size stays locked to [data-fluid] parent");
+  });
 });

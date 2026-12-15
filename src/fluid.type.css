@@ -40,58 +40,101 @@
   }
 
   /* Roles tipográficos compuestos:
-     size crece con --_e, leading decrece suavemente, tracking se cierra en titulares. */
+     size crece con --_e, leading decrece suavemente, tracking se cierra en titulares.
+     Cada rol admite personalización vía --type-<rol>-lh-min/max y --type-<rol>-ls-min/max. */
+  .type-display,
+  .type-h1,
+  .type-h2,
+  .type-h3,
+  .type-h4,
+  .type-body,
+  .type-sm,
+  .type-xs {
+    line-height: calc(var(--_lh-min) + (var(--_lh-max) - var(--_lh-min)) * var(--_e));
+    letter-spacing: calc(var(--_ls-min) + (var(--_ls-max) - var(--_ls-min)) * var(--_e));
+  }
+
   .type-display {
+    --_lh-min: var(--type-display-lh-min, 1.15);
+    --_lh-max: var(--type-display-lh-max, 1.02);
+    --_ls-min: var(--type-display-ls-min, -0.015em);
+    --_ls-max: var(--type-display-ls-max, -0.04em);
     font-size: var(--step-5);
-    line-height: calc(1.15 + (1.02 - 1.15) * var(--_e));
-    letter-spacing: calc(-0.015em + (-0.04em - -0.015em) * var(--_e));
     text-wrap: balance;
   }
 
   .type-h1 {
+    --_lh-min: var(--type-h1-lh-min, 1.20);
+    --_lh-max: var(--type-h1-lh-max, 1.08);
+    --_ls-min: var(--type-h1-ls-min, -0.01em);
+    --_ls-max: var(--type-h1-ls-max, -0.03em);
     font-size: var(--step-4);
-    line-height: calc(1.20 + (1.08 - 1.20) * var(--_e));
-    letter-spacing: calc(-0.01em + (-0.03em - -0.01em) * var(--_e));
     text-wrap: balance;
   }
 
   .type-h2 {
+    --_lh-min: var(--type-h2-lh-min, 1.25);
+    --_lh-max: var(--type-h2-lh-max, 1.12);
+    --_ls-min: var(--type-h2-ls-min, -0.005em);
+    --_ls-max: var(--type-h2-ls-max, -0.02em);
     font-size: var(--step-3);
-    line-height: calc(1.25 + (1.12 - 1.25) * var(--_e));
-    letter-spacing: calc(-0.005em + (-0.02em - -0.005em) * var(--_e));
     text-wrap: balance;
   }
 
   .type-h3 {
+    --_lh-min: var(--type-h3-lh-min, 1.30);
+    --_lh-max: var(--type-h3-lh-max, 1.18);
+    --_ls-min: var(--type-h3-ls-min, 0em);
+    --_ls-max: var(--type-h3-ls-max, -0.015em);
     font-size: var(--step-2);
-    line-height: calc(1.30 + (1.18 - 1.30) * var(--_e));
-    letter-spacing: calc(0em + (-0.015em - 0em) * var(--_e));
     text-wrap: balance;
   }
 
   .type-h4 {
+    --_lh-min: var(--type-h4-lh-min, 1.35);
+    --_lh-max: var(--type-h4-lh-max, 1.25);
+    --_ls-min: var(--type-h4-ls-min, 0em);
+    --_ls-max: var(--type-h4-ls-max, -0.01em);
     font-size: var(--step-1);
-    line-height: calc(1.35 + (1.25 - 1.35) * var(--_e));
-    letter-spacing: calc(0em + (-0.01em - 0em) * var(--_e));
   }
 
   .type-body {
+    --_lh-min: var(--type-body-lh-min, 1.60);
+    --_lh-max: var(--type-body-lh-max, 1.50);
+    --_ls-min: var(--type-body-ls-min, 0em);
+    --_ls-max: var(--type-body-ls-max, 0em);
     font-size: var(--step-0);
-    line-height: calc(1.60 + (1.50 - 1.60) * var(--_e));
-    letter-spacing: 0em;
     text-wrap: pretty;
   }
 
   .type-sm {
+    --_lh-min: var(--type-sm-lh-min, 1.50);
+    --_lh-max: var(--type-sm-lh-max, 1.45);
+    --_ls-min: var(--type-sm-ls-min, 0.005em);
+    --_ls-max: var(--type-sm-ls-max, 0em);
     font-size: var(--step--1);
-    line-height: calc(1.50 + (1.45 - 1.50) * var(--_e));
-    letter-spacing: calc(0.005em + (0em - 0.005em) * var(--_e));
   }
 
   .type-xs {
+    --_lh-min: var(--type-xs-lh-min, 1.45);
+    --_lh-max: var(--type-xs-lh-max, 1.40);
+    --_ls-min: var(--type-xs-ls-min, 0.02em);
+    --_ls-max: var(--type-xs-ls-max, 0.01em);
     font-size: var(--step--2);
-    line-height: calc(1.45 + (1.40 - 1.45) * var(--_e));
-    letter-spacing: calc(0.02em + (0.01em - 0.02em) * var(--_e));
+  }
+
+  /* Interpolación tipográfica libre fuera de la escala modular (ej. display 4.25rem → 7rem) */
+  .type-fluid {
+    --_fs-min: var(--fluid-from, var(--step-0));
+    --_fs-max: var(--fluid-to, var(--_fs-min));
+    --_lh-min: var(--fluid-lh-min, 1.20);
+    --_lh-max: var(--fluid-lh-max, 1.05);
+    --_ls-min: var(--fluid-ls-min, 0em);
+    --_ls-max: var(--fluid-ls-max, -0.02em);
+    font-size: calc(var(--_fs-min) + (var(--_fs-max) - var(--_fs-min)) * var(--_e));
+    line-height: calc(var(--_lh-min) + (var(--_lh-max) - var(--_lh-min)) * var(--_e));
+    letter-spacing: calc(var(--_ls-min) + (var(--_ls-max) - var(--_ls-min)) * var(--_e));
+    text-wrap: balance;
   }
 
   /* Variable Fonts (opt-in): conecta ejes tipográficos a la misma curva --_e */
