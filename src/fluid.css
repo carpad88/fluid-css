@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Fluid CSS — Entrypoint v0.2
+   Fluid CSS — Entrypoint v0.3
    ========================================================================== */
 
 @layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.utilities;

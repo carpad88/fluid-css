@@ -1,13 +1,13 @@
-/*! Fluid CSS v0.2.0 | MIT License | Container-first, curve-driven CSS */
+/*! Fluid CSS v0.3.0 | MIT License | Container-first, curve-driven CSS */
 
 /* ==========================================================================
-   Fluid CSS — Entrypoint v0.2
+   Fluid CSS — Entrypoint v0.3
    ========================================================================== */
 
 @layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.utilities;
 
 /* ==========================================================================
-   Fluid CSS v0.2 — Config Layer
+   Fluid CSS v0.3 — Config Layer
    Tokens editables por proyecto (rangos, curvas, escalas base y ratios).
    ========================================================================== */
 
@@ -55,7 +55,7 @@
   }
 }
 /* ==========================================================================
-   Fluid CSS v0.2 — Engine Layer (Pure CSS Math)
+   Fluid CSS v0.3 — Engine Layer (Pure CSS Math)
    Motor container-first basado en cqi + curvas matemáticas puras (sin animation).
    Inmune a prefers-reduced-motion y a colisiones con animaciones en componentes.
    ========================================================================== */
@@ -136,9 +136,18 @@
   }
 }
 /* ==========================================================================
-   Fluid CSS v0.2 — Typography Layer
-   Escala modular fluida (-2..5) + roles compuestos + Variable Fonts opt-in.
+   Fluid CSS v0.3 — Typography Layer
+   Escala modular fluida (-2..5) + roles compuestos + .type-fluid + Variable Fonts.
    ========================================================================== */
+
+/* Evita herencia accidental al anidar .type-fluid dentro de .type-fluid.
+   Con syntax: "*" sin initial-value, var() sigue aplicando sus fallbacks. */
+@property --type-fluid-from { syntax: "*"; inherits: false; }
+@property --type-fluid-to { syntax: "*"; inherits: false; }
+@property --type-fluid-lh-min { syntax: "*"; inherits: false; }
+@property --type-fluid-lh-max { syntax: "*"; inherits: false; }
+@property --type-fluid-ls-min { syntax: "*"; inherits: false; }
+@property --type-fluid-ls-max { syntax: "*"; inherits: false; }
 
 @layer fluid.type {
   /* Recalcula la escala en :root y en cada contexto [data-fluid] > *
@@ -262,12 +271,12 @@
 
   /* Interpolación tipográfica libre fuera de la escala modular (ej. display 4.25rem → 7rem) */
   .type-fluid {
-    --_fs-min: var(--fluid-from, var(--step-0));
-    --_fs-max: var(--fluid-to, var(--_fs-min));
-    --_lh-min: var(--fluid-lh-min, 1.20);
-    --_lh-max: var(--fluid-lh-max, 1.05);
-    --_ls-min: var(--fluid-ls-min, 0em);
-    --_ls-max: var(--fluid-ls-max, -0.02em);
+    --_fs-min: var(--type-fluid-from, var(--step-0));
+    --_fs-max: var(--type-fluid-to, var(--_fs-min));
+    --_lh-min: var(--type-fluid-lh-min, 1.20);
+    --_lh-max: var(--type-fluid-lh-max, 1.05);
+    --_ls-min: var(--type-fluid-ls-min, 0em);
+    --_ls-max: var(--type-fluid-ls-max, -0.02em);
     font-size: calc(var(--_fs-min) + (var(--_fs-max) - var(--_fs-min)) * var(--_e));
     line-height: calc(var(--_lh-min) + (var(--_lh-max) - var(--_lh-min)) * var(--_e));
     letter-spacing: calc(var(--_ls-min) + (var(--_ls-max) - var(--_ls-min)) * var(--_e));
@@ -287,7 +296,7 @@
   }
 }
 /* ==========================================================================
-   Fluid CSS v0.2 — Space Layer
+   Fluid CSS v0.3 — Space Layer
    Escala espacial fluida + pares asimétricos derivados de --space-*-k + ritmo (lh).
    ========================================================================== */
 
@@ -332,7 +341,7 @@
   }
 }
 /* ==========================================================================
-   Fluid CSS v0.2 — Layout Layer
+   Fluid CSS v0.3 — Layout Layer
    Primitivas de layout intrínsecas y fluidas sin breakpoints manuales.
    ========================================================================== */
 
@@ -374,7 +383,7 @@
   .measure-wide   { max-inline-size: 78ch; }
 }
 /* ==========================================================================
-   Fluid CSS v0.2 — Utilities Layer
+   Fluid CSS v0.3 — Utilities Layer
    Utilidades mínimas y predecibles para padding, margin, gap y ritmo vertical.
    ========================================================================== */
 

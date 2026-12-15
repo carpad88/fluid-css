@@ -164,7 +164,7 @@ function assertClose(actual, expected, tolerance = 0.25, label = "") {
   );
 }
 
-describe("Fluid CSS v0.2 — Browser Regression Suite (dist/fluid.min.css)", () => {
+describe("Fluid CSS v0.3 — Browser Regression Suite (dist/fluid.min.css)", () => {
   const browser = new CDPBrowser();
 
   before(async () => {
@@ -559,17 +559,17 @@ describe("Fluid CSS v0.2 — Browser Regression Suite (dist/fluid.min.css)", () 
     assertClose(res.max.lsEm, -0.02, 0.005, "custom display tracking at max");
   });
 
-  it("13. .type-fluid interpolates arbitrary display pairs (--fluid-from / --fluid-to)", async () => {
+  it("13. .type-fluid interpolates arbitrary display pairs (--type-fluid-from / --type-fluid-to)", async () => {
     await browser.setViewport(1280);
     await browser.setHTML(`
       <div id="min" data-fluid style="width:256px;">
-        <h1 class="type-fluid" style="--fluid-from: 4.25rem; --fluid-to: 7rem; --fluid-lh-min: 0.88; --fluid-lh-max: 0.84; --fluid-ls-min: -0.01em; --fluid-ls-max: -0.01em;">Hero</h1>
+        <h1 class="type-fluid" style="--type-fluid-from: 4.25rem; --type-fluid-to: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84; --type-fluid-ls-min: -0.01em; --type-fluid-ls-max: -0.01em;">Hero</h1>
       </div>
       <div id="mid" data-fluid data-curve="linear" style="width:512px;">
-        <h1 class="type-fluid" style="--fluid-from: 4.25rem; --fluid-to: 7rem; --fluid-lh-min: 0.88; --fluid-lh-max: 0.84; --fluid-ls-min: -0.01em; --fluid-ls-max: -0.01em;">Hero</h1>
+        <h1 class="type-fluid" style="--type-fluid-from: 4.25rem; --type-fluid-to: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84; --type-fluid-ls-min: -0.01em; --type-fluid-ls-max: -0.01em;">Hero</h1>
       </div>
       <div id="max" data-fluid style="width:768px;">
-        <h1 class="type-fluid" style="--fluid-from: 4.25rem; --fluid-to: 7rem; --fluid-lh-min: 0.88; --fluid-lh-max: 0.84; --fluid-ls-min: -0.01em; --fluid-ls-max: -0.01em;">Hero</h1>
+        <h1 class="type-fluid" style="--type-fluid-from: 4.25rem; --type-fluid-to: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84; --type-fluid-ls-min: -0.01em; --type-fluid-ls-max: -0.01em;">Hero</h1>
       </div>
     `);
 
@@ -612,5 +612,31 @@ describe("Fluid CSS v0.2 — Browser Regression Suite (dist/fluid.min.css)", () 
 
     assertClose(res.e, 1, 0.01, "inherited --_e inside unrelated narrower container");
     assertClose(res.fs, 18 * 1.25 ** 4, 0.15, "h1 font-size stays locked to [data-fluid] parent");
+  });
+
+  it("15. Nested .type-fluid does not inherit parent --type-fluid-* range", async () => {
+    await browser.setViewport(1280);
+    await browser.setHTML(`
+      <div data-fluid style="width: 768px;">
+        <div id="parent-tf" class="type-fluid" style="--type-fluid-from: 4rem; --type-fluid-to: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84;">
+          Parent
+          <span id="child-tf" class="type-fluid">Child without overrides</span>
+        </div>
+      </div>
+    `);
+
+    const res = await browser.eval(`(() => {
+      const read = (id) => {
+        const cs = getComputedStyle(document.getElementById(id));
+        const fs = parseFloat(cs.fontSize);
+        return { fs, lhRatio: parseFloat(cs.lineHeight) / fs };
+      };
+      return { parent: read('parent-tf'), child: read('child-tf') };
+    })()`);
+
+    assertClose(res.parent.fs, 7 * 16, 0.2, "parent .type-fluid uses 7rem at max");
+    assertClose(res.parent.lhRatio, 0.84, 0.02, "parent .type-fluid uses 0.84 lh at max");
+    assertClose(res.child.fs, 18, 0.15, "nested .type-fluid falls back to --step-0 (18px at max)");
+    assertClose(res.child.lhRatio, 1.05, 0.02, "nested .type-fluid falls back to default 1.05 lh at max");
   });
 });

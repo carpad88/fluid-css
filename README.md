@@ -14,7 +14,7 @@ Importa `dist/fluid.css` (o `dist/fluid.min.css`):
 O desde tu bundler JS/CSS (instalando vía GitHub con tag de versión o paquete local):
 
 ```bash
-npm install github:carpad88/fluid-css#v0.2.0
+npm install github:carpad88/fluid-css#v0.3.0
 ```
 
 ```js
@@ -49,7 +49,7 @@ El motor usa matemática CSS pura (`pow()`, `clamp()`, `tan(atan2())`) sin `@key
 
 ### 5. Tipografía configurable y Variable Fonts (opt-in)
 - **Leading y tracking por rol:** cada `.type-*` acepta `--type-<rol>-lh-min/max` y `--type-<rol>-ls-min/max` (ej. `--type-display-lh-min: 0.88; --type-display-lh-max: 0.84;`).
-- **Pares libres fuera de escala (`.type-fluid`):** interpola cualquier rango (`--fluid-from`, `--fluid-to`, `--fluid-lh-min/max`, `--fluid-ls-min/max`) con la misma curva `--_e`.
+- **Pares libres fuera de escala (`.type-fluid`):** interpola cualquier rango (`--type-fluid-from`, `--type-fluid-to`, `--type-fluid-lh-min/max`, `--type-fluid-ls-min/max`) con la misma curva `--_e`, protegido contra herencia accidental con `@property { inherits: false }`.
 - **Variable Fonts:** agrega `.vf-wght` y/o `.vf-opsz` en fuentes variables para vincular peso y tamaño óptico a `--_e`.
 
 ## Documentación interactiva

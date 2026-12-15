@@ -1,6 +1,6 @@
 {
   "name": "fluid-css",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Container-first, curve-driven fluid CSS framework for typography, leading, tracking, spacing, and intrinsic layout.",
   "type": "module",
   "style": "./dist/fluid.css",

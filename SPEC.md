@@ -1,4 +1,4 @@
-# Fluid CSS — Especificación v0.2
+# Fluid CSS — Especificación v0.3
 
 > **Nombre provisional:** Fluid CSS  
 > **Propósito:** Micro-framework CSS independiente, *container-first* y guiado por curvas para tipografía, *leading*, *tracking* y *spacing* fluidos, sin JavaScript en runtime y sin dependencia de Tailwind ni preprocesadores.
@@ -145,7 +145,7 @@ Cada rol agrupa **tamaño + leading inverso + tracking**, todos impulsados por `
 | `.type-body` | `0` | `1.60 → 1.50` | `0em → 0em` | Párrafos y cuerpo principal |
 | `.type-sm` | `-1` | `1.50 → 1.45` | `0.005em → 0em` | Metadatos, subtítulos |
 | `.type-xs` | `-2` | `1.45 → 1.40` | `0.02em → 0.01em` | Etiquetas, captions |
-| `.type-fluid` | *libre* | `--fluid-lh-min/max` (`1.20 → 1.05`) | `--fluid-ls-min/max` (`0em → -0.02em`) | Display arbitrario fuera de escala (`--fluid-from` → `--fluid-to`) |
+| `.type-fluid` | *libre* | `--type-fluid-lh-min/max` (`1.20 → 1.05`) | `--type-fluid-ls-min/max` (`0em → -0.02em`) | Display arbitrario fuera de escala (`--type-fluid-from` → `--type-fluid-to`, no heredable vía `@property`) |
 
 *(Opcionalmente, si se usan Variable Fonts, el mismo `--_e` puede modular `font-variation-settings` como `opsz` o `wght`.)*
 
@@ -231,10 +231,11 @@ Soporte: **Chrome/Edge 120+** (`pow()`), **Safari 16.4+**, **Firefox 128+**.
 
 ---
 
-## 8. Novedades integradas en v0.2
+## 8. Novedades integradas en v0.2 y v0.3
 
 1. **Motor matemático CSS puro (sin `animation`):** Los hijos de `[data-fluid]` pueden animarse libremente y el escalado es inmune a resets de `prefers-reduced-motion`.
 2. **Primitivas de layout (`fluid.layout.css`):** `.container-page`, `.stack`, `.cluster`, `.grid-fluid` y `.measure` (`65ch`).
 3. **Utilidades direccionales:** `.pt-*`, `.pb-*`, `.mt-*`, `.mb-*` en `fluid.utilities.css`.
 4. **Variable Fonts opt-in:** `.vf-wght` / `[data-vf~="wght"]` y `.vf-opsz` / `[data-vf~="opsz"]` conectan `font-weight` y `opsz` a `--_e`.
-5. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` y `npm test` ejecuta la suite de regresión en Chrome headless sin dependencias externas.
+5. **Leading/tracking configurables y `.type-fluid` (v0.3):** Todos los roles `.type-*` aceptan `--type-<rol>-lh-min/max` y `--type-<rol>-ls-min/max`, y `.type-fluid` interpola rangos arbitrarios (`--type-fluid-from`, `--type-fluid-to`, `--type-fluid-lh-min/max`, `--type-fluid-ls-min/max`) con `@property { inherits: false }` para evitar fugas por herencia al anidar.
+6. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` (y sincroniza `docs/fluid.min.css`), y `npm test` ejecuta 15 pruebas de regresión en Chrome headless sin dependencias externas.

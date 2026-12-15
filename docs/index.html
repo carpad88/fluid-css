@@ -6,7 +6,7 @@
   <title>Fluid CSS — Documentación y Caso de Uso Vivo</title>
   <meta
     name="description"
-    content="Documentación interactiva de Fluid CSS v0.2: micro-framework CSS container-first y guiado por curvas para tipografía, espacio y layout intrínseco sin JavaScript."
+    content="Documentación interactiva de Fluid CSS v0.3: micro-framework CSS container-first y guiado por curvas para tipografía, espacio y layout intrínseco sin JavaScript."
   />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -42,7 +42,7 @@
 
         <a class="brand" href="#inicio">
           <span class="brand-name type-h3">Fluid CSS</span>
-          <span class="brand-version type-xs">v0.2.0</span>
+          <span class="brand-version type-xs">v0.3.0</span>
         </a>
       </div>
 
@@ -103,7 +103,7 @@
       </nav>
 
       <div class="sidebar-meta stack type-xs" style="--stack-space: var(--space-3xs);">
-        <p class="mono">dist/fluid.min.css · 2.24 kB gzip</p>
+        <p class="mono">dist/fluid.min.css · 2.28 kB gzip</p>
         <p>Toda esta página está maquetada con la escala por defecto de Fluid CSS.</p>
       </div>
     </aside>
@@ -139,7 +139,7 @@
         </div>
 
         <div class="hero-facts type-sm">
-          <span class="hero-fact"><strong>2.24 kB</strong> <span class="mono">min + gzip</span></span>
+          <span class="hero-fact"><strong>2.28 kB</strong> <span class="mono">min + gzip</span></span>
           <span class="hero-fact"><strong>0 KB</strong> <span>JavaScript en runtime</span></span>
           <span class="hero-fact"><strong>6 curvas</strong> <span>en matemática CSS pura</span></span>
           <span class="hero-fact"><strong>WCAG 1.4.4</strong> <span>seguro hasta 500% zoom</span></span>
@@ -694,7 +694,7 @@
               <tr><td class="mono">.type-body</td><td class="mono">--step-0</td><td class="mono">1.60 → 1.50</td><td class="mono">0em</td><td class="mono">text-wrap: pretty</td></tr>
               <tr><td class="mono">.type-sm</td><td class="mono">--step--1</td><td class="mono">1.50 → 1.45</td><td class="mono">0.005em → 0em</td><td>—</td></tr>
               <tr><td class="mono">.type-xs</td><td class="mono">--step--2</td><td class="mono">1.45 → 1.40</td><td class="mono">0.02em → 0.01em</td><td>—</td></tr>
-              <tr><td class="mono">.type-fluid</td><td class="mono">--fluid-from / --fluid-to</td><td class="mono">1.20 → 1.05</td><td class="mono">0em → -0.02em</td><td class="mono">text-wrap: balance</td></tr>
+              <tr><td class="mono">.type-fluid</td><td class="mono">--type-fluid-from / to</td><td class="mono">1.20 → 1.05</td><td class="mono">0em → -0.02em</td><td class="mono">no heredable (<code>@property</code>)</td></tr>
             </tbody>
           </table>
         </div>
@@ -722,7 +722,7 @@
 }
 
 <span class="tok-c">&lt;!-- 2. Display arbitrario fuera de la escala modular con .type-fluid --&gt;</span>
-<span class="tok-k">&lt;h1</span> <span class="tok-v">class</span>=<span class="tok-s">"type-fluid"</span> <span class="tok-v">style</span>=<span class="tok-s">"--fluid-from: 4.25rem; --fluid-to: 7rem; --fluid-lh-min: 0.88; --fluid-lh-max: 0.84;"</span><span class="tok-k">&gt;</span>
+<span class="tok-k">&lt;h1</span> <span class="tok-v">class</span>=<span class="tok-s">"type-fluid"</span> <span class="tok-v">style</span>=<span class="tok-s">"--type-fluid-from: 4.25rem; --type-fluid-to: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84;"</span><span class="tok-k">&gt;</span>
   Titular condensado gigante
 <span class="tok-k">&lt;/h1&gt;</span></code></pre>
         </div>
@@ -1030,7 +1030,7 @@
               <tr><td class="mono">--type-ratio-min / max</td><td class="mono">1.15 / 1.25</td><td>Global / Local</td><td>Razón modular tipográfica en mínimo y máximo (mantener <code>max/min ≤ 2.5</code> para WCAG).</td></tr>
               <tr><td class="mono">--type-&lt;rol&gt;-lh-min / max</td><td class="mono">por rol</td><td><code>.type-*</code></td><td>Sobrescribe el rango de <code>line-height</code> de cualquier rol (<code>display</code>, <code>h1</code>–<code>h4</code>, <code>body</code>, <code>sm</code>, <code>xs</code>).</td></tr>
               <tr><td class="mono">--type-&lt;rol&gt;-ls-min / max</td><td class="mono">por rol</td><td><code>.type-*</code></td><td>Sobrescribe el rango de <code>letter-spacing</code> de cualquier rol tipográfico.</td></tr>
-              <tr><td class="mono">--fluid-from / --fluid-to</td><td class="mono">var(--step-0)</td><td><code>.type-fluid</code></td><td>Tamaños mínimo y máximo arbitrarios para titulares fuera de la escala modular (junto a <code>--fluid-lh-min/max</code> y <code>--fluid-ls-min/max</code>).</td></tr>
+              <tr><td class="mono">--type-fluid-from / to</td><td class="mono">var(--step-0)</td><td><code>.type-fluid</code></td><td>Tamaños mínimo y máximo arbitrarios para titulares fuera de la escala (junto a <code>--type-fluid-lh-min/max</code> y <code>--type-fluid-ls-min/max</code>; registrados con <code>inherits: false</code>).</td></tr>
               <tr><td class="mono">--space-base-min / max</td><td class="mono">1rem / 1.25rem</td><td>Global / Local</td><td>Unidad espacial base que alimenta <code>--space-*</code> y pares asimétricos.</td></tr>
               <tr><td class="mono">--space-3xs-k … 3xl-k</td><td class="mono">0.25 … 6</td><td>Global / Local</td><td>Multiplicadores únicos para todos los pasos espaciales (<code>0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6</code>).</td></tr>
               <tr><td class="mono">--page-max</td><td class="mono">84rem</td><td><code>.container-page</code></td><td>Ancho máximo de <code>.container-page</code>.</td></tr>
@@ -1100,9 +1100,9 @@
         <p class="type-body measure muted">
           El repositorio no instala dependencias externas: usa Node.js nativo para empaquetar
           <code>dist/fluid.css</code>, <code>dist/fluid.min.css</code> y sincronizar esta documentación,
-          además de una suite de 14 pruebas reales en Chrome headless sobre zoom WCAG, curvas,
-          contenedores anidados, aislamiento de <code>@property --_e</code>, roles configurables y
-          <code>prefers-reduced-motion</code>.
+          además de una suite de 15 pruebas reales en Chrome headless sobre zoom WCAG, curvas,
+          contenedores anidados, aislamiento de <code>@property --_e</code>, roles configurables,
+          <code>.type-fluid</code> anidado y <code>prefers-reduced-motion</code>.
         </p>
 
         <div class="code-block">
@@ -1120,7 +1120,7 @@ npm test</code></pre>
 
       <footer class="docs-footer pt-l mt-l flow flow-tight type-sm">
         <p>
-          <strong>Fluid CSS v0.2.0</strong> · Licencia MIT · Sin dependencias ni JavaScript en runtime.
+          <strong>Fluid CSS v0.3.0</strong> · Licencia MIT · Sin dependencias ni JavaScript en runtime.
         </p>
         <p class="subtle">
           Explora también el <a href="../index.html">caso de uso editorial completo («Forma &amp; Materia»)</a>
