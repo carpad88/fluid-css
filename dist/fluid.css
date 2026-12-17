@@ -1,13 +1,13 @@
-/*! Fluid CSS v0.3.1 | MIT License | Container-first, curve-driven CSS */
+/*! Fluid CSS v0.4.0 | MIT License | Container-first, curve-driven CSS */
 
 /* ==========================================================================
-   Fluid CSS — Entrypoint v0.3
+   Fluid CSS — Entrypoint
    ========================================================================== */
 
 @layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.utilities;
 
 /* ==========================================================================
-   Fluid CSS v0.3 — Config Layer
+   Fluid CSS — Config Layer
    Tokens editables por proyecto (rangos, curvas, escalas base y ratios).
    ========================================================================== */
 
@@ -55,7 +55,7 @@
   }
 }
 /* ==========================================================================
-   Fluid CSS v0.3 — Engine Layer (Pure CSS Math)
+   Fluid CSS — Engine Layer (Pure CSS Math)
    Motor container-first basado en cqi + curvas matemáticas puras (sin animation).
    Inmune a prefers-reduced-motion y a colisiones con animaciones en componentes.
    ========================================================================== */
@@ -154,7 +154,7 @@
   }
 }
 /* ==========================================================================
-   Fluid CSS v0.3 — Typography Layer
+   Fluid CSS — Typography Layer
    Escala modular fluida (-2..5) + roles compuestos + .type-fluid + Variable Fonts.
    ========================================================================== */
 
@@ -332,7 +332,7 @@
   }
 }
 /* ==========================================================================
-   Fluid CSS v0.3 — Space Layer
+   Fluid CSS — Space Layer
    Escala espacial fluida + pares asimétricos derivados de --space-*-k + ritmo (lh).
    ========================================================================== */
 
@@ -384,7 +384,7 @@
   }
 }
 /* ==========================================================================
-   Fluid CSS v0.3 — Layout Layer
+   Fluid CSS — Layout Layer
    Primitivas de layout intrínsecas y fluidas sin breakpoints manuales.
    ========================================================================== */
 
@@ -426,7 +426,7 @@
   .measure-wide   { max-inline-size: 78ch; }
 }
 /* ==========================================================================
-   Fluid CSS v0.3 — Utilities Layer
+   Fluid CSS — Utilities Layer
    Utilidades mínimas y predecibles para padding, margin, gap y ritmo vertical.
    ========================================================================== */
 

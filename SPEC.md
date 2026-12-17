@@ -1,4 +1,4 @@
-# Fluid CSS — Especificación v0.3
+# Fluid CSS — Especificación v0.4
 
 > **Nombre provisional:** Fluid CSS  
 > **Propósito:** Micro-framework CSS independiente, *container-first* y guiado por curvas para tipografía, *leading*, *tracking* y *spacing* fluidos, sin JavaScript en runtime y sin dependencia de Tailwind ni preprocesadores.
@@ -240,7 +240,7 @@ Soporte completo: **Chrome/Edge 120+** (`pow()`), **Safari 16.4+**, **Firefox 12
 
 ---
 
-## 8. Novedades integradas en v0.2 y v0.3
+## 8. Novedades integradas en v0.2, v0.3 y v0.4
 
 1. **Motor matemático CSS puro (sin `animation`):** Los hijos de `[data-fluid]` pueden animarse libremente y el escalado es inmune a resets de `prefers-reduced-motion`.
 2. **Primitivas de layout (`fluid.layout.css`):** `.container-page`, `.stack`, `.cluster`, `.grid-fluid` y `.measure` (`65ch`).
@@ -248,4 +248,5 @@ Soporte completo: **Chrome/Edge 120+** (`pow()`), **Safari 16.4+**, **Firefox 12
 4. **Variable Fonts opt-in:** `.vf-wght` / `[data-vf~="wght"]` y `.vf-opsz` / `[data-vf~="opsz"]` conectan `font-weight` y `opsz` a `--_e`.
 5. **Leading/tracking configurables y `.type-fluid` (v0.3):** Todos los roles `.type-*` aceptan `--type-<rol>-lh-min/max` y `--type-<rol>-ls-min/max`, y `.type-fluid` interpola rangos arbitrarios (`--type-fluid-from`, `--type-fluid-to`, `--type-fluid-lh-min/max`, `--type-fluid-ls-min/max`) con `@property { inherits: false }` para evitar fugas por herencia al anidar.
 6. **Degradación progresiva (`@supports not`, v0.3.1):** Escala modular calculada con `calc()` encadenado (sin `pow()`) y fallbacks automáticos para navegadores sin `pow()`, `cqi`/`tan(atan2())` o `lh`, evitando colapsos de tipografía y espaciado en iOS 15 / WebViews antiguos.
-7. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` (y sincroniza `docs/fluid.min.css`), y `npm test` ejecuta 16 pruebas de regresión en Chrome headless sin dependencias externas.
+7. **Escala desacoplada, `.type-trim` y calibrador por fuente (v0.4.0):** Clases de escala puras (`.type-xs`–`.type-3xl`) con alias semánticos (`.type-display`, `.type-h1`–`.type-h4`, `.type-body`), recorte óptico opt-in `.type-trim` detrás de `@supports (text-box-trim: trim-both)` y calibrador interactivo por *x-height* en `docs/index.html`.
+8. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` (y sincroniza `docs/fluid.min.css`, versión y tamaño gzip en `docs/index.html` y `README.md`), y `npm test` ejecuta 18 pruebas de regresión en Chrome headless sin dependencias externas.

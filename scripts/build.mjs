@@ -52,8 +52,28 @@ function formatBytes(buf) {
 const fullBuf = Buffer.from(fullCss, "utf8");
 const minBuf = Buffer.from(minCss, "utf8");
 const minGzBuf = gzipSync(minBuf);
+const gzipStr = formatBytes(minGzBuf);
+const [major, minor] = pkg.version.split(".");
+const minorVer = `${major}.${minor}`;
+
+// Keep version and gzip size in sync across docs/index.html and README.md
+const docsHtmlPath = resolve(docsDir, "index.html");
+const docsHtml = readFileSync(docsHtmlPath, "utf8")
+  .replace(/(Documentación interactiva de Fluid CSS v)\d+\.\d+(?:\.\d+)?/, `$1${minorVer}`)
+  .replace(/(<span class="brand-version type-xs">)v\d+\.\d+\.\d+(<\/span>)/, `$1v${pkg.version}$2`)
+  .replace(/(<strong>Fluid CSS )v\d+\.\d+\.\d+(<\/strong>)/, `$1v${pkg.version}$2`)
+  .replace(/(dist\/fluid\.min\.css · )\d+\.\d+ kB( gzip)/, `$1${gzipStr}$2`)
+  .replace(/(<span class="hero-fact"><strong>)\d+\.\d+ kB(<\/strong> <span class="mono">min \+ gzip<\/span><\/span>)/, `$1${gzipStr}$2`);
+writeFileSync(docsHtmlPath, docsHtml, "utf8");
+
+const readmePath = resolve(root, "README.md");
+const readme = readFileSync(readmePath, "utf8").replace(
+  /(github:carpad88\/fluid-css#)v\d+\.\d+\.\d+/,
+  `$1v${pkg.version}`
+);
+writeFileSync(readmePath, readme, "utf8");
 
 console.log(`Built Fluid CSS v${pkg.version}:`);
 console.log(`  dist/fluid.css     ${formatBytes(fullBuf)}`);
-console.log(`  dist/fluid.min.css ${formatBytes(minBuf)} (gzip: ${formatBytes(minGzBuf)})`);
-console.log(`  docs/fluid.min.css ${formatBytes(minBuf)} (synced for docs)`);
+console.log(`  dist/fluid.min.css ${formatBytes(minBuf)} (gzip: ${gzipStr})`);
+console.log(`  docs/fluid.min.css ${formatBytes(minBuf)} (synced for docs, README & docs/index.html)`);

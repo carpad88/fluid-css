@@ -164,7 +164,7 @@ function assertClose(actual, expected, tolerance = 0.25, label = "") {
   );
 }
 
-describe("Fluid CSS v0.3 — Browser Regression Suite (dist/fluid.min.css)", () => {
+describe("Fluid CSS v0.4 — Browser Regression Suite (dist/fluid.min.css)", () => {
   const browser = new CDPBrowser();
 
   before(async () => {
