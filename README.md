@@ -47,8 +47,10 @@ Cualquier reset global de tu proyecto (`* { margin: 0; }`) debe ir dentro de `@l
 `editorial` *(default, ease-out suave `p=1.65`)* · `linear` (`p=1`) · `ease-out` (`p=2.4`) · `ease-in` (`p=2.2`) · `ease-in-out` *(smoothstep)* · `dramatic` *(smootherstep)*  
 El motor usa matemática CSS pura (`pow()`, `clamp()`, `tan(atan2())`) sin `@keyframes` ni `animation`, por lo que es inmune a `prefers-reduced-motion` y no interfiere con animaciones de tus componentes. También puedes ajustar `--fluid-curve-power` directamente.
 
-### 5. Tipografía configurable y Variable Fonts (opt-in)
-- **Leading y tracking por rol:** cada `.type-*` acepta `--type-<rol>-lh-min/max` y `--type-<rol>-ls-min/max` (ej. `--type-display-lh-min: 0.88; --type-display-lh-max: 0.84;`).
+### 5. Tipografía configurable, `.type-trim` y Variable Fonts (opt-in)
+- **Escala desacoplada + alias semánticos:** usa tallas puras (`.type-xs`, `.type-sm`, `.type-base`, `.type-md`, `.type-lg`, `.type-xl`, `.type-2xl`, `.type-3xl`) o sus alias semánticos equivalentes (`.type-body`, `.type-h4`–`.type-h1`, `.type-display`).
+- **Leading y tracking por nivel:** cada `.type-*` acepta `--type-<talla>-lh-min/max` y `--type-<talla>-ls-min/max` (así como sus alias `--type-<rol>-lh-min/max`, ej. `--type-3xl-lh-min: 0.88; --type-3xl-lh-max: 0.84;`).
+- **Recorte óptico (`.type-trim`):** opt-in progresivo (`@supports (text-box-trim: trim-both)`) que recorta el *half-leading* superior/inferior a `cap alphabetic` (personalizable con `--type-trim-edge`).
 - **Pares libres fuera de escala (`.type-fluid`):** interpola cualquier rango (`--type-fluid-from`, `--type-fluid-to`, `--type-fluid-lh-min/max`, `--type-fluid-ls-min/max`) con la misma curva `--_e`, protegido contra herencia accidental con `@property { inherits: false }`.
 - **Variable Fonts:** agrega `.vf-wght` y/o `.vf-opsz` en fuentes variables para vincular peso y tamaño óptico a `--_e`.
 

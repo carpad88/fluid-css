@@ -131,21 +131,25 @@ Para cualquier paso `n` (`-2, -1, 0, 1, 2, 3, 4, 5`):
 - `max(n) = var(--type-base-max) * pow(var(--type-ratio-max), n)`
 - `font-size(n) = calc(min(n) + (max(n) - min(n)) * var(--_e))`
 
-### 4.2. Roles tipográficos compuestos
+### 4.2. Clases de escala tipográfica (t-shirt sizing + alias semánticos)
 
-Cada rol agrupa **tamaño + leading inverso + tracking**, todos impulsados por `--_e` y personalizables por rol vía `--type-<rol>-lh-min/max` y `--type-<rol>-ls-min/max` (por ejemplo `--type-display-lh-min: 0.88; --type-display-lh-max: 0.84;` para fuentes condensadas):
+Cada nivel agrupa **tamaño + leading inverso + tracking**, todos impulsados por `--_e` y personalizables vía `--type-<talla>-lh-min/max` / `--type-<talla>-ls-min/max` (o sus alias `--type-<rol>-lh-min/max`, por ejemplo `--type-3xl-lh-min: 0.88; --type-3xl-lh-max: 0.84;` para fuentes condensadas). Las clases principales desacoplan la escala visual de la etiqueta HTML; las clases semánticas anteriores se conservan como alias 100% equivalentes:
 
-| Clase | Paso | `line-height` (min → max) | `letter-spacing` (min → max) | Uso típico |
+| Clase (alias) | Paso | `line-height` (min → max) | `letter-spacing` (min → max) | Uso semántico sugerido *(guía, no regla)* |
 | :--- | :---: | :---: | :---: | :--- |
-| `.type-display` | `5` | `1.15 → 1.02` | `-0.015em → -0.04em` | Heroes, titulares editoriales |
-| `.type-h1` | `4` | `1.20 → 1.08` | `-0.01em → -0.03em` | Título principal de página |
-| `.type-h2` | `3` | `1.25 → 1.12` | `-0.005em → -0.02em` | Secciones / títulos de card grande |
-| `.type-h3` | `2` | `1.30 → 1.18` | `0em → -0.015em` | Subsecciones |
-| `.type-h4` | `1` | `1.35 → 1.25` | `0em → -0.01em` | Encabezados menores |
-| `.type-body` | `0` | `1.60 → 1.50` | `0em → 0em` | Párrafos y cuerpo principal |
-| `.type-sm` | `-1` | `1.50 → 1.45` | `0.005em → 0em` | Metadatos, subtítulos |
-| `.type-xs` | `-2` | `1.45 → 1.40` | `0.02em → 0.01em` | Etiquetas, captions |
+| `.type-3xl` (`.type-display`) | `5` | `1.15 → 1.02` | `-0.015em → -0.04em` | Heroes, titulares editoriales, KPIs destacados |
+| `.type-2xl` (`.type-h1`) | `4` | `1.20 → 1.08` | `-0.01em → -0.03em` | Título principal de página (`<h1>`) |
+| `.type-xl` (`.type-h2`) | `3` | `1.25 → 1.12` | `-0.005em → -0.02em` | Secciones (`<h2>`), títulos de card grande |
+| `.type-lg` (`.type-h3`) | `2` | `1.30 → 1.18` | `0em → -0.015em` | Subsecciones (`<h3>`), entradillas (*lead*) |
+| `.type-md` (`.type-h4`) | `1` | `1.35 → 1.25` | `0em → -0.01em` | Encabezados menores (`<h4>`), cards compactas |
+| `.type-base` (`.type-body`) | `0` | `1.60 → 1.50` | `0em → 0em` | Párrafos (`<p>`) y cuerpo principal |
+| `.type-sm` | `-1` | `1.50 → 1.45` | `0.005em → 0em` | Metadatos, subtítulos, tablas |
+| `.type-xs` | `-2` | `1.45 → 1.40` | `0.02em → 0.01em` | Etiquetas, badges, captions |
 | `.type-fluid` | *libre* | `--type-fluid-lh-min/max` (`1.20 → 1.05`) | `--type-fluid-ls-min/max` (`0em → -0.02em`) | Display arbitrario fuera de escala (`--type-fluid-from` → `--type-fluid-to`, no heredable vía `@property`) |
+
+### 4.3. Recorte óptico opt-in (`.type-trim`)
+
+Detrás de `@supports (text-box-trim: trim-both)`, `.type-trim` recorta el *half-leading* superior e inferior del bloque de texto (`text-box-trim: trim-both; text-box-edge: var(--type-trim-edge, cap alphabetic);`) para alinear titulares, botones o texto junto a iconos a su *cap-height* y línea base reales sin alterar el interlineado interno.
 
 *(Opcionalmente, si se usan Variable Fonts, el mismo `--_e` puede modular `font-variation-settings` como `opsz` o `wght`.)*
 

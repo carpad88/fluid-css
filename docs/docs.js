@@ -219,7 +219,225 @@
   }
 
   /* ========================================================================
-     4. Demo en vivo de .grid-fluid y --grid-min
+     4. Soporte de .type-trim y Calibrador interactivo por fuente
+     ======================================================================== */
+  const trimSupportBadge = document.getElementById("trim-support-badge");
+  if (trimSupportBadge) {
+    const supportsTrim =
+      typeof CSS !== "undefined" &&
+      typeof CSS.supports === "function" &&
+      CSS.supports("text-box-trim", "trim-both");
+    trimSupportBadge.textContent = supportsTrim
+      ? "Soportado en este navegador (text-box-trim activo)"
+      : "Tu navegador aún no soporta text-box-trim (degrada sin romper)";
+    if (supportsTrim) {
+      trimSupportBadge.style.color = "var(--sage)";
+    }
+  }
+
+  const CAL_PRESETS = {
+    jakarta: {
+      font: '"Plus Jakarta Sans", system-ui, sans-serif',
+      profile: "grotesque",
+    },
+    newsreader: {
+      font: '"Newsreader", Georgia, serif',
+      profile: "serif",
+    },
+    georgia: {
+      font: 'Georgia, "Times New Roman", serif',
+      profile: "serif",
+    },
+    system: {
+      font: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+      profile: "grotesque",
+    },
+    condensed: {
+      font: '"Arial Narrow", "Roboto Condensed", system-ui, sans-serif',
+      profile: "condensed",
+    },
+  };
+
+  const CAL_PROFILES = {
+    grotesque: {
+      bodyLh: [1.60, 1.50],
+      displayLh: [1.15, 1.02],
+      displayLs: ["-0.015em", "-0.04em"],
+      h1Lh: [1.20, 1.08],
+      h1Ls: ["-0.01em", "-0.03em"],
+      xsLs: ["0.02em", "0.01em"],
+    },
+    humanist: {
+      bodyLh: [1.62, 1.52],
+      displayLh: [1.12, 1.02],
+      displayLs: ["-0.01em", "-0.025em"],
+      h1Lh: [1.18, 1.08],
+      h1Ls: ["-0.005em", "-0.02em"],
+      xsLs: ["0.025em", "0.015em"],
+    },
+    serif: {
+      bodyLh: [1.56, 1.48],
+      displayLh: [1.08, 0.98],
+      displayLs: ["-0.01em", "-0.02em"],
+      h1Lh: [1.14, 1.04],
+      h1Ls: ["-0.005em", "-0.015em"],
+      xsLs: ["0.02em", "0.01em"],
+    },
+    condensed: {
+      bodyLh: [1.52, 1.44],
+      displayLh: [0.90, 0.84],
+      displayLs: ["-0.005em", "-0.01em"],
+      h1Lh: [0.96, 0.88],
+      h1Ls: ["0em", "-0.01em"],
+      xsLs: ["0.03em", "0.02em"],
+    },
+  };
+
+  const calPresetBtns = Array.from(document.querySelectorAll("[data-cal-preset]"));
+  const calFontInput = document.getElementById("cal-font-input");
+  const calProfileSelect = document.getElementById("cal-profile-select");
+  const calPreviewHost = document.getElementById("cal-preview-host");
+  const calPreview = document.getElementById("cal-preview");
+  const calCompareToggle = document.getElementById("cal-compare-toggle");
+  const calProbe = document.getElementById("cal-probe");
+  const calXheightBadge = document.getElementById("cal-xheight-badge");
+  const calMetricXh = document.getElementById("cal-metric-xh");
+  const calMetricBase = document.getElementById("cal-metric-base");
+  const calMetricBodyLh = document.getElementById("cal-metric-body-lh");
+  const calMetricDisplay = document.getElementById("cal-metric-display");
+  const calCodeOutput = document.getElementById("cal-code-output");
+
+  let calApplied = true;
+
+  function roundToPxRem(remVal) {
+    // Redondea al múltiplo de 1px (1/16rem) más cercano dentro de un rango seguro
+    const clamped = Math.min(1.25, Math.max(0.9375, remVal));
+    const px = Math.round(clamped * 16);
+    const rem = px / 16;
+    return { px, rem, label: `${Number(rem.toFixed(4))}rem` };
+  }
+
+  function updateFontCalibrator() {
+    if (!calFontInput || !calProbe || !calPreviewHost) return;
+
+    const fontFamily = calFontInput.value.trim() || "system-ui, sans-serif";
+    const profileKey = calProfileSelect.value || "grotesque";
+    const profile = CAL_PROFILES[profileKey] || CAL_PROFILES.grotesque;
+
+    // Medir 1ex / 1em real del navegador para la fuente elegida
+    calProbe.style.fontFamily = fontFamily;
+    const measuredEx = calProbe.getBoundingClientRect().height;
+    const xHeight = measuredEx > 10 && measuredEx < 95 ? measuredEx / 100 : 0.52;
+
+    // Fórmula óptica: compensa contra referencia neutra 0.52
+    const rawBaseMin = 1 * (0.52 / xHeight);
+    const baseMin = roundToPxRem(rawBaseMin);
+    const baseMax = roundToPxRem(baseMin.rem + 0.125); // +2px en max-w
+
+    // Ajuste ligero de leading en cuerpo si el x-height es muy alto (> 0.54)
+    const lhBump = xHeight > 0.54 ? 0.04 : xHeight < 0.46 ? -0.02 : 0;
+    const bodyLhMin = (profile.bodyLh[0] + lhBump).toFixed(2);
+    const bodyLhMax = (profile.bodyLh[1] + lhBump).toFixed(2);
+
+    calXheightBadge.textContent = `x-height medido: ${xHeight.toFixed(3)}`;
+    calMetricXh.textContent = xHeight.toFixed(3);
+    calMetricBase.textContent = `${baseMin.label} → ${baseMax.label} (${baseMin.px}px → ${baseMax.px}px)`;
+    calMetricBodyLh.textContent = `${bodyLhMin} → ${bodyLhMax}`;
+    calMetricDisplay.textContent = `${profile.displayLh[0]} → ${profile.displayLh[1]} · ${profile.displayLs[1]}`;
+
+    // Aplicar a la vista previa en vivo
+    calPreview.style.setProperty("--cal-font", fontFamily);
+    if (calApplied) {
+      calPreviewHost.style.setProperty("--type-base-min", baseMin.label);
+      calPreviewHost.style.setProperty("--type-base-max", baseMax.label);
+      calPreviewHost.style.setProperty("--type-base-lh-min", bodyLhMin);
+      calPreviewHost.style.setProperty("--type-base-lh-max", bodyLhMax);
+      calPreviewHost.style.setProperty("--type-2xl-lh-min", String(profile.h1Lh[0]));
+      calPreviewHost.style.setProperty("--type-2xl-lh-max", String(profile.h1Lh[1]));
+      calPreviewHost.style.setProperty("--type-2xl-ls-min", profile.h1Ls[0]);
+      calPreviewHost.style.setProperty("--type-2xl-ls-max", profile.h1Ls[1]);
+    } else {
+      [
+        "--type-base-min",
+        "--type-base-max",
+        "--type-base-lh-min",
+        "--type-base-lh-max",
+        "--type-2xl-lh-min",
+        "--type-2xl-lh-max",
+        "--type-2xl-ls-min",
+        "--type-2xl-ls-max",
+      ].forEach((prop) => calPreviewHost.style.removeProperty(prop));
+    }
+
+    // Generar snippet listo para copiar
+    const snippet = [
+      `/* Calibración óptica para ${fontFamily} (x-height ≈ ${xHeight.toFixed(2)}) */`,
+      `:root {`,
+      `  --type-base-min: ${baseMin.label};    /* ${baseMin.px}px */`,
+      `  --type-base-max: ${baseMax.label};  /* ${baseMax.px}px */`,
+      ``,
+      `  --type-base-lh-min: ${bodyLhMin};`,
+      `  --type-base-lh-max: ${bodyLhMax};`,
+      ``,
+      `  --type-3xl-lh-min: ${profile.displayLh[0].toFixed(2)};`,
+      `  --type-3xl-lh-max: ${profile.displayLh[1].toFixed(2)};`,
+      `  --type-3xl-ls-min: ${profile.displayLs[0]};`,
+      `  --type-3xl-ls-max: ${profile.displayLs[1]};`,
+      ``,
+      `  --type-2xl-lh-min: ${profile.h1Lh[0].toFixed(2)};`,
+      `  --type-2xl-lh-max: ${profile.h1Lh[1].toFixed(2)};`,
+      `  --type-2xl-ls-min: ${profile.h1Ls[0]};`,
+      `  --type-2xl-ls-max: ${profile.h1Ls[1]};`,
+      ``,
+      `  --type-xs-ls-min: ${profile.xsLs[0]};`,
+      `  --type-xs-ls-max: ${profile.xsLs[1]};`,
+      `}`,
+    ].join("\n");
+
+    calCodeOutput.textContent = snippet;
+  }
+
+  calPresetBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const preset = CAL_PRESETS[btn.dataset.calPreset];
+      if (!preset) return;
+      calPresetBtns.forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === btn))
+      );
+      calFontInput.value = preset.font;
+      calProfileSelect.value = preset.profile;
+      updateFontCalibrator();
+    });
+  });
+
+  if (calFontInput) {
+    calFontInput.addEventListener("input", () => {
+      calPresetBtns.forEach((b) => b.setAttribute("aria-pressed", "false"));
+      updateFontCalibrator();
+    });
+  }
+
+  if (calProfileSelect) {
+    calProfileSelect.addEventListener("change", updateFontCalibrator);
+  }
+
+  if (calCompareToggle) {
+    calCompareToggle.addEventListener("click", () => {
+      calApplied = !calApplied;
+      calCompareToggle.setAttribute("aria-pressed", String(calApplied));
+      calCompareToggle.textContent = calApplied
+        ? "Aplicando calibración"
+        : "Mostrando defaults (sin calibrar)";
+      updateFontCalibrator();
+    });
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(updateFontCalibrator);
+  }
+
+  /* ========================================================================
+     5. Demo en vivo de .grid-fluid y --grid-min
      ======================================================================== */
   const gridMinSlider = document.getElementById("grid-min-slider");
   const gridMinLabel = document.getElementById("grid-min-label");
@@ -363,5 +581,6 @@
   // Inicialización
   renderCurveChart();
   updateGridMin();
+  updateFontCalibrator();
   syncAll();
 })();

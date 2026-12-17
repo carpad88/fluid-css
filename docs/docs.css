@@ -132,6 +132,10 @@ a:hover {
 }
 
 /* Vocabulario tipográfico acoplado a las clases de Fluid CSS */
+.type-3xl,
+.type-2xl,
+.type-xl,
+.type-lg,
 .type-display,
 .type-h1,
 .type-h2,
@@ -141,6 +145,9 @@ a:hover {
   color: var(--ink);
 }
 
+.type-3xl em,
+.type-2xl em,
+.type-xl em,
 .type-display em,
 .type-h1 em,
 .type-h2 em {
@@ -148,6 +155,7 @@ a:hover {
   color: var(--accent);
 }
 
+.type-md,
 .type-h4 {
   font-family: var(--font-sans);
   font-weight: 600;
@@ -767,6 +775,109 @@ a:hover {
   }
 }
 
+/* Comparador visual de .type-trim */
+.trim-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-m);
+}
+
+.trim-card {
+  background: var(--paper-elevated);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+}
+
+.trim-box {
+  border-block: 1px dashed var(--ink-tertiary);
+  background: color-mix(in srgb, var(--paper-tint) 65%, transparent);
+}
+
+.trim-box--trimmed {
+  border-block-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.trim-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+}
+
+.trim-icon-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ink-secondary);
+}
+
+/* Calibrador interactivo por fuente */
+.cal-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-s);
+}
+
+.cal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.cal-input {
+  width: 100%;
+  background: var(--paper-elevated);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.cal-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: var(--space-m);
+  align-items: start;
+}
+
+@media (max-width: 52rem) {
+  .cal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cal-preview {
+  background: var(--paper-elevated);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+}
+
+.cal-preview .cal-preview-heading,
+.cal-preview .cal-preview-body {
+  font-family: var(--cal-font, inherit);
+}
+
+.cal-probe {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  font-size: 100px;
+  line-height: 1;
+  width: 1ex;
+  height: 1ex;
+  display: inline-block;
+}
+
 /* Visualizador vivo de la escala espacial */
 .space-list {
   border: 1px solid var(--rule);
@@ -894,6 +1005,11 @@ body.xray [data-fluid] {
   position: relative;
 }
 
+body.xray .type-3xl,
+body.xray .type-2xl,
+body.xray .type-xl,
+body.xray .type-lg,
+body.xray .type-md,
 body.xray .type-display,
 body.xray .type-h1,
 body.xray .type-h2,

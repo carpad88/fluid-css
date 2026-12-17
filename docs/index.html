@@ -87,6 +87,7 @@
           <p class="toc-heading type-xs">Escalas y layout</p>
           <ul class="toc-list type-sm">
             <li><a class="toc-link" href="#tipografia">Tipografía y Variable Fonts</a></li>
+            <li><a class="toc-link" href="#calibrador-fuente">Calibrador de fuente</a></li>
             <li><a class="toc-link" href="#espacio">Sistema espacial y .flow</a></li>
             <li><a class="toc-link" href="#layout">Primitivas de layout</a></li>
             <li><a class="toc-link" href="#utilidades">Utilidades</a></li>
@@ -103,7 +104,7 @@
       </nav>
 
       <div class="sidebar-meta stack type-xs" style="--stack-space: var(--space-3xs);">
-        <p class="mono">dist/fluid.min.css · 2.37 kB gzip</p>
+        <p class="mono">dist/fluid.min.css · 2.54 kB gzip</p>
         <p>Toda esta página está maquetada con la escala por defecto de Fluid CSS.</p>
       </div>
     </aside>
@@ -139,7 +140,7 @@
         </div>
 
         <div class="hero-facts type-sm">
-          <span class="hero-fact"><strong>2.37 kB</strong> <span class="mono">min + gzip</span></span>
+          <span class="hero-fact"><strong>2.54 kB</strong> <span class="mono">min + gzip</span></span>
           <span class="hero-fact"><strong>0 KB</strong> <span>JavaScript en runtime</span></span>
           <span class="hero-fact"><strong>6 curvas</strong> <span>en matemática CSS pura</span></span>
           <span class="hero-fact"><strong>WCAG 1.4.4</strong> <span>seguro hasta 500% zoom</span></span>
@@ -589,67 +590,75 @@
 
         <p class="type-body measure muted">
           En lugar de escribir ocho pares manuales de tamaños, la escala modular se deriva en CSS puro de
-          cuatro tokens usando <code>pow()</code>: <code>--type-base-min</code> (<code>1rem</code>),
+          cuatro tokens: <code>--type-base-min</code> (<code>1rem</code>),
           <code>--type-base-max</code> (<code>1.125rem</code>), <code>--type-ratio-min</code>
-          (<code>1.15</code>) y <code>--type-ratio-max</code> (<code>1.25</code>). Cada rol compuesto
-          acopla <code>font-size</code>, <code>line-height</code> inverso y <code>letter-spacing</code>
-          al mismo progreso <code>--_e</code>.
+          (<code>1.15</code>) y <code>--type-ratio-max</code> (<code>1.25</code>). Cada nivel acopla
+          <code>font-size</code>, <code>line-height</code> inverso y <code>letter-spacing</code> al mismo
+          progreso <code>--_e</code>.
+        </p>
+
+        <p class="type-body measure muted">
+          Las clases principales usan <strong>tallas de escala puras</strong> (<code>.type-xs</code> a
+          <code>.type-3xl</code>) para desacoplar el tamaño visual de la etiqueta HTML (por ejemplo, un KPI
+          destacado puede usar <code>.type-3xl</code> sin ser un <code>&lt;h1&gt;</code>). Los alias
+          semánticos (<code>.type-display</code>, <code>.type-h1</code>–<code>.type-h4</code>,
+          <code>.type-body</code>) siguen disponibles y son 100% equivalentes.
         </p>
 
         <!-- Espécimen vivo calculado en tiempo real -->
         <div class="type-specimen-list" id="type-specimen-list" aria-label="Espécimen vivo de la escala tipográfica">
-          <div class="type-specimen-row" data-specimen-role=".type-display">
+          <div class="type-specimen-row" data-specimen-role=".type-3xl">
             <div class="type-specimen-meta type-xs mono">
-              <strong>.type-display</strong>
-              <span>--step-5</span>
+              <strong>.type-3xl</strong>
+              <span class="subtle">alias .type-display · --step-5</span>
               <span data-live-metrics>—</span>
             </div>
-            <p class="type-display">Proporción continua</p>
+            <p class="type-3xl">Proporción continua</p>
           </div>
 
-          <div class="type-specimen-row" data-specimen-role=".type-h1">
+          <div class="type-specimen-row" data-specimen-role=".type-2xl">
             <div class="type-specimen-meta type-xs mono">
-              <strong>.type-h1</strong>
-              <span>--step-4</span>
+              <strong>.type-2xl</strong>
+              <span class="subtle">alias .type-h1 · --step-4</span>
               <span data-live-metrics>—</span>
             </div>
-            <p class="type-h1">Encabezado principal de sección</p>
+            <p class="type-2xl">Encabezado principal de sección</p>
           </div>
 
-          <div class="type-specimen-row" data-specimen-role=".type-h2">
+          <div class="type-specimen-row" data-specimen-role=".type-xl">
             <div class="type-specimen-meta type-xs mono">
-              <strong>.type-h2</strong>
-              <span>--step-3</span>
+              <strong>.type-xl</strong>
+              <span class="subtle">alias .type-h2 · --step-3</span>
               <span data-live-metrics>—</span>
             </div>
-            <p class="type-h2">Jerarquía secundaria y títulos de tarjeta</p>
+            <p class="type-xl">Jerarquía secundaria y títulos de tarjeta</p>
           </div>
 
-          <div class="type-specimen-row" data-specimen-role=".type-h3">
+          <div class="type-specimen-row" data-specimen-role=".type-lg">
             <div class="type-specimen-meta type-xs mono">
-              <strong>.type-h3</strong>
-              <span>--step-2</span>
+              <strong>.type-lg</strong>
+              <span class="subtle">alias .type-h3 · --step-2</span>
               <span data-live-metrics>—</span>
             </div>
-            <p class="type-h3">Subsección con interlineado adaptativo</p>
+            <p class="type-lg">Subsección con interlineado adaptativo</p>
           </div>
 
-          <div class="type-specimen-row" data-specimen-role=".type-h4">
+          <div class="type-specimen-row" data-specimen-role=".type-md">
             <div class="type-specimen-meta type-xs mono">
-              <strong>.type-h4</strong>
-              <span>--step-1</span>
+              <strong>.type-md</strong>
+              <span class="subtle">alias .type-h4 · --step-1</span>
               <span data-live-metrics>—</span>
             </div>
-            <p class="type-h4">Encabezado compacto para bloques de interfaz</p>
+            <p class="type-md">Encabezado compacto para bloques de interfaz</p>
           </div>
 
-          <div class="type-specimen-row" data-specimen-role=".type-body">
+          <div class="type-specimen-row" data-specimen-role=".type-base">
             <div class="type-specimen-meta type-xs mono">
-              <strong>.type-body</strong>
-              <span>--step-0</span>
+              <strong>.type-base</strong>
+              <span class="subtle">alias .type-body · --step-0</span>
               <span data-live-metrics>—</span>
             </div>
-            <p class="type-body measure">
+            <p class="type-base measure">
               Texto de lectura continua con <code>text-wrap: pretty</code> y altura de línea que se cierra
               suavemente de <code>1.60</code> a <code>1.50</code> conforme crece el contenedor.
             </p>
@@ -658,7 +667,7 @@
           <div class="type-specimen-row" data-specimen-role=".type-sm">
             <div class="type-specimen-meta type-xs mono">
               <strong>.type-sm</strong>
-              <span>--step--1</span>
+              <span class="subtle">--step--1</span>
               <span data-live-metrics>—</span>
             </div>
             <p class="type-sm">Metadatos, subtítulos, tablas y controles secundarios.</p>
@@ -667,7 +676,7 @@
           <div class="type-specimen-row" data-specimen-role=".type-xs">
             <div class="type-specimen-meta type-xs mono">
               <strong>.type-xs</strong>
-              <span>--step--2</span>
+              <span class="subtle">--step--2</span>
               <span data-live-metrics>—</span>
             </div>
             <p class="type-xs">Etiquetas breves, pies de figura y telemetría numérica.</p>
@@ -678,34 +687,34 @@
           <table class="ref-table type-sm">
             <thead>
               <tr>
-                <th>Clase</th>
+                <th>Escala (alias)</th>
                 <th>Token</th>
-                <th><code>line-height</code> (min → max)</th>
-                <th><code>letter-spacing</code> (min → max)</th>
-                <th>Extra</th>
+                <th><code>line-height</code></th>
+                <th><code>letter-spacing</code></th>
+                <th>Uso semántico sugerido <span class="subtle">(guía, no regla)</span></th>
               </tr>
             </thead>
             <tbody>
-              <tr><td class="mono">.type-display</td><td class="mono">--step-5</td><td class="mono">1.15 → 1.02</td><td class="mono">-0.015em → -0.04em</td><td class="mono">text-wrap: balance</td></tr>
-              <tr><td class="mono">.type-h1</td><td class="mono">--step-4</td><td class="mono">1.20 → 1.08</td><td class="mono">-0.01em → -0.03em</td><td class="mono">text-wrap: balance</td></tr>
-              <tr><td class="mono">.type-h2</td><td class="mono">--step-3</td><td class="mono">1.25 → 1.12</td><td class="mono">-0.005em → -0.02em</td><td class="mono">text-wrap: balance</td></tr>
-              <tr><td class="mono">.type-h3</td><td class="mono">--step-2</td><td class="mono">1.30 → 1.18</td><td class="mono">0em → -0.015em</td><td class="mono">text-wrap: balance</td></tr>
-              <tr><td class="mono">.type-h4</td><td class="mono">--step-1</td><td class="mono">1.35 → 1.25</td><td class="mono">0em → -0.01em</td><td>—</td></tr>
-              <tr><td class="mono">.type-body</td><td class="mono">--step-0</td><td class="mono">1.60 → 1.50</td><td class="mono">0em</td><td class="mono">text-wrap: pretty</td></tr>
-              <tr><td class="mono">.type-sm</td><td class="mono">--step--1</td><td class="mono">1.50 → 1.45</td><td class="mono">0.005em → 0em</td><td>—</td></tr>
-              <tr><td class="mono">.type-xs</td><td class="mono">--step--2</td><td class="mono">1.45 → 1.40</td><td class="mono">0.02em → 0.01em</td><td>—</td></tr>
-              <tr><td class="mono">.type-fluid</td><td class="mono">--type-fluid-from / to</td><td class="mono">1.20 → 1.05</td><td class="mono">0em → -0.02em</td><td class="mono">no heredable (<code>@property</code>)</td></tr>
+              <tr><td class="mono">.type-3xl <span class="subtle">(.type-display)</span></td><td class="mono">--step-5</td><td class="mono">1.15 → 1.02</td><td class="mono">-0.015em → -0.04em</td><td>Heroes, titulares editoriales, KPIs destacados · <code>text-wrap: balance</code></td></tr>
+              <tr><td class="mono">.type-2xl <span class="subtle">(.type-h1)</span></td><td class="mono">--step-4</td><td class="mono">1.20 → 1.08</td><td class="mono">-0.01em → -0.03em</td><td>Título principal de página (<code>&lt;h1&gt;</code>) · <code>text-wrap: balance</code></td></tr>
+              <tr><td class="mono">.type-xl <span class="subtle">(.type-h2)</span></td><td class="mono">--step-3</td><td class="mono">1.25 → 1.12</td><td class="mono">-0.005em → -0.02em</td><td>Títulos de sección (<code>&lt;h2&gt;</code>), cards principales · <code>text-wrap: balance</code></td></tr>
+              <tr><td class="mono">.type-lg <span class="subtle">(.type-h3)</span></td><td class="mono">--step-2</td><td class="mono">1.30 → 1.18</td><td class="mono">0em → -0.015em</td><td>Subsecciones (<code>&lt;h3&gt;</code>), entradillas (<em>lead</em>) · <code>text-wrap: balance</code></td></tr>
+              <tr><td class="mono">.type-md <span class="subtle">(.type-h4)</span></td><td class="mono">--step-1</td><td class="mono">1.35 → 1.25</td><td class="mono">0em → -0.01em</td><td>Encabezados menores (<code>&lt;h4&gt;</code>), títulos de cards compactas</td></tr>
+              <tr><td class="mono">.type-base <span class="subtle">(.type-body)</span></td><td class="mono">--step-0</td><td class="mono">1.60 → 1.50</td><td class="mono">0em</td><td>Párrafos (<code>&lt;p&gt;</code>), listas y cuerpo principal · <code>text-wrap: pretty</code></td></tr>
+              <tr><td class="mono">.type-sm</td><td class="mono">--step--1</td><td class="mono">1.50 → 1.45</td><td class="mono">0.005em → 0em</td><td>Metadatos, tablas, subtítulos secundarios y controles</td></tr>
+              <tr><td class="mono">.type-xs</td><td class="mono">--step--2</td><td class="mono">1.45 → 1.40</td><td class="mono">0.02em → 0.01em</td><td>Etiquetas, badges, captions y telemetría</td></tr>
+              <tr><td class="mono">.type-fluid</td><td class="mono">--type-fluid-from / to</td><td class="mono">1.20 → 1.05</td><td class="mono">0em → -0.02em</td><td>Display arbitrario fuera de escala · no heredable (<code>@property</code>)</td></tr>
             </tbody>
           </table>
         </div>
 
         <h3 class="type-h3">Personalizar interlineado, tracking y display fuera de escala</h3>
         <p class="type-body measure muted">
-          Todos los roles <code>.type-*</code> aceptan sobrescribir su interlineado y tracking por rol vía
-          <code>--type-&lt;rol&gt;-lh-min/max</code> y <code>--type-&lt;rol&gt;-ls-min/max</code> (ideal para
-          tipografías condensadas o editoriales). Y si necesitas un titular gigante fuera de la escala modular
-          (por ejemplo <code>4.25rem → 7rem</code> sin distorsionar <code>h1</code>–<code>h4</code>), usa
-          <code>.type-fluid</code>:
+          Todos los niveles <code>.type-*</code> aceptan sobrescribir su interlineado y tracking vía
+          <code>--type-&lt;talla&gt;-lh-min/max</code> y <code>--type-&lt;talla&gt;-ls-min/max</code>
+          (o sus alias como <code>--type-display-lh-min</code>). Y si necesitas un titular gigante fuera de
+          la escala modular (por ejemplo <code>4.25rem → 7rem</code> sin distorsionar el resto de pasos),
+          usa <code>.type-fluid</code>:
         </p>
 
         <div class="code-block">
@@ -713,18 +722,76 @@
             <span class="code-lang type-xs">CSS / HTML</span>
             <button class="copy-btn" type="button" data-copy>Copiar</button>
           </div>
-          <pre><code><span class="tok-c">/* 1. Ajustar leading y tracking de un rol existente (global o local) */</span>
+          <pre><code><span class="tok-c">/* 1. Ajustar leading y tracking de un nivel (talla o alias) */</span>
 :root {
-  <span class="tok-v">--type-display-lh-min</span>: 0.88;
-  <span class="tok-v">--type-display-lh-max</span>: 0.84;
-  <span class="tok-v">--type-display-ls-min</span>: -0.01em;
-  <span class="tok-v">--type-display-ls-max</span>: -0.01em;
+  <span class="tok-v">--type-3xl-lh-min</span>: 0.88;
+  <span class="tok-v">--type-3xl-lh-max</span>: 0.84;
+  <span class="tok-v">--type-3xl-ls-min</span>: -0.01em;
+  <span class="tok-v">--type-3xl-ls-max</span>: -0.01em;
 }
 
 <span class="tok-c">&lt;!-- 2. Display arbitrario fuera de la escala modular con .type-fluid --&gt;</span>
 <span class="tok-k">&lt;h1</span> <span class="tok-v">class</span>=<span class="tok-s">"type-fluid"</span> <span class="tok-v">style</span>=<span class="tok-s">"--type-fluid-from: 4.25rem; --type-fluid-to: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84;"</span><span class="tok-k">&gt;</span>
   Titular condensado gigante
 <span class="tok-k">&lt;/h1&gt;</span></code></pre>
+        </div>
+
+        <h3 class="type-h3">Recorte óptico de bordes (<code>.type-trim</code>)</h3>
+        <p class="type-body measure muted">
+          En CSS, el <em>half-leading</em> agrega aire invisible por encima de las mayúsculas y por debajo
+          de la línea base, haciendo que botones, badges o titulares alineados a una grilla parezcan
+          "flotar". La utilidad opt-in <code>.type-trim</code> aplica <code>text-box-trim: trim-both</code>
+          y <code>text-box-edge: cap alphabetic</code> detrás de <code>@supports</code>, recortando solo el
+          borde exterior de la primera y última línea sin alterar el interlineado interno.
+        </p>
+
+        <div class="demo-stage p-m stack" style="--stack-space: var(--space-s);">
+          <div class="demo-header">
+            <span class="type-sm"><strong>Comparación visual del bounding box</strong></span>
+            <span id="trim-support-badge" class="type-xs mono subtle">Comprobando soporte…</span>
+          </div>
+
+          <div class="trim-compare">
+            <div class="trim-card p-s stack" style="--stack-space: var(--space-xs);">
+              <span class="type-xs mono subtle">Sin .type-trim (bounding box estándar)</span>
+              <div class="trim-box">
+                <p class="type-2xl">Cap height y línea base</p>
+              </div>
+              <div class="cluster" style="--cluster-space: var(--space-xs);">
+                <span class="trim-pill type-sm">Botón estándar</span>
+                <span class="trim-icon-row type-sm">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2" /><path d="M5 8.2L7.2 10.2L11 6" /></svg>
+                  <span>Alineado a caja</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="trim-card p-s stack" style="--stack-space: var(--space-xs);">
+              <span class="type-xs mono" style="color: var(--accent);">Con .type-trim (cap alphabetic)</span>
+              <div class="trim-box trim-box--trimmed">
+                <p class="type-2xl type-trim">Cap height y línea base</p>
+              </div>
+              <div class="cluster" style="--cluster-space: var(--space-xs);">
+                <span class="trim-pill type-sm type-trim">Botón centrado óptico</span>
+                <span class="trim-icon-row type-sm">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2" /><path d="M5 8.2L7.2 10.2L11 6" /></svg>
+                  <span class="type-trim">Alineado óptico</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span class="code-lang type-xs">HTML / CSS</span>
+            <button class="copy-btn" type="button" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="tok-c">&lt;!-- Opt-in en titulares, botones o badges (degrada sin romper en navegadores sin soporte) --&gt;</span>
+<span class="tok-k">&lt;h1</span> <span class="tok-v">class</span>=<span class="tok-s">"type-3xl type-trim"</span><span class="tok-k">&gt;</span>Alineado exacto a la grilla<span class="tok-k">&lt;/h1&gt;</span>
+
+<span class="tok-c">/* Opcional: cambiar el borde recortado (por defecto cap alphabetic) */</span>
+.badge { <span class="tok-v">--type-trim-edge</span>: ex alphabetic; }</code></pre>
         </div>
 
         <h3 class="type-h3">Variable Fonts opt-in (<code>.vf-wght</code> y <code>.vf-opsz</code>)</h3>
@@ -745,7 +812,7 @@
           <div class="specimen-frame">
             <div id="vf-demo" class="specimen-card" data-fluid style="--demo-width: 620px;">
               <div class="p-s-l flow flow-tight">
-                <p id="vf-sample" class="type-display vf-wght vf-opsz">Forma y contraste óptico</p>
+                <p id="vf-sample" class="type-3xl vf-wght vf-opsz">Forma y contraste óptico</p>
                 <div id="vf-readout" class="specimen-telemetry type-xs mono"></div>
               </div>
             </div>
@@ -758,8 +825,103 @@
             <button class="copy-btn" type="button" data-copy>Copiar</button>
           </div>
           <pre><code><span class="tok-c">&lt;!-- Equivalentes: clases o atributo data-vf --&gt;</span>
-<span class="tok-k">&lt;h1</span> <span class="tok-v">class</span>=<span class="tok-s">"type-display vf-wght vf-opsz"</span><span class="tok-k">&gt;</span>Titular editorial<span class="tok-k">&lt;/h1&gt;</span>
-<span class="tok-k">&lt;h1</span> <span class="tok-v">class</span>=<span class="tok-s">"type-display"</span> <span class="tok-v">data-vf</span>=<span class="tok-s">"wght opsz"</span><span class="tok-k">&gt;</span>Titular editorial<span class="tok-k">&lt;/h1&gt;</span></code></pre>
+<span class="tok-k">&lt;h1</span> <span class="tok-v">class</span>=<span class="tok-s">"type-3xl vf-wght vf-opsz"</span><span class="tok-k">&gt;</span>Titular editorial<span class="tok-k">&lt;/h1&gt;</span>
+<span class="tok-k">&lt;h1</span> <span class="tok-v">class</span>=<span class="tok-s">"type-3xl"</span> <span class="tok-v">data-vf</span>=<span class="tok-s">"wght opsz"</span><span class="tok-k">&gt;</span>Titular editorial<span class="tok-k">&lt;/h1&gt;</span></code></pre>
+        </div>
+
+        <!-- Calibrador interactivo por tipografía -->
+        <h3 id="calibrador-fuente" class="type-h3">Calibrador por fuente (x-height, leading y tracking)</h3>
+        <p class="type-body measure muted">
+          Ninguna escala matemática se ve igual en dos tipografías distintas: una fuente con
+          <em>x-height</em> bajo (como <em>Newsreader</em>, <em>Garamond</em> o <em>Akkurat</em>) se percibe
+          más pequeña y densa a <code>16px</code> que una neo-grotesca de <em>x-height</em> alto (como
+          <em>Inter</em> o <em>Plus Jakarta Sans</em>). Mide la proporción real <code>1ex / 1em</code> de tu
+          fuente aquí y obtén un punto de partida óptico listo para pegar en <code>fluid.config.css</code>:
+        </p>
+
+        <div class="demo-stage p-m stack" style="--stack-space: var(--space-m);">
+          <div class="demo-header">
+            <span class="type-sm"><strong>Elige un arquetipo o escribe cualquier <code>font-family</code></strong></span>
+            <span id="cal-xheight-badge" class="type-xs mono muted">x-height: —</span>
+          </div>
+
+          <div class="chip-group" role="group" aria-label="Arquetipos tipográficos de ejemplo">
+            <button class="chip-btn type-xs" type="button" data-cal-preset="jakarta" aria-pressed="true">Plus Jakarta Sans (neo-grotesca)</button>
+            <button class="chip-btn type-xs" type="button" data-cal-preset="newsreader" aria-pressed="false">Newsreader (serif editorial)</button>
+            <button class="chip-btn type-xs" type="button" data-cal-preset="georgia" aria-pressed="false">Georgia (serif clásica)</button>
+            <button class="chip-btn type-xs" type="button" data-cal-preset="system" aria-pressed="false">system-ui (UI sistema)</button>
+            <button class="chip-btn type-xs" type="button" data-cal-preset="condensed" aria-pressed="false">Condensed / Display</button>
+          </div>
+
+          <div class="cal-inputs">
+            <label class="cal-field type-xs">
+              <span class="muted">font-family (sistema o cargada)</span>
+              <input id="cal-font-input" class="cal-input mono" type="text" value='"Plus Jakarta Sans", system-ui, sans-serif' />
+            </label>
+
+            <label class="cal-field type-xs">
+              <span class="muted">Perfil geométrico (leading / tracking)</span>
+              <select id="cal-profile-select" class="cal-input mono">
+                <option value="grotesque">Neo-grotesca (Inter, Helvetica, Jakarta)</option>
+                <option value="humanist">Humanista / x-height bajo (Akkurat, Frutiger)</option>
+                <option value="serif">Serif editorial (Newsreader, Garamond, Georgia)</option>
+                <option value="condensed">Display condensado (impacto apretado)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="cal-grid">
+            <div id="cal-preview-host" data-fluid>
+              <div id="cal-preview" class="cal-preview p-s-l flow flow-tight">
+                <div class="demo-header">
+                  <span class="type-xs mono subtle">Vista previa en vivo</span>
+                  <button id="cal-compare-toggle" class="chip-btn type-xs" type="button" aria-pressed="true">Aplicando calibración</button>
+                </div>
+                <p class="type-2xl cal-preview-heading">La tipografía sirve al lenguaje y al ojo.</p>
+                <p class="type-base measure cal-preview-body">
+                  Observa la textura y el aire entre líneas a 100% de zoom. La fórmula ajusta
+                  <code>--type-base-min</code> según <code>0.52 / x-height</code> (en incrementos limpios de
+                  1px) y equilibra interlineado y tracking para el perfil geométrico elegido.
+                </p>
+                <p class="type-xs mono subtle">Metadatos · 1280px · 0123456789 · abcdefghijklmnopqrstuvwxyz</p>
+              </div>
+            </div>
+
+            <div class="curve-readout-panel p-s stack" style="--stack-space: var(--space-3xs);">
+              <p class="type-xs mono subtle">Medición óptica en navegador</p>
+              <div class="metric-row type-sm">
+                <span class="muted">x-height (<code>1ex / 1em</code>)</span>
+                <strong id="cal-metric-xh" class="mono">—</strong>
+              </div>
+              <div class="metric-row type-sm">
+                <span class="muted">Referencia neutra</span>
+                <strong class="mono">0.520</strong>
+              </div>
+              <div class="metric-row type-sm">
+                <span class="muted">Base sugerida</span>
+                <strong id="cal-metric-base" class="mono" style="color: var(--accent);">—</strong>
+              </div>
+              <div class="metric-row type-sm">
+                <span class="muted">Body leading</span>
+                <strong id="cal-metric-body-lh" class="mono">—</strong>
+              </div>
+              <div class="metric-row type-sm">
+                <span class="muted">3xl leading / tracking</span>
+                <strong id="cal-metric-display" class="mono">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Elemento oculto para medir 1ex real de la fuente -->
+          <span id="cal-probe" class="cal-probe" aria-hidden="true">x</span>
+        </div>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span class="code-lang type-xs">CSS · Tokens calibrados generados</span>
+            <button class="copy-btn" type="button" data-copy>Copiar</button>
+          </div>
+          <pre><code id="cal-code-output"></code></pre>
         </div>
       </section>
 

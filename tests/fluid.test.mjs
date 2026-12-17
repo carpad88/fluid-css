@@ -676,4 +676,90 @@ describe("Fluid CSS v0.3 — Browser Regression Suite (dist/fluid.min.css)", () 
     assertClose(res.display, mid(16 * 1.15 ** 5, 18 * 1.25 ** 5), 0.2, "fallback --step-5 at e=0.5");
     assertClose(res.pad, mid(16, 40), 0.1, "fallback .p-s-l at e=0.5");
   });
+
+  it("17. T-shirt scale classes (.type-3xl..type-base) match semantic aliases & accept both token names", async () => {
+    await browser.setViewport(1280);
+    await browser.setHTML(
+      `
+      <div data-fluid style="width:768px;">
+        <div>
+          <p id="s-3xl" class="type-3xl">3xl</p>
+          <p id="a-disp" class="type-display">display</p>
+          <p id="s-2xl" class="type-2xl">2xl</p>
+          <p id="a-h1" class="type-h1">h1</p>
+          <p id="s-xl" class="type-xl">xl</p>
+          <p id="a-h2" class="type-h2">h2</p>
+          <p id="s-lg" class="type-lg">lg</p>
+          <p id="a-h3" class="type-h3">h3</p>
+          <p id="s-md" class="type-md">md</p>
+          <p id="a-h4" class="type-h4">h4</p>
+          <p id="s-base" class="type-base">base</p>
+          <p id="a-body" class="type-body">body</p>
+        </div>
+      </div>
+      `,
+      `
+      :root {
+        --type-3xl-lh-max: 0.90;
+        --type-h1-lh-max: 1.04;
+      }
+      `
+    );
+
+    const res = await browser.eval(`(() => {
+      const read = (id) => {
+        const cs = getComputedStyle(document.getElementById(id));
+        const fs = parseFloat(cs.fontSize);
+        return { fs, lh: parseFloat(cs.lineHeight) / fs, ls: cs.letterSpacing };
+      };
+      return {
+        pairs: [
+          [read('s-3xl'), read('a-disp')],
+          [read('s-2xl'), read('a-h1')],
+          [read('s-xl'), read('a-h2')],
+          [read('s-lg'), read('a-h3')],
+          [read('s-md'), read('a-h4')],
+          [read('s-base'), read('a-body')],
+        ],
+      };
+    })()`);
+
+    for (const [scale, alias] of res.pairs) {
+      assertClose(scale.fs, alias.fs, 0.05, "scale vs alias fontSize");
+      assertClose(scale.lh, alias.lh, 0.01, "scale vs alias lineHeight");
+      assert.equal(scale.ls, alias.ls, "scale vs alias letterSpacing");
+    }
+    // Verify both new (--type-3xl-lh-max) and alias (--type-h1-lh-max) overrides worked
+    assertClose(res.pairs[0][0].lh, 0.9, 0.02, "--type-3xl-lh-max applied to .type-3xl");
+    assertClose(res.pairs[0][1].lh, 0.9, 0.02, "--type-3xl-lh-max applied to .type-display");
+    assertClose(res.pairs[1][0].lh, 1.04, 0.02, "--type-h1-lh-max applied to .type-2xl");
+  });
+
+  it("18. .type-trim opt-in block survives minification and applies text-box-trim when supported", async () => {
+    assert.match(cssText, /@supports \(text-box-trim:trim-both\)/);
+
+    await browser.setViewport(1024);
+    await browser.setHTML(`
+      <p id="trimmed" class="type-2xl type-trim">Trimmed</p>
+      <p id="trimmed-custom" class="type-2xl type-trim" style="--type-trim-edge: ex alphabetic;">Custom</p>
+    `);
+
+    const res = await browser.eval(`(() => {
+      const supported = CSS.supports('text-box-trim', 'trim-both');
+      const cs1 = getComputedStyle(document.getElementById('trimmed'));
+      const cs2 = getComputedStyle(document.getElementById('trimmed-custom'));
+      return {
+        supported,
+        trim: cs1.textBoxTrim,
+        edge: cs1.textBoxEdge,
+        customEdge: cs2.textBoxEdge,
+      };
+    })()`);
+
+    if (res.supported) {
+      assert.equal(res.trim, "trim-both");
+      assert.equal(res.edge, "cap alphabetic");
+      assert.equal(res.customEdge, "ex alphabetic");
+    }
+  });
 });
