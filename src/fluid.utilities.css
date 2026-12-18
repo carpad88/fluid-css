@@ -16,21 +16,26 @@
   .p-s-l   { padding: var(--space-s-l); }
   .p-m-xl  { padding: var(--space-m-xl); }
   .p-l-2xl { padding: var(--space-l-2xl); }
+  .p-s-2xl { padding: var(--space-s-2xl); }
 
   /* Padding inline (horizontal) */
-  .px-s    { padding-inline: var(--space-s); }
-  .px-m    { padding-inline: var(--space-m); }
-  .px-l    { padding-inline: var(--space-l); }
-  .px-s-l  { padding-inline: var(--space-s-l); }
-  .px-m-xl { padding-inline: var(--space-m-xl); }
+  .px-s     { padding-inline: var(--space-s); }
+  .px-m     { padding-inline: var(--space-m); }
+  .px-l     { padding-inline: var(--space-l); }
+  .px-s-l   { padding-inline: var(--space-s-l); }
+  .px-s-2xl { padding-inline: var(--space-s-2xl); }
+  .px-m-xl  { padding-inline: var(--space-m-xl); }
 
   /* Padding block (vertical) */
-  .py-s     { padding-block: var(--space-s); }
-  .py-m     { padding-block: var(--space-m); }
-  .py-l     { padding-block: var(--space-l); }
-  .py-s-l   { padding-block: var(--space-s-l); }
-  .py-m-xl  { padding-block: var(--space-m-xl); }
-  .py-l-2xl { padding-block: var(--space-l-2xl); }
+  .py-s      { padding-block: var(--space-s); }
+  .py-m      { padding-block: var(--space-m); }
+  .py-l      { padding-block: var(--space-l); }
+  .py-s-l    { padding-block: var(--space-s-l); }
+  .py-s-2xl  { padding-block: var(--space-s-2xl); }
+  .py-m-xl   { padding-block: var(--space-m-xl); }
+  .py-m-2xl  { padding-block: var(--space-m-2xl); }
+  .py-l-2xl  { padding-block: var(--space-l-2xl); }
+  .py-xl-3xl { padding-block: var(--space-xl-3xl); }
 
   /* Padding direccional (block-start / block-end) */
   .pt-xs    { padding-block-start: var(--space-xs); }

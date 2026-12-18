@@ -14,7 +14,7 @@ Importa `dist/fluid.css` (o `dist/fluid.min.css`):
 O desde tu bundler JS/CSS (instalando vía GitHub con tag de versión o paquete local):
 
 ```bash
-npm install github:carpad88/fluid-css#v0.4.0
+npm install github:carpad88/fluid-css#v0.5.0
 ```
 
 ```js
@@ -25,10 +25,10 @@ import "fluid-css"; // o "fluid-css/min"
 Fluid CSS organiza sus capas en este orden:
 
 ```css
-@layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.utilities;
+@layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.components, fluid.utilities;
 ```
 
-Cualquier reset global de tu proyecto (`* { margin: 0; }`) debe ir dentro de `@layer reset` para no sobrescribir `.flow` ni las utilidades de spacing. En frameworks con `<style>` por componente (Astro, Vue, Svelte), ten en cuenta que cualquier regla fuera de `@layer` (como `p { margin: 0; }` en un componente) también vence a `@layer fluid.*`: centraliza los resets en `@layer reset` o envuelve los estilos de componentes en una capa previa a `fluid.utilities`.
+Cualquier reset global de tu proyecto (`* { margin: 0; }`) debe ir dentro de `@layer reset` para no sobrescribir `.flow` ni las utilidades de spacing. En frameworks con `<style>` por componente (Astro, Vue, Svelte), tienes dos caminos limpios: usar directamente los **tokens** (`--step-*`, `--space-*`, `--fluid-progress`) dentro de `<style>`, o envolver las reglas de tu componente en `@layer fluid.components { ... }` para que las clases utilitarias de `fluid.utilities` puedan sobrescribirlas desde el HTML.
 
 ### 3. Contexto global vs. componentes (`[data-fluid]`)
 - **Viewport (`:root`):** Funciona automáticamente sin atributos extra (`20rem → 80rem`).
@@ -48,7 +48,7 @@ Cualquier reset global de tu proyecto (`* { margin: 0; }`) debe ir dentro de `@l
 El motor usa matemática CSS pura (`pow()`, `clamp()`, `tan(atan2())`) sin `@keyframes` ni `animation`, por lo que es inmune a `prefers-reduced-motion` y no interfiere con animaciones de tus componentes. También puedes ajustar `--fluid-curve-power` directamente.
 
 ### 5. Tipografía configurable, `.type-trim` y Variable Fonts (opt-in)
-- **Escala desacoplada + alias semánticos:** usa tallas puras (`.type-xs`, `.type-sm`, `.type-base`, `.type-md`, `.type-lg`, `.type-xl`, `.type-2xl`, `.type-3xl`) o sus alias semánticos equivalentes (`.type-body`, `.type-h4`–`.type-h1`, `.type-display`).
+- **Escala desacoplada + alias semánticos:** usa tallas puras (`.type-xs` hasta `.type-5xl`, `--step--2` a `--step-7`) o sus alias semánticos equivalentes (`.type-body`, `.type-h4`–`.type-h1`, `.type-display`).
 - **Leading y tracking por nivel:** cada `.type-*` acepta `--type-<talla>-lh-min/max` y `--type-<talla>-ls-min/max` (así como sus alias `--type-<rol>-lh-min/max`, ej. `--type-3xl-lh-min: 0.88; --type-3xl-lh-max: 0.84;`).
 - **Recorte óptico (`.type-trim`):** opt-in progresivo (`@supports (text-box-trim: trim-both)`) que recorta el *half-leading* superior/inferior a `cap alphabetic` (personalizable con `--type-trim-edge`).
 - **Pares libres fuera de escala (`.type-fluid`):** interpola cualquier rango (`--type-fluid-from`, `--type-fluid-to`, `--type-fluid-lh-min/max`, `--type-fluid-ls-min/max`) con la misma curva `--_e`, protegido contra herencia accidental con `@property { inherits: false }`.

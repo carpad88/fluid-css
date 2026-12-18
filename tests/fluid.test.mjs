@@ -164,7 +164,7 @@ function assertClose(actual, expected, tolerance = 0.25, label = "") {
   );
 }
 
-describe("Fluid CSS v0.4 — Browser Regression Suite (dist/fluid.min.css)", () => {
+describe("Fluid CSS v0.5 — Browser Regression Suite (dist/fluid.min.css)", () => {
   const browser = new CDPBrowser();
 
   before(async () => {
@@ -418,6 +418,8 @@ describe("Fluid CSS v0.4 — Browser Regression Suite (dist/fluid.min.css)", () 
 
   it("10. WCAG 1.4.4 browser zoom: 500% zoom reaches >= 200% visual size (all roles & [data-fluid])", async () => {
     const roles = [
+      ".type-5xl",
+      ".type-4xl",
       ".type-display",
       ".type-h1",
       ".type-h2",
@@ -761,5 +763,75 @@ describe("Fluid CSS v0.4 — Browser Regression Suite (dist/fluid.min.css)", () 
       assert.equal(res.edge, "cap alphabetic");
       assert.equal(res.customEdge, "ex alphabetic");
     }
+  });
+
+  it("19. Public --fluid-progress, steps 6-7, new space pairs, and @layer fluid.components slot", async () => {
+    await browser.setViewport(1280);
+    await browser.setHTML(
+      `
+      <div id="min" data-fluid style="width:256px;">
+        <div class="box p-s-2xl">
+          <p class="type-4xl">4xl</p>
+          <p class="type-5xl">5xl</p>
+          <div class="sp-m-2xl" style="padding-top: var(--space-m-2xl); padding-bottom: var(--space-xl-3xl);"></div>
+        </div>
+      </div>
+      <div id="max" data-fluid style="width:768px;">
+        <div class="box p-s-2xl">
+          <p class="type-4xl">4xl</p>
+          <p class="type-5xl">5xl</p>
+          <div style="container-type: inline-size; width: 256px;">
+            <span id="nested-prog">prog</span>
+          </div>
+          <div class="sp-m-2xl" style="padding-top: var(--space-m-2xl); padding-bottom: var(--space-xl-3xl);"></div>
+        </div>
+      </div>
+      `,
+      `
+      @layer fluid.components {
+        .box { padding: 4px; }
+      }
+      `
+    );
+
+    const res = await browser.eval(`(() => {
+      const read = (id) => {
+        const box = document.querySelector('#' + id + ' > .box');
+        const sp = box.querySelector('.sp-m-2xl');
+        const csBox = getComputedStyle(box);
+        const csSp = getComputedStyle(sp);
+        return {
+          progress: parseFloat(csBox.getPropertyValue('--fluid-progress')),
+          e: parseFloat(csBox.getPropertyValue('--_e')),
+          fs4xl: parseFloat(getComputedStyle(box.querySelector('.type-4xl')).fontSize),
+          fs5xl: parseFloat(getComputedStyle(box.querySelector('.type-5xl')).fontSize),
+          pS2xl: parseFloat(csBox.paddingTop),
+          pM2xl: parseFloat(csSp.paddingTop),
+          pXl3xl: parseFloat(csSp.paddingBottom),
+        };
+      };
+      return {
+        min: read('min'),
+        max: read('max'),
+        nestedProg: parseFloat(getComputedStyle(document.getElementById('nested-prog')).getPropertyValue('--fluid-progress')),
+      };
+    })()`);
+
+    assertClose(res.min.progress, 0, 0.01, "--fluid-progress at min");
+    assertClose(res.max.progress, 1, 0.01, "--fluid-progress at max");
+    assertClose(res.nestedProg, 1, 0.01, "--fluid-progress preserved across unrelated container-type");
+
+    assertClose(res.min.fs4xl, 16 * 1.15 ** 6, 0.2, "--step-6 at min");
+    assertClose(res.max.fs4xl, 18 * 1.25 ** 6, 0.25, "--step-6 at max");
+    assertClose(res.min.fs5xl, 16 * 1.15 ** 7, 0.25, "--step-7 at min");
+    assertClose(res.max.fs5xl, 18 * 1.25 ** 7, 0.3, "--step-7 at max");
+
+    // @layer components (.box { padding: 4px }) yields to @layer fluid.utilities (.p-s-2xl)
+    assertClose(res.min.pS2xl, 16, 0.1, ".p-s-2xl overrides @layer components at min (1rem)");
+    assertClose(res.max.pS2xl, 80, 0.2, ".p-s-2xl overrides @layer components at max (5rem)");
+    assertClose(res.min.pM2xl, 24, 0.1, "--space-m-2xl at min (1.5rem)");
+    assertClose(res.max.pM2xl, 80, 0.2, "--space-m-2xl at max (5rem)");
+    assertClose(res.min.pXl3xl, 48, 0.2, "--space-xl-3xl at min (3rem)");
+    assertClose(res.max.pXl3xl, 120, 0.2, "--space-xl-3xl at max (7.5rem)");
   });
 });

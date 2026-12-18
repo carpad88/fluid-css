@@ -2,7 +2,7 @@
    Fluid CSS — Entrypoint
    ========================================================================== */
 
-@layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.utilities;
+@layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.components, fluid.utilities;
 
 @import "./fluid.config.css";
 @import "./fluid.engine.css";

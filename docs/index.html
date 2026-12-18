@@ -6,7 +6,7 @@
   <title>Fluid CSS — Documentación y Caso de Uso Vivo</title>
   <meta
     name="description"
-    content="Documentación interactiva de Fluid CSS v0.4: micro-framework CSS container-first y guiado por curvas para tipografía, espacio y layout intrínseco sin JavaScript."
+    content="Documentación interactiva de Fluid CSS v0.5: micro-framework CSS container-first y guiado por curvas para tipografía, espacio y layout intrínseco sin JavaScript."
   />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -42,7 +42,7 @@
 
         <a class="brand" href="#inicio">
           <span class="brand-name type-h3">Fluid CSS</span>
-          <span class="brand-version type-xs">v0.4.0</span>
+          <span class="brand-version type-xs">v0.5.0</span>
         </a>
       </div>
 
@@ -104,7 +104,7 @@
       </nav>
 
       <div class="sidebar-meta stack type-xs" style="--stack-space: var(--space-3xs);">
-        <p class="mono">dist/fluid.min.css · 2.54 kB gzip</p>
+        <p class="mono">dist/fluid.min.css · 2.75 kB gzip</p>
         <p>Toda esta página está maquetada con la escala por defecto de Fluid CSS.</p>
       </div>
     </aside>
@@ -140,7 +140,7 @@
         </div>
 
         <div class="hero-facts type-sm">
-          <span class="hero-fact"><strong>2.54 kB</strong> <span class="mono">min + gzip</span></span>
+          <span class="hero-fact"><strong>2.75 kB</strong> <span class="mono">min + gzip</span></span>
           <span class="hero-fact"><strong>0 KB</strong> <span>JavaScript en runtime</span></span>
           <span class="hero-fact"><strong>6 curvas</strong> <span>en matemática CSS pura</span></span>
           <span class="hero-fact"><strong>WCAG 1.4.4</strong> <span>seguro hasta 500% zoom</span></span>
@@ -214,13 +214,18 @@
             <span class="code-lang type-xs">CSS</span>
             <button class="copy-btn" type="button" data-copy>Copiar</button>
           </div>
-          <pre><code><span class="tok-k">@layer</span> reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.utilities;
+          <pre><code><span class="tok-k">@layer</span> reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.components, fluid.utilities;
 
 <span class="tok-k">@layer</span> reset {
   *, *::before, *::after {
     <span class="tok-v">box-sizing</span>: border-box;
     <span class="tok-v">margin</span>: 0;
   }
+}
+
+<span class="tok-c">/* Opcional en Astro/Vue/Svelte si combinas &lt;style&gt; con utilidades .p-* / .mt-* */</span>
+<span class="tok-k">@layer</span> fluid.components {
+  .card { <span class="tok-v">padding</span>: <span class="tok-k">var</span>(--space-m); }
 }</code></pre>
         </div>
 
@@ -263,6 +268,8 @@
           <span class="layer-pill">fluid.space</span>
           <span class="layer-arrow" aria-hidden="true">→</span>
           <span class="layer-pill">fluid.layout</span>
+          <span class="layer-arrow" aria-hidden="true">→</span>
+          <span class="layer-pill">fluid.components</span>
           <span class="layer-arrow" aria-hidden="true">→</span>
           <span class="layer-pill">fluid.utilities</span>
         </div>
@@ -458,10 +465,10 @@
           </table>
         </div>
 
-        <h3 class="type-h3">Interpola tus propias propiedades con <code>--_e</code></h3>
+        <h3 class="type-h3">Interpola tus propias propiedades con <code>--fluid-progress</code></h3>
         <p class="type-body measure muted">
-          Cualquier propiedad CSS de tu proyecto puede conectarse al mismo progreso fluido mediante la
-          fórmula universal de interpolación lineal ponderada por <code>--_e</code>:
+          Cualquier propiedad CSS o par de espacio propio puede conectarse al mismo progreso fluido mediante
+          el token público estable <code>--fluid-progress</code> (alias público del interno <code>--_e</code>):
         </p>
 
         <div class="code-block">
@@ -469,9 +476,10 @@
             <span class="code-lang type-xs">CSS</span>
             <button class="copy-btn" type="button" data-copy>Copiar</button>
           </div>
-          <pre><code><span class="tok-c">/* Interpola cualquier longitud, ángulo o radio entre mínimo y máximo */</span>
+          <pre><code><span class="tok-c">/* Interpola cualquier longitud, espacio o radio entre mínimo y máximo */</span>
 .hero-card {
-  <span class="tok-v">border-radius</span>: <span class="tok-k">calc</span>(0.5rem + (1.5rem - 0.5rem) * <span class="tok-k">var</span>(--_e));
+  <span class="tok-v">border-radius</span>: <span class="tok-k">calc</span>(0.5rem + (1.5rem - 0.5rem) * <span class="tok-k">var</span>(--fluid-progress));
+  <span class="tok-v">padding-inline</span>: <span class="tok-k">calc</span>(1rem + (4.5rem - 1rem) * <span class="tok-k">var</span>(--fluid-progress));
 }
 
 <span class="tok-c">/* O cambia a modo lineal globalmente o en un solo componente */</span>
@@ -695,6 +703,8 @@
               </tr>
             </thead>
             <tbody>
+              <tr><td class="mono">.type-5xl</td><td class="mono">--step-7</td><td class="mono">1.04 → 0.92</td><td class="mono">-0.025em → -0.05em</td><td>Displays gigantes, 404, fuentes condensadas · <code>text-wrap: balance</code></td></tr>
+              <tr><td class="mono">.type-4xl</td><td class="mono">--step-6</td><td class="mono">1.08 → 0.96</td><td class="mono">-0.02em → -0.045em</td><td>Heroes de alto impacto, portadas · <code>text-wrap: balance</code></td></tr>
               <tr><td class="mono">.type-3xl <span class="subtle">(.type-display)</span></td><td class="mono">--step-5</td><td class="mono">1.15 → 1.02</td><td class="mono">-0.015em → -0.04em</td><td>Heroes, titulares editoriales, KPIs destacados · <code>text-wrap: balance</code></td></tr>
               <tr><td class="mono">.type-2xl <span class="subtle">(.type-h1)</span></td><td class="mono">--step-4</td><td class="mono">1.20 → 1.08</td><td class="mono">-0.01em → -0.03em</td><td>Título principal de página (<code>&lt;h1&gt;</code>) · <code>text-wrap: balance</code></td></tr>
               <tr><td class="mono">.type-xl <span class="subtle">(.type-h2)</span></td><td class="mono">--step-3</td><td class="mono">1.25 → 1.12</td><td class="mono">-0.005em → -0.02em</td><td>Títulos de sección (<code>&lt;h2&gt;</code>), cards principales · <code>text-wrap: balance</code></td></tr>
@@ -1283,7 +1293,7 @@ npm test</code></pre>
 
       <footer class="docs-footer pt-l mt-l flow flow-tight type-sm">
         <p>
-          <strong>Fluid CSS v0.4.0</strong> · Licencia MIT · Sin dependencias ni JavaScript en runtime.
+          <strong>Fluid CSS v0.5.0</strong> · Licencia MIT · Sin dependencias ni JavaScript en runtime.
         </p>
         <p class="subtle">
           Explora también el <a href="../index.html">caso de uso editorial completo («Forma &amp; Materia»)</a>

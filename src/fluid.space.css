@@ -26,16 +26,21 @@
     --_s-min:   calc(var(--space-base-min) * var(--space-s-k));
     --_m-min:   calc(var(--space-base-min) * var(--space-m-k));
     --_l-min:   calc(var(--space-base-min) * var(--space-l-k));
+    --_xl-min:  calc(var(--space-base-min) * var(--space-xl-k));
 
     --_m-max:   calc(var(--space-base-max) * var(--space-m-k));
     --_l-max:   calc(var(--space-base-max) * var(--space-l-k));
     --_xl-max:  calc(var(--space-base-max) * var(--space-xl-k));
     --_2xl-max: calc(var(--space-base-max) * var(--space-2xl-k));
+    --_3xl-max: calc(var(--space-base-max) * var(--space-3xl-k));
 
-    --space-xs-m:  calc(var(--_xs-min) + (var(--_m-max)   - var(--_xs-min)) * var(--_e));
-    --space-s-l:   calc(var(--_s-min)  + (var(--_l-max)   - var(--_s-min))  * var(--_e));
-    --space-m-xl:  calc(var(--_m-min)  + (var(--_xl-max)  - var(--_m-min))  * var(--_e));
-    --space-l-2xl: calc(var(--_l-min)  + (var(--_2xl-max) - var(--_l-min))  * var(--_e));
+    --space-xs-m:   calc(var(--_xs-min) + (var(--_m-max)   - var(--_xs-min)) * var(--_e));
+    --space-s-l:    calc(var(--_s-min)  + (var(--_l-max)   - var(--_s-min))  * var(--_e));
+    --space-s-2xl:  calc(var(--_s-min)  + (var(--_2xl-max) - var(--_s-min))  * var(--_e));
+    --space-m-xl:   calc(var(--_m-min)  + (var(--_xl-max)  - var(--_m-min))  * var(--_e));
+    --space-m-2xl:  calc(var(--_m-min)  + (var(--_2xl-max) - var(--_m-min))  * var(--_e));
+    --space-l-2xl:  calc(var(--_l-min)  + (var(--_2xl-max) - var(--_l-min))  * var(--_e));
+    --space-xl-3xl: calc(var(--_xl-min) + (var(--_3xl-max) - var(--_xl-min)) * var(--_e));
   }
 
   /* Ritmo vertical automático ligado a la altura de línea (lh) */

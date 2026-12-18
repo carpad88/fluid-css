@@ -1,4 +1,4 @@
-# Fluid CSS — Especificación v0.4
+# Fluid CSS — Especificación v0.5
 
 > **Nombre provisional:** Fluid CSS  
 > **Propósito:** Micro-framework CSS independiente, *container-first* y guiado por curvas para tipografía, *leading*, *tracking* y *spacing* fluidos, sin JavaScript en runtime y sin dependencia de Tailwind ni preprocesadores.
@@ -19,10 +19,10 @@
 ## 2. Arquitectura de capas (`@layer`)
 
 ```css
-@layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.utilities;
+@layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.components, fluid.utilities;
 ```
 
-> **Importante sobre CSS Cascade Layers:** Cualquier reset global del proyecto (`* { margin: 0; }`) **debe ir dentro de `@layer reset`** (antes de `fluid.*`). Un reset o regla en bloques `<style>` de componentes (p. ej. Astro, Vue, Svelte) fuera de `@layer` siempre tiene mayor prioridad que cualquier regla dentro de `@layer` y anularía `.flow` y las utilidades de spacing. Si tu framework usa `<style>` con resets locales, mueve los resets a `@layer reset` o envuelve los estilos de componentes en una capa previa a `fluid.utilities`.
+> **Importante sobre CSS Cascade Layers:** Cualquier reset global del proyecto (`* { margin: 0; }`) **debe ir dentro de `@layer reset`** (antes de `fluid.*`). En frameworks con `<style>` por componente (Astro, Vue, Svelte), puedes consumir directamente los **tokens** (`--step-*`, `--space-*`, `--fluid-progress`) dentro de `<style>`, o envolver los estilos del componente en `@layer fluid.components { ... }` (reservada dentro de `fluid.*`, justo antes de `fluid.utilities`) si quieres combinarlos con utilidades como `.p-*`, `.mt-*` o `.flow` desde el HTML.
 
 | Archivo | Capa | Responsabilidad |
 | :--- | :--- | :--- |
@@ -100,13 +100,13 @@ Por ello, el motor separa dos roles:
 
 > **Sin conflictos de animación:** Como el motor no usa `animation` ni `@keyframes`, los hijos de `[data-fluid]` pueden usar cualquier animación CSS libremente y el escalado es 100% inmune a resets de `prefers-reduced-motion`.
 
-### 3.4. Fórmula de interpolación universal
+### 3.4. Fórmula de interpolación universal (`--fluid-progress`)
 
-Cualquier propiedad del sistema se calcula con:
+El motor expone `--fluid-progress` como token público estable (registrado con `@property` como `<number>` heredable, equivalente al interno `--_e`). Cualquier propiedad o par de espacio propio puede interpolarse sin depender de variables internas:
 
 ```css
-/* Interpolación entre --min y --max usando el progreso con curva --_e */
-calc(var(--min) + (var(--max) - var(--min)) * var(--_e))
+/* Interpolación entre --min y --max usando el progreso público con curva */
+calc(var(--min) + (var(--max) - var(--min)) * var(--fluid-progress))
 ```
 
 ---
@@ -126,7 +126,7 @@ En lugar de hardcodear 8 pares de tamaños, la escala se deriva de **4 tokens** 
 }
 ```
 
-Para cualquier paso `n` (`-2, -1, 0, 1, 2, 3, 4, 5`):
+Para cualquier paso `n` (`-2, -1, 0, 1, 2, 3, 4, 5, 6, 7`):
 - `min(n) = var(--type-base-min) * pow(var(--type-ratio-min), n)`
 - `max(n) = var(--type-base-max) * pow(var(--type-ratio-max), n)`
 - `font-size(n) = calc(min(n) + (max(n) - min(n)) * var(--_e))`
@@ -137,6 +137,8 @@ Cada nivel agrupa **tamaño + leading inverso + tracking**, todos impulsados por
 
 | Clase (alias) | Paso | `line-height` (min → max) | `letter-spacing` (min → max) | Uso semántico sugerido *(guía, no regla)* |
 | :--- | :---: | :---: | :---: | :--- |
+| `.type-5xl` | `7` | `1.04 → 0.92` | `-0.025em → -0.05em` | Displays gigantes, 404, fuentes condensadas |
+| `.type-4xl` | `6` | `1.08 → 0.96` | `-0.02em → -0.045em` | Heroes de alto impacto, portadas |
 | `.type-3xl` (`.type-display`) | `5` | `1.15 → 1.02` | `-0.015em → -0.04em` | Heroes, titulares editoriales, KPIs destacados |
 | `.type-2xl` (`.type-h1`) | `4` | `1.20 → 1.08` | `-0.01em → -0.03em` | Título principal de página (`<h1>`) |
 | `.type-xl` (`.type-h2`) | `3` | `1.25 → 1.12` | `-0.005em → -0.02em` | Secciones (`<h2>`), títulos de card grande |
@@ -176,9 +178,13 @@ Derivada de `--space-base-min` (`1rem`) y `--space-base-max` (`1.25rem`):
 ### 5.2. Pares asimétricos (saltos fluidos)
 
 Para casos donde un espacio debe ser compacto en contenedores estrechos pero muy generoso en contenedores anchos:
-- `--space-s-l`: interpola de `s (min)` a `l (max)` con `--_e`
-- `--space-m-xl`: interpola de `m (min)` a `xl (max)` con `--_e`
-- `--space-l-2xl`: interpola de `l (min)` a `2xl (max)` con `--_e`
+- `--space-xs-m`: interpola de `xs (min)` a `m (max)`
+- `--space-s-l`: interpola de `s (min)` a `l (max)`
+- `--space-s-2xl`: interpola de `s (min)` a `2xl (max)` (gutters y secciones)
+- `--space-m-xl`: interpola de `m (min)` a `xl (max)`
+- `--space-m-2xl`: interpola de `m (min)` a `2xl (max)`
+- `--space-l-2xl`: interpola de `l (min)` a `2xl (max)`
+- `--space-xl-3xl`: interpola de `xl (min)` a `3xl (max)` (secciones amplias / heroes)
 
 ### 5.3. Ritmo vertical ligado a la tipografía (`lh`)
 
@@ -240,7 +246,7 @@ Soporte completo: **Chrome/Edge 120+** (`pow()`), **Safari 16.4+**, **Firefox 12
 
 ---
 
-## 8. Novedades integradas en v0.2, v0.3 y v0.4
+## 8. Novedades integradas en v0.2–v0.5
 
 1. **Motor matemático CSS puro (sin `animation`):** Los hijos de `[data-fluid]` pueden animarse libremente y el escalado es inmune a resets de `prefers-reduced-motion`.
 2. **Primitivas de layout (`fluid.layout.css`):** `.container-page`, `.stack`, `.cluster`, `.grid-fluid` y `.measure` (`65ch`).
@@ -249,4 +255,5 @@ Soporte completo: **Chrome/Edge 120+** (`pow()`), **Safari 16.4+**, **Firefox 12
 5. **Leading/tracking configurables y `.type-fluid` (v0.3):** Todos los roles `.type-*` aceptan `--type-<rol>-lh-min/max` y `--type-<rol>-ls-min/max`, y `.type-fluid` interpola rangos arbitrarios (`--type-fluid-from`, `--type-fluid-to`, `--type-fluid-lh-min/max`, `--type-fluid-ls-min/max`) con `@property { inherits: false }` para evitar fugas por herencia al anidar.
 6. **Degradación progresiva (`@supports not`, v0.3.1):** Escala modular calculada con `calc()` encadenado (sin `pow()`) y fallbacks automáticos para navegadores sin `pow()`, `cqi`/`tan(atan2())` o `lh`, evitando colapsos de tipografía y espaciado en iOS 15 / WebViews antiguos.
 7. **Escala desacoplada, `.type-trim` y calibrador por fuente (v0.4.0):** Clases de escala puras (`.type-xs`–`.type-3xl`) con alias semánticos (`.type-display`, `.type-h1`–`.type-h4`, `.type-body`), recorte óptico opt-in `.type-trim` detrás de `@supports (text-box-trim: trim-both)` y calibrador interactivo por *x-height* en `docs/index.html`.
-8. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` (y sincroniza `docs/fluid.min.css`, versión y tamaño gzip en `docs/index.html` y `README.md`), y `npm test` ejecuta 18 pruebas de regresión en Chrome headless sin dependencias externas.
+8. **Ergonomía para frameworks de componentes y escala extendida (v0.5.0):** Ranura `@layer fluid.components` antes de `fluid.utilities`, token público estable `--fluid-progress` (alias `@property` de `--_e`), pasos tipográficos `--step-6`/`--step-7` (`.type-4xl`/`.type-5xl`) y pares espaciales `--space-s-2xl`, `--space-m-2xl` y `--space-xl-3xl`.
+9. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` (y sincroniza `docs/fluid.min.css`, versión y tamaño gzip en `docs/index.html` y `README.md`), y `npm test` ejecuta 19 pruebas de regresión en Chrome headless sin dependencias externas.

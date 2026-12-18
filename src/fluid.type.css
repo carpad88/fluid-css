@@ -34,6 +34,10 @@
     --_step-4-max: calc(var(--_step-3-max) * var(--type-ratio-max));
     --_step-5-min: calc(var(--_step-4-min) * var(--type-ratio-min));
     --_step-5-max: calc(var(--_step-4-max) * var(--type-ratio-max));
+    --_step-6-min: calc(var(--_step-5-min) * var(--type-ratio-min));
+    --_step-6-max: calc(var(--_step-5-max) * var(--type-ratio-max));
+    --_step-7-min: calc(var(--_step-6-min) * var(--type-ratio-min));
+    --_step-7-max: calc(var(--_step-6-max) * var(--type-ratio-max));
 
     --step--2: calc(var(--_step--2-min) + (var(--_step--2-max) - var(--_step--2-min)) * var(--_e));
     --step--1: calc(var(--_step--1-min) + (var(--_step--1-max) - var(--_step--1-min)) * var(--_e));
@@ -43,11 +47,15 @@
     --step-3:  calc(var(--_step-3-min) + (var(--_step-3-max) - var(--_step-3-min)) * var(--_e));
     --step-4:  calc(var(--_step-4-min) + (var(--_step-4-max) - var(--_step-4-min)) * var(--_e));
     --step-5:  calc(var(--_step-5-min) + (var(--_step-5-max) - var(--_step-5-min)) * var(--_e));
+    --step-6:  calc(var(--_step-6-min) + (var(--_step-6-max) - var(--_step-6-min)) * var(--_e));
+    --step-7:  calc(var(--_step-7-min) + (var(--_step-7-max) - var(--_step-7-min)) * var(--_e));
   }
 
   /* Clases de escala tipográfica (t-shirt sizing) + alias semánticos (.type-display, .type-h1..h4, .type-body):
      size crece con --_e, leading decrece suavemente, tracking se cierra en tamaños grandes.
      Cada nivel admite personalización vía --type-<talla>-lh-min/max (o el alias --type-<rol>-lh-min/max). */
+  .type-5xl,
+  .type-4xl,
   .type-3xl,
   .type-2xl,
   .type-xl,
@@ -64,6 +72,24 @@
   .type-body {
     line-height: calc(var(--_lh-min) + (var(--_lh-max) - var(--_lh-min)) * var(--_e));
     letter-spacing: calc(var(--_ls-min) + (var(--_ls-max) - var(--_ls-min)) * var(--_e));
+  }
+
+  .type-5xl {
+    --_lh-min: var(--type-5xl-lh-min, 1.04);
+    --_lh-max: var(--type-5xl-lh-max, 0.92);
+    --_ls-min: var(--type-5xl-ls-min, -0.025em);
+    --_ls-max: var(--type-5xl-ls-max, -0.05em);
+    font-size: var(--step-7);
+    text-wrap: balance;
+  }
+
+  .type-4xl {
+    --_lh-min: var(--type-4xl-lh-min, 1.08);
+    --_lh-max: var(--type-4xl-lh-max, 0.96);
+    --_ls-min: var(--type-4xl-ls-min, -0.02em);
+    --_ls-max: var(--type-4xl-ls-max, -0.045em);
+    font-size: var(--step-6);
+    text-wrap: balance;
   }
 
   .type-3xl,
