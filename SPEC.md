@@ -47,7 +47,9 @@ Cada contexto fluido define un rango en **unidades `rem` sin unidad** (para faci
 El ancho actual del contenedor en `rem` se obtiene en CSS puro como número adimensional usando trigonometría CSS:
 
 ```css
---_w: tan(atan2(100cqi, 1rem));
+--_w-len: 100cqi;
+--_rem-len: 1rem;
+--_w: tan(atan2(var(--_w-len), var(--_rem-len)));
 --_t: clamp(
   0,
   (var(--_w) - var(--fluid-min-w)) / (var(--fluid-max-w) - var(--fluid-min-w)),
@@ -256,4 +258,5 @@ Soporte completo: **Chrome/Edge 120+** (`pow()`), **Safari 16.4+**, **Firefox 12
 6. **Degradación progresiva (`@supports not`, v0.3.1):** Escala modular calculada con `calc()` encadenado (sin `pow()`) y fallbacks automáticos para navegadores sin `pow()`, `cqi`/`tan(atan2())` o `lh`, evitando colapsos de tipografía y espaciado en iOS 15 / WebViews antiguos.
 7. **Escala desacoplada, `.type-trim` y calibrador por fuente (v0.4.0):** Clases de escala puras (`.type-xs`–`.type-3xl`) con alias semánticos (`.type-display`, `.type-h1`–`.type-h4`, `.type-body`), recorte óptico opt-in `.type-trim` detrás de `@supports (text-box-trim: trim-both)` y calibrador interactivo por *x-height* en `docs/index.html`.
 8. **Ergonomía para frameworks de componentes y escala extendida (v0.5.0):** Ranura `@layer fluid.components` antes de `fluid.utilities`, token público estable `--fluid-progress` (alias `@property` de `--_e`), pasos tipográficos `--step-6`/`--step-7` (`.type-4xl`/`.type-5xl`) y pares espaciales `--space-s-2xl`, `--space-m-2xl` y `--space-xl-3xl`.
-9. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` (y sincroniza `docs/fluid.min.css`, versión y tamaño gzip en `docs/index.html` y `README.md`), y `npm test` ejecuta 19 pruebas de regresión en Chrome headless sin dependencias externas.
+9. **Fix de `atan2()` con unidades relativas en Safari y Firefox (v0.5.1):** Registro `@property` (`<length>`) de `--_w-len` (`100cqi`) y `--_rem-len` (`1rem`) antes de `tan(atan2())`, y ajuste de `@supports not` a `tan(atan2(1px, 1px))` para evitar que Safari 18.4–26.0 evalúe `--_e` en `0` o que Firefox (< 162) caiga en el respaldo estático `0.5`.
+10. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` (y sincroniza `docs/fluid.min.css`, versión y tamaño gzip en `docs/index.html` y `README.md`), y `npm test` ejecuta 19 pruebas de regresión en Chrome headless sin dependencias externas.

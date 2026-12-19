@@ -643,9 +643,11 @@ describe("Fluid CSS v0.5 — Browser Regression Suite (dist/fluid.min.css)", () 
   });
 
   it("16. Progressive fallbacks: cascaded calc() scale without pow() and @supports blocks present", async () => {
-    // 1) Verify @supports fallback blocks survived minification intact
+    // 1) Verify @supports fallback blocks and @property length resolvers survived minification intact
+    assert.match(cssText, /@property --_w-len\{syntax:"<length>"/);
+    assert.match(cssText, /@property --_rem-len\{syntax:"<length>"/);
     assert.match(cssText, /@supports not \(line-height:pow\(2,2\)\)/);
-    assert.match(cssText, /@supports not \(\(width:100cqi\) and \(line-height:tan\(atan2\(100cqi,1rem\)\)\)\)/);
+    assert.match(cssText, /@supports not \(\(width:100cqi\) and \(line-height:tan\(atan2\(1px,1px\)\)\)\)/);
     assert.match(cssText, /@supports not \(margin-block-start:1lh\)/);
 
     // 2) Verify every step (-2..5) and space token resolves cleanly when :root falls back to --_e: 0.5

@@ -20,6 +20,20 @@
   initial-value: 0;
 }
 
+/* Resuelve 100cqi y 1rem a px antes de atan2() para evitar que Safari 18.4–26.0
+   evalúe tan(atan2(100cqi, 1rem)) en 0 o que Firefox rechace unidades mixtas. */
+@property --_w-len {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_rem-len {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 16px;
+}
+
 @layer fluid.engine {
   /* Presets de curvas heredables (aplicables en :root o en cualquier [data-fluid]):
      Cada preset selecciona la base matemática mediante pesos (0 o 1) y exponente. */
@@ -64,7 +78,9 @@
      - [data-fluid] > * evalúa contra el ancho (100cqi) de su padre [data-fluid]. */
   :root,
   [data-fluid] > * {
-    --_w: tan(atan2(100cqi, 1rem));
+    --_w-len: 100cqi;
+    --_rem-len: 1rem;
+    --_w: tan(atan2(var(--_w-len), var(--_rem-len)));
     --_t: clamp(
       0,
       (var(--_w) - var(--fluid-min-w)) / (var(--fluid-max-w) - var(--fluid-min-w)),
@@ -98,7 +114,7 @@
     }
   }
 
-  @supports not ((width: 100cqi) and (line-height: tan(atan2(100cqi, 1rem)))) {
+  @supports not ((width: 100cqi) and (line-height: tan(atan2(1px, 1px)))) {
     :root,
     [data-fluid] > * {
       --_e: 0.5;
