@@ -3,7 +3,8 @@
 ## Fuente única de verdad de versión y build
 - La versión vive en `package.json`.
 - Ejecutar `npm run build` regenera `dist/fluid.css`, `dist/fluid.min.css`, sincroniza `docs/fluid.min.css` y actualiza automáticamente la versión y el peso gzip en `docs/index.html` y `README.md`.
-- Ejecutar `npm test` corre `npm run build` seguido de la suite de regresión en Chrome headless (`tests/fluid.test.mjs`).
+- `src/fluid.utilities.css` y la tabla de utilidades de `docs/index.html` se generan desde `scripts/utilities.mjs`: no editarlos a mano.
+- Ejecutar `npm test` corre `npm run build` seguido de la suite de regresión (`tests/fluid.test.mjs`) en los navegadores disponibles: Chrome, Firefox y WebKit (opcional, vía Playwright). `FLUID_BROWSERS=chrome,firefox,webkit` los hace obligatorios.
 
 ## Flujo de release / merge a `main`
 Cuando se agreguen cambios funcionales o fixes y el usuario pida hacer merge a `main` y push:

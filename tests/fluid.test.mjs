@@ -1,162 +1,15 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { minifyCss } from "../scripts/minify.mjs";
+import { matrixClasses } from "../scripts/utilities.mjs";
+import { resolveBrowsers } from "./browsers.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
 const cssText = readFileSync(resolve(root, "dist/fluid.min.css"), "utf8");
-
-function findChrome() {
-  const candidates = [
-    process.env.CHROME_PATH,
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/Applications/Chromium.app/Contents/MacOS/Chromium",
-    "/usr/bin/google-chrome",
-    "/usr/bin/chromium",
-    "/usr/bin/chromium-browser",
-  ].filter(Boolean);
-
-  for (const p of candidates) {
-    if (existsSync(p)) return p;
-  }
-  throw new Error("Chrome/Chromium binary not found. Set CHROME_PATH env var.");
-}
-
-class CDPBrowser {
-  constructor() {
-    this.proc = null;
-    this.ws = null;
-    this.msgId = 0;
-    this.pending = new Map();
-  }
-
-  async start() {
-    const chromePath = findChrome();
-    this.proc = spawn(
-      chromePath,
-      [
-        "--headless=new",
-        "--disable-gpu",
-        "--no-sandbox",
-        "--remote-debugging-port=0",
-        "about:blank",
-      ],
-      { stdio: ["ignore", "pipe", "pipe"] }
-    );
-
-    const wsUrl = await new Promise((resolveUrl, reject) => {
-      let stderr = "";
-      const timeout = setTimeout(
-        () => reject(new Error(`Timed out starting Chrome. stderr: ${stderr}`)),
-        10000
-      );
-      this.proc.stderr.on("data", (chunk) => {
-        stderr += chunk.toString();
-        const m = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);
-        if (m) {
-          clearTimeout(timeout);
-          resolveUrl(m[1]);
-        }
-      });
-      this.proc.on("exit", (code) => {
-        clearTimeout(timeout);
-        reject(new Error(`Chrome exited early (${code}). stderr: ${stderr}`));
-      });
-    });
-
-    // Discover the page target WebSocket URL
-    const port = new URL(wsUrl).port;
-    const targets = await fetch(`http://127.0.0.1:${port}/json/list`).then((r) =>
-      r.json()
-    );
-    const pageTarget = targets.find((t) => t.type === "page");
-    if (!pageTarget) throw new Error("No page target found in Chrome");
-
-    this.ws = new WebSocket(pageTarget.webSocketDebuggerUrl);
-    await new Promise((res, rej) => {
-      this.ws.addEventListener("open", res, { once: true });
-      this.ws.addEventListener("error", rej, { once: true });
-    });
-
-    this.ws.addEventListener("message", (event) => {
-      const msg = JSON.parse(event.data);
-      if (msg.id && this.pending.has(msg.id)) {
-        const { resolve: res, reject: rej } = this.pending.get(msg.id);
-        this.pending.delete(msg.id);
-        if (msg.error) rej(new Error(msg.error.message));
-        else res(msg.result);
-      }
-    });
-
-    await this.send("Page.enable");
-    await this.send("Runtime.enable");
-  }
-
-  send(method, params = {}) {
-    const id = ++this.msgId;
-    return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      this.ws.send(JSON.stringify({ id, method, params }));
-    });
-  }
-
-  async setViewport(width, height = 900) {
-    await this.send("Emulation.setDeviceMetricsOverride", {
-      width,
-      height,
-      deviceScaleFactor: 1,
-      mobile: false,
-    });
-  }
-
-  async setHTML(bodyHtml, extraCss = "", htmlAttrs = "", frameworkCss = cssText) {
-    const doc = `<!DOCTYPE html>
-<html lang="en" ${htmlAttrs}>
-<head>
-  <meta charset="UTF-8" />
-  <style>${frameworkCss}</style>
-  <style>
-    @layer reset { *, *::before, *::after { box-sizing: border-box; margin: 0; } }
-    ${extraCss}
-  </style>
-</head>
-<body>${bodyHtml}</body>
-</html>`;
-
-    const { frameTree } = await this.send("Page.getFrameTree");
-    await this.send("Page.setDocumentContent", {
-      frameId: frameTree.frame.id,
-      html: doc,
-    });
-    // Allow layout & computed styles to settle
-    await this.eval("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))");
-  }
-
-  async eval(expression) {
-    const res = await this.send("Runtime.evaluate", {
-      expression,
-      awaitPromise: true,
-      returnByValue: true,
-    });
-    if (res.exceptionDetails) {
-      throw new Error(res.exceptionDetails.text || "Runtime evaluation error");
-    }
-    return res.result.value;
-  }
-
-  async close() {
-    try {
-      this.ws?.close();
-    } catch {}
-    if (this.proc) {
-      this.proc.kill("SIGTERM");
-    }
-  }
-}
 
 function assertClose(actual, expected, tolerance = 0.25, label = "") {
   assert.ok(
@@ -165,8 +18,8 @@ function assertClose(actual, expected, tolerance = 0.25, label = "") {
   );
 }
 
-describe("Fluid CSS v0.5 — Browser Regression Suite (dist/fluid.min.css)", () => {
-  const browser = new CDPBrowser();
+for (const { name, available, create } of await resolveBrowsers(cssText)) describe(`Fluid CSS — ${name}`, { skip: !available && "not installed" }, () => {
+  const browser = create();
 
   before(async () => {
     await browser.start();
@@ -651,7 +504,7 @@ describe("Fluid CSS v0.5 — Browser Regression Suite (dist/fluid.min.css)", () 
     assert.match(cssText, /@supports not \(\(width:100cqi\) and \(line-height:tan\(atan2\(1px,1px\)\)\) and /);
     assert.match(cssText, /@supports not \(margin-block-start:1lh\)/);
 
-    // 2) Verify every step (-2..5) and space token resolves cleanly when :root falls back to --_e: 0.5
+    // 2) Verify every step (-2..7) and space token resolves cleanly when :root falls back to --_e: 0.5
     await browser.setViewport(800);
     await browser.setHTML(
       `
@@ -676,7 +529,7 @@ describe("Fluid CSS v0.5 — Browser Regression Suite (dist/fluid.min.css)", () 
     })()`);
 
     const mid = (min, max) => min + (max - min) * 0.5;
-    assertClose(res.xs, mid(16 * 1.15 ** -2, 18 * 1.25 ** -2), 0.15, "fallback --step--2 at e=0.5");
+    assertClose(res.xs, 16 * 1.15 ** -2, 0.1, "fallback --step--2 at e=0.5 (never shrinks below its min)");
     assertClose(res.body, mid(16, 18), 0.1, "fallback --step-0 at e=0.5");
     assertClose(res.display, mid(16 * 1.15 ** 5, 18 * 1.25 ** 5), 0.2, "fallback --step-5 at e=0.5");
     assertClose(res.pad, mid(16, 40), 0.1, "fallback .p-s-l at e=0.5");
@@ -893,18 +746,97 @@ describe("Fluid CSS v0.5 — Browser Regression Suite (dist/fluid.min.css)", () 
     assertClose(res.mt, 60, 0.1, ".mt-xl overrides .flow and @layer reset");
   });
 
-  it("22. Minifier keeps descendant pseudo-class selectors and calc() operators", () => {
+  it("22. Negative steps never shrink as the container grows", async () => {
+    await browser.setHTML(`<p id="xs" class="type-xs">xs</p><p id="sm" class="type-sm">sm</p>`);
+    const sizes = [];
+    for (const width of [320, 560, 800, 1040, 1280]) {
+      await browser.setViewport(width);
+      await browser.settle();
+      sizes.push(await browser.eval(`['xs', 'sm'].map((id) => parseFloat(getComputedStyle(document.getElementById(id)).fontSize))`));
+    }
+    for (let i = 1; i < sizes.length; i++) {
+      for (const n of [0, 1]) assert.ok(sizes[i][n] >= sizes[i - 1][n] - 0.02, `shrinks: ${JSON.stringify(sizes)}`);
+    }
+    assertClose(sizes[0][0], 16 / 1.15 ** 2, 0.05, ".type-xs at min");
+  });
+
+  it("23. A range with units is discarded without detaching the card from its own container", async () => {
+    await browser.setViewport(1280);
+    const card = (id, width) => `
+      <div data-fluid style="width:${width}px; --fluid-min-w:16rem; --fluid-max-w:48rem;"><p id="${id}">x</p></div>`;
+    await browser.setHTML(card("small", 256) + card("large", 1280));
+    const e = await browser.eval(`['small', 'large'].map((id) =>
+      parseFloat(getComputedStyle(document.getElementById(id)).getPropertyValue('--fluid-progress')))`);
+    assertClose(e[0], 0, 0.01, "256px card uses the inherited 20→80 range");
+    assertClose(e[1], 1, 0.01, "1280px card uses the inherited 20→80 range");
+  });
+
+  it("24. Utilities cascade from uniform to axis to side, and accept 0", async () => {
+    await browser.setViewport(1280);
+    await browser.setHTML(`
+      <div id="p" class="pt-0 px-xl p-m"></div>
+      <div id="m" class="mx-auto mt-s m-l" style="width:100px"></div>
+      <div class="flow flow-0"><p>a</p><p id="f">b</p></div>`);
+    const res = await browser.eval(`(() => {
+      const cs = (id) => getComputedStyle(document.getElementById(id));
+      const p = cs('p'), m = document.getElementById('m').getBoundingClientRect();
+      return { p: [p.paddingTop, p.paddingRight, p.paddingBottom].map(parseFloat), mt: parseFloat(cs('m').marginTop),
+               centered: Math.abs(m.left - (document.documentElement.clientWidth - m.right)), f: parseFloat(cs('f').marginTop) };
+    })()`);
+    assert.deepEqual(res.p, [0, 60, 30]);
+    assertClose(res.mt, 20, 0.1, ".mt-s over .m-l");
+    assertClose(res.centered, 0, 1, ".mx-auto over .m-l");
+    assert.equal(res.f, 0);
+  });
+
+  it("25. fluid.debug.css flags every silent misuse and nothing else", async () => {
+    const css = `${cssText}\n${readFileSync(resolve(root, "src/fluid.debug.css"), "utf8")}`;
+    await browser.setViewport(1280);
+    await browser.setHTML(
+      `
+      <article id="ok" data-fluid data-curve="linear" class="mt-l"><div class="p-m"><div data-fluid><p class="type-h2">x</p></div></div></article>
+      <div id="on-container" data-fluid class="card p-m"><p>x</p></div>
+      <div data-fluid><div id="nested" data-fluid><p>x</p></div></div>
+      <div id="text" data-fluid>x</div>
+      <div id="curve" data-curve="linear"><p>x</p></div>
+      <div id="typo" data-fluid data-curve="easeout"><p>x</p></div>
+      <div class="cluster"><div data-fluid><p id="zero">x</p></div></div>
+      <div id="both" data-fluid class="p-m">x</div>
+      `,
+      "",
+      `class="type-body"`,
+      css
+    );
+    const flagged = await browser.eval(`Object.fromEntries([...document.querySelectorAll('*')]
+      .map((el) => [el.id || el.tagName, getComputedStyle(el, '::before').content])
+      .filter(([, content]) => content.includes('Fluid CSS')))`);
+    const expected = {
+      HTML: "<html>", "on-container": "escala exterior", nested: "hijo directo", text: "ningún elemento hijo",
+      curve: "solo actúa", typo: "easeout", zero: "0px", both: "ningún elemento hijo",
+    };
+    assert.deepEqual(Object.keys(flagged).sort(), Object.keys(expected).sort());
+    for (const [id, text] of Object.entries(expected)) assert.ok(flagged[id].includes(text), `${id}: ${flagged[id]}`);
+    assert.ok(flagged.both.includes("escala exterior"), "reports several problems at once");
+  });
+});
+
+describe("Fluid CSS — static checks", () => {
+  it("26. Minifier keeps descendant pseudo-class selectors and calc() operators", () => {
     assert.equal(
       minifyCss(".a :hover , .b > * + * {\n  width: calc(1px + 2px) ;\n}"),
       ".a :hover,.b>* + *{width:calc(1px + 2px)}\n"
     );
   });
 
-  it("23. docs/index.html documents every public class and scale token", () => {
+  it("27. docs/index.html documents every public class and scale token", () => {
     const docs = readFileSync(resolve(root, "docs/index.html"), "utf8");
     const classes = new Set(cssText.match(/\.[a-z][\w-]*(?=[^{}]*\{)/g));
     const tokens = new Set(cssText.match(/--(?:space|step)-[\w-]+(?=:)/g).filter((t) => !t.endsWith("-k")));
     const listed = (name) => new RegExp(`${name.replace(".", "\\.")}(?![\\w-])`).test(docs);
-    assert.deepEqual([...classes, ...tokens].filter((n) => !listed(n)), []);
+    const matrix = new Set(matrixClasses());
+    for (const cls of matrix) assert.ok(classes.has(cls), `${cls} missing from dist`);
+    const families = new Set([...matrix].map((cls) => cls.replace(/-.*/, "-*")));
+    for (const family of families) assert.ok(docs.includes(`>${family}<`), `${family} not documented`);
+    assert.deepEqual([...classes, ...tokens].filter((n) => !matrix.has(n) && !listed(n)), []);
   });
 });

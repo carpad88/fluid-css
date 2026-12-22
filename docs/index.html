@@ -6,7 +6,7 @@
   <title>Fluid CSS — Documentación y Caso de Uso Vivo</title>
   <meta
     name="description"
-    content="Documentación interactiva de Fluid CSS v0.5: micro-framework CSS container-first y guiado por curvas para tipografía, espacio y layout intrínseco sin JavaScript."
+    content="Documentación interactiva de Fluid CSS v0.6: micro-framework CSS container-first y guiado por curvas para tipografía, espacio y layout intrínseco sin JavaScript."
   />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -42,7 +42,7 @@
 
         <a class="brand" href="#inicio">
           <span class="brand-name type-h3">Fluid CSS</span>
-          <span class="brand-version type-xs">v0.5.2</span>
+          <span class="brand-version type-xs">v0.6.0</span>
         </a>
       </div>
 
@@ -104,7 +104,7 @@
       </nav>
 
       <div class="sidebar-meta stack type-xs" style="--stack-space: var(--space-3xs);">
-        <p class="mono">dist/fluid.min.css · 2.84 kB gzip</p>
+        <p class="mono">dist/fluid.min.css · 3.63 kB gzip</p>
         <p>Toda esta página está maquetada con la escala por defecto de Fluid CSS.</p>
       </div>
     </aside>
@@ -140,7 +140,7 @@
         </div>
 
         <div class="hero-facts type-sm">
-          <span class="hero-fact"><strong>2.84 kB</strong> <span class="mono">min + gzip</span></span>
+          <span class="hero-fact"><strong>3.63 kB</strong> <span class="mono">min + gzip</span></span>
           <span class="hero-fact"><strong>0 KB</strong> <span>JavaScript en runtime</span></span>
           <span class="hero-fact"><strong>6 curvas</strong> <span>en matemática CSS pura</span></span>
           <span class="hero-fact"><strong>WCAG 1.4.4</strong> <span>seguro hasta 500% zoom</span></span>
@@ -598,6 +598,21 @@
           <li><strong><code>[data-fluid]</code> donde el ancho depende del contenido.</strong> En un <code>inline-block</code> o como ítem de <code>.cluster</code> mide <code>0px</code>, porque <code>container-type: inline-size</code> ignora a sus hijos. Dale un ancho explícito o <code>flex: 1</code>.</li>
           <li><strong><code>data-curve</code> fuera de <code>:root</code> o <code>[data-fluid]</code>.</strong> No tiene efecto: solo esos contextos recalculan la curva.</li>
         </ul>
+
+        <h3 class="type-h3">Detectarlos con <code>fluid.debug.css</code></h3>
+        <p class="type-body measure muted">
+          Esta hoja opcional marca en pantalla, con borde rojo y un mensaje, los casos anteriores y otros usos que fallan
+          sin avisar: clases <code>.p-*</code> o <code>.type-*</code> sobre el propio <code>[data-fluid]</code>, contenedores
+          sin elemento hijo y nombres de curva inexistentes. Cárgala después de Fluid CSS y solo en desarrollo.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span class="code-lang type-xs">JS</span>
+            <button class="copy-btn" type="button" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="tok-k">import</span> <span class="tok-s">"fluid-css"</span>;
+<span class="tok-k">if</span> (import.meta.env.DEV) <span class="tok-k">await import</span>(<span class="tok-s">"fluid-css/debug"</span>); <span class="tok-c">// Vite, Astro</span></code></pre>
+        </div>
       </section>
 
       <!-- 5. Tipografía fluida y Variable Fonts -->
@@ -1124,65 +1139,44 @@
         <h2 class="type-h1">Utilidades (<code>fluid.utilities</code>)</h2>
 
         <p class="type-body measure muted">
-          Un conjunto acotado y predecible de utilidades lógicas (<code>padding-inline</code>,
-          <code>padding-block</code>, <code>margin-block-*</code>, <code>gap</code> y modificadores de
-          <code>.flow</code>) que leen directamente los tokens espaciales del contexto fluido actual.
+          Utilidades lógicas que leen los tokens espaciales del contexto fluido actual. Cada familia existe
+          para todos los valores, así que cualquier combinación <code>.familia-valor</code> es válida.
         </p>
 
-        <div class="util-grid">
-          <div class="util-group p-s flow flow-tight">
-            <h3 class="type-h4" style="margin-block-start: 0;">Padding uniforme</h3>
-            <div class="util-tokens type-xs">
-              <code>.p-2xs</code><code>.p-xs</code><code>.p-s</code><code>.p-m</code><code>.p-l</code>
-              <code>.p-xl</code><code>.p-2xl</code><code>.p-xs-m</code><code>.p-s-l</code><code>.p-s-2xl</code><code>.p-m-xl</code><code>.p-l-2xl</code>
-            </div>
-          </div>
+        <!-- utilities:start -->
+        <p class="type-body measure muted">
+          Valores: <code style="white-space: nowrap;">0</code>, los nueve pasos <code style="white-space: nowrap;">3xs</code> <code style="white-space: nowrap;">2xs</code> <code style="white-space: nowrap;">xs</code> <code style="white-space: nowrap;">s</code> <code style="white-space: nowrap;">m</code> <code style="white-space: nowrap;">l</code> <code style="white-space: nowrap;">xl</code> <code style="white-space: nowrap;">2xl</code> <code style="white-space: nowrap;">3xl</code> y los siete pares <code style="white-space: nowrap;">xs-m</code> <code style="white-space: nowrap;">s-l</code> <code style="white-space: nowrap;">s-2xl</code> <code style="white-space: nowrap;">m-xl</code> <code style="white-space: nowrap;">m-2xl</code> <code style="white-space: nowrap;">l-2xl</code> <code style="white-space: nowrap;">xl-3xl</code>.
+        </p>
 
-          <div class="util-group p-s flow flow-tight">
-            <h3 class="type-h4" style="margin-block-start: 0;">Padding inline y block</h3>
-            <div class="util-tokens type-xs">
-              <code>.px-s</code><code>.px-m</code><code>.px-l</code><code>.px-s-l</code><code>.px-s-2xl</code><code>.px-m-xl</code>
-              <code>.py-s</code><code>.py-m</code><code>.py-l</code><code>.py-s-l</code><code>.py-s-2xl</code><code>.py-m-xl</code><code>.py-m-2xl</code>
-              <code>.py-l-2xl</code><code>.py-xl-3xl</code>
-            </div>
-          </div>
-
-          <div class="util-group p-s flow flow-tight">
-            <h3 class="type-h4" style="margin-block-start: 0;">Padding direccional</h3>
-            <div class="util-tokens type-xs">
-              <code>.pt-xs</code><code>.pt-s</code><code>.pt-m</code><code>.pt-l</code><code>.pt-xl</code>
-              <code>.pt-s-l</code><code>.pt-m-xl</code><code>.pt-l-2xl</code>
-              <code>.pb-xs</code><code>.pb-s</code><code>.pb-m</code><code>.pb-l</code><code>.pb-xl</code>
-              <code>.pb-s-l</code><code>.pb-m-xl</code><code>.pb-l-2xl</code>
-            </div>
-          </div>
-
-          <div class="util-group p-s flow flow-tight">
-            <h3 class="type-h4" style="margin-block-start: 0;">Margin direccional</h3>
-            <div class="util-tokens type-xs">
-              <code>.mt-xs</code><code>.mt-s</code><code>.mt-m</code><code>.mt-l</code><code>.mt-xl</code>
-              <code>.mt-s-l</code><code>.mt-m-xl</code><code>.mt-l-2xl</code>
-              <code>.mb-xs</code><code>.mb-s</code><code>.mb-m</code><code>.mb-l</code><code>.mb-xl</code>
-              <code>.mb-s-l</code><code>.mb-m-xl</code><code>.mb-l-2xl</code>
-            </div>
-          </div>
-
-          <div class="util-group p-s flow flow-tight">
-            <h3 class="type-h4" style="margin-block-start: 0;">Gap</h3>
-            <div class="util-tokens type-xs">
-              <code>.gap-2xs</code><code>.gap-xs</code><code>.gap-s</code><code>.gap-m</code>
-              <code>.gap-l</code><code>.gap-xl</code><code>.gap-xs-m</code><code>.gap-s-l</code><code>.gap-m-xl</code>
-            </div>
-          </div>
-
-          <div class="util-group p-s flow flow-tight">
-            <h3 class="type-h4" style="margin-block-start: 0;">Ritmo .flow</h3>
-            <div class="util-tokens type-xs">
-              <code>.flow-tight</code><code>.flow-normal</code><code>.flow-loose</code>
-              <code>.flow-s-l</code><code>.flow-m-xl</code>
-            </div>
-          </div>
+        <div class="table-wrap">
+          <table class="ref-table type-sm">
+            <thead><tr><th>Clase</th><th>Declara</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">.p-*</td><td class="mono">padding</td></tr>
+              <tr><td class="mono">.px-*</td><td class="mono">padding-inline</td></tr>
+              <tr><td class="mono">.py-*</td><td class="mono">padding-block</td></tr>
+              <tr><td class="mono">.pt-*</td><td class="mono">padding-block-start</td></tr>
+              <tr><td class="mono">.pb-*</td><td class="mono">padding-block-end</td></tr>
+              <tr><td class="mono">.m-*</td><td class="mono">margin</td></tr>
+              <tr><td class="mono">.mx-*</td><td class="mono">margin-inline</td></tr>
+              <tr><td class="mono">.my-*</td><td class="mono">margin-block</td></tr>
+              <tr><td class="mono">.mt-*</td><td class="mono">margin-block-start</td></tr>
+              <tr><td class="mono">.mb-*</td><td class="mono">margin-block-end</td></tr>
+              <tr><td class="mono">.mx-auto</td><td class="mono">margin-inline: auto</td></tr>
+              <tr><td class="mono">.gap-*</td><td class="mono">gap</td></tr>
+              <tr><td class="mono">.flow-*</td><td class="mono">--flow-space</td></tr>
+              <tr><td class="mono">.flow-tight</td><td class="mono">--flow-space: 0.65lh</td></tr>
+              <tr><td class="mono">.flow-normal</td><td class="mono">--flow-space: 1lh</td></tr>
+              <tr><td class="mono">.flow-loose</td><td class="mono">--flow-space: 1.5lh</td></tr>
+            </tbody>
+          </table>
         </div>
+        <!-- utilities:end -->
+
+        <p class="type-body measure muted">
+          La cascada va de lo general a lo específico (<code>.p-*</code> → <code>.px-*</code> → <code>.pt-*</code>),
+          sin importar el orden en el atributo <code>class</code>: <code>class="p-m pt-0"</code> quita solo el relleno superior.
+        </p>
       </section>
 
       <!-- 9. Configuración y referencia de tokens -->
@@ -1206,7 +1200,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td class="mono">--fluid-min-w</td><td class="mono">20</td><td>Global / Local</td><td>Ancho mínimo en <code>rem</code> sin unidad (<code>320px</code>) donde <code>--_t = 0</code>.</td></tr>
+              <tr><td class="mono">--fluid-min-w</td><td class="mono">20</td><td>Global / Local</td><td>Ancho mínimo en <code>rem</code> sin unidad (<code>320px</code>) donde <code>--_t = 0</code>. Un valor con unidad (<code>16rem</code>) se descarta y se hereda el rango exterior.</td></tr>
               <tr><td class="mono">--fluid-max-w</td><td class="mono">80</td><td>Global / Local</td><td>Ancho máximo en <code>rem</code> sin unidad (<code>1280px</code>) donde <code>--_t = 1</code>.</td></tr>
               <tr><td class="mono">--fluid-component-min-w</td><td class="mono">16</td><td><code>[data-fluid]</code></td><td>Ancho mínimo por defecto de componentes (<code>256px</code>).</td></tr>
               <tr><td class="mono">--fluid-component-max-w</td><td class="mono">48</td><td><code>[data-fluid]</code></td><td>Ancho máximo por defecto de componentes (<code>768px</code>).</td></tr>
@@ -1287,7 +1281,7 @@
         <p class="type-body measure muted">
           El repositorio no instala dependencias externas: usa Node.js nativo para empaquetar
           <code>dist/fluid.css</code>, <code>dist/fluid.min.css</code> y sincronizar esta documentación,
-          además de una suite de pruebas reales en Chrome headless sobre zoom WCAG, curvas,
+          además de una suite de pruebas reales en Chrome, Firefox y WebKit sobre zoom WCAG, curvas,
           contenedores anidados, aislamiento de <code>@property --_e</code>, roles configurables,
           <code>.type-fluid</code> anidado, degradación progresiva y <code>prefers-reduced-motion</code>.
         </p>
@@ -1300,14 +1294,17 @@
           <pre><code><span class="tok-c"># Compila dist/fluid.css, dist/fluid.min.css y docs/fluid.min.css</span>
 npm run build
 
-<span class="tok-c"># Compila y ejecuta la suite de regresión en Chrome headless</span>
-npm test</code></pre>
+<span class="tok-c"># Compila y ejecuta la suite en los navegadores instalados (Chrome, Firefox)</span>
+npm test
+
+<span class="tok-c"># Opcional: añade WebKit sin tocar package.json</span>
+npm i --no-save playwright &amp;&amp; PLAYWRIGHT_SKIP_BROWSER_GC=1 npx playwright install webkit</code></pre>
         </div>
       </section>
 
       <footer class="docs-footer pt-l mt-l flow flow-tight type-sm">
         <p>
-          <strong>Fluid CSS v0.5.2</strong> · Licencia MIT · Sin dependencias ni JavaScript en runtime.
+          <strong>Fluid CSS v0.6.0</strong> · Licencia MIT · Sin dependencias ni JavaScript en runtime.
         </p>
         <p class="subtle">
           Explora también el <a href="../index.html">caso de uso editorial completo («Forma &amp; Materia»)</a>

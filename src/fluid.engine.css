@@ -37,6 +37,14 @@
   initial-value: 16px;
 }
 
+/* Rangos y exponente tipados: un valor inválido (ej. --fluid-min-w: 16rem, con unidad) se descarta
+   y se hereda el rango del contexto superior en vez de anular el progreso; DevTools lo señala. */
+@property --fluid-min-w { syntax: "<number>"; inherits: true; initial-value: 20; }
+@property --fluid-max-w { syntax: "<number>"; inherits: true; initial-value: 80; }
+@property --fluid-component-min-w { syntax: "<number>"; inherits: true; initial-value: 16; }
+@property --fluid-component-max-w { syntax: "<number>"; inherits: true; initial-value: 48; }
+@property --fluid-curve-power { syntax: "<number>"; inherits: true; initial-value: 1.65; }
+
 @layer fluid.engine {
   /* Presets de curvas heredables (aplicables en :root o en cualquier [data-fluid]):
      Cada preset selecciona la base matemática mediante pesos (0 o 1) y exponente. */

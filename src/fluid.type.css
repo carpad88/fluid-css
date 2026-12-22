@@ -19,13 +19,14 @@
   /* Recalcula la escala en :root y en cada contexto [data-fluid] > *
      para que los hijos hereden los tamaños del contenedor y no del viewport.
      Usa multiplicación/división encadenada en calc() (sin pow()) para funcionar
-     también en navegadores que degradan al fallback estático o lineal. */
+     también en navegadores que degradan al fallback estático o lineal.
+     En los pasos negativos, max() evita que un ratio máximo mayor encoja el texto al crecer. */
   :root,
   [data-fluid] > * {
     --_step--1-min: calc(var(--type-base-min) / var(--type-ratio-min));
-    --_step--1-max: calc(var(--type-base-max) / var(--type-ratio-max));
+    --_step--1-max: max(var(--_step--1-min), var(--type-base-max) / var(--type-ratio-max));
     --_step--2-min: calc(var(--_step--1-min) / var(--type-ratio-min));
-    --_step--2-max: calc(var(--_step--1-max) / var(--type-ratio-max));
+    --_step--2-max: max(var(--_step--2-min), var(--type-base-max) / var(--type-ratio-max) / var(--type-ratio-max));
 
     --_step-1-min: calc(var(--type-base-min) * var(--type-ratio-min));
     --_step-1-max: calc(var(--type-base-max) * var(--type-ratio-max));

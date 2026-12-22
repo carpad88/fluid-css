@@ -1,0 +1,26 @@
+name: test
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install WebKit
+        run: |
+          npm i --no-save --no-package-lock playwright@1.65.2
+          npx playwright install --with-deps webkit
+      - run: npm test
+        env:
+          FLUID_BROWSERS: chrome,firefox,webkit
+      - name: Generated files are committed
+        run: git diff --exit-code -- src dist docs/fluid.min.css

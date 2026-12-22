@@ -14,7 +14,7 @@ Importa `dist/fluid.css` (o `dist/fluid.min.css`):
 O desde tu bundler JS/CSS (instalando vía GitHub con tag de versión o paquete local):
 
 ```bash
-npm install github:carpad88/fluid-css#v0.5.2
+npm install github:carpad88/fluid-css#v0.6.0
 ```
 
 ```js
@@ -54,6 +54,10 @@ El motor usa matemática CSS pura (`pow()`, `clamp()`, `tan(atan2())`) sin `@key
 - **Pares libres fuera de escala (`.type-fluid`):** interpola cualquier rango (`--type-fluid-from`, `--type-fluid-to`, `--type-fluid-lh-min/max`, `--type-fluid-ls-min/max`) con la misma curva `--_e`, protegido contra herencia accidental con `@property { inherits: false }`.
 - **Variable Fonts:** agrega `.vf-wght` y/o `.vf-opsz` en fuentes variables para vincular peso y tamaño óptico a `--_e`.
 
+### 6. Utilidades y depuración
+- **Utilidades:** `.p`, `.px`, `.py`, `.pt`, `.pb`, `.m`, `.mx`, `.my`, `.mt`, `.mb`, `.gap` y `.flow` existen para todos los valores: `0`, `3xs`–`3xl` y los pares (`xs-m`, `s-l`, `s-2xl`, `m-xl`, `m-2xl`, `l-2xl`, `xl-3xl`).
+- **`fluid-css/debug`:** hoja opcional para desarrollo que marca en rojo los usos que fallan en silencio, como `.p-m` sobre el propio `[data-fluid]` o un `data-curve` mal escrito. No la incluyas en producción.
+
 ## Documentación interactiva
 
 Abre [`docs/index.html`](./docs/index.html) para consultar la guía completa y la referencia de tokens (tipografía, espacio, curvas, `[data-fluid]`, primitivas de layout como `--grid-min`, utilidades y accesibilidad). La propia documentación está construida con Fluid CSS como caso de uso en vivo.
@@ -65,4 +69,10 @@ npm run build
 npm test
 ```
 
-`npm run build` genera `dist/fluid.css`, `dist/fluid.min.css` y sincroniza `docs/fluid.min.css` sin dependencias externas. Consulta [SPEC.md](./SPEC.md) para el detalle técnico completo.
+`npm run build` genera `dist/fluid.css`, `dist/fluid.min.css` y sincroniza `docs/fluid.min.css` sin dependencias externas. `npm test` usa los navegadores instalados (Chrome y Firefox); para añadir WebKit:
+
+```bash
+npm i --no-save playwright && PLAYWRIGHT_SKIP_BROWSER_GC=1 npx playwright install webkit
+```
+
+Con `FLUID_BROWSERS=chrome,firefox,webkit` los tres son obligatorios. Consulta [SPEC.md](./SPEC.md) para el detalle técnico completo.

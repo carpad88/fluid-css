@@ -1,4 +1,4 @@
-/*! Fluid CSS v0.5.2 | MIT License | Container-first, curve-driven CSS */
+/*! Fluid CSS v0.6.0 | MIT License | Container-first, curve-driven CSS */
 
 /* ==========================================================================
    Fluid CSS — Entrypoint
@@ -89,6 +89,14 @@
   inherits: false;
   initial-value: 16px;
 }
+
+/* Rangos y exponente tipados: un valor inválido (ej. --fluid-min-w: 16rem, con unidad) se descarta
+   y se hereda el rango del contexto superior en vez de anular el progreso; DevTools lo señala. */
+@property --fluid-min-w { syntax: "<number>"; inherits: true; initial-value: 20; }
+@property --fluid-max-w { syntax: "<number>"; inherits: true; initial-value: 80; }
+@property --fluid-component-min-w { syntax: "<number>"; inherits: true; initial-value: 16; }
+@property --fluid-component-max-w { syntax: "<number>"; inherits: true; initial-value: 48; }
+@property --fluid-curve-power { syntax: "<number>"; inherits: true; initial-value: 1.65; }
 
 @layer fluid.engine {
   /* Presets de curvas heredables (aplicables en :root o en cualquier [data-fluid]):
@@ -202,13 +210,14 @@
   /* Recalcula la escala en :root y en cada contexto [data-fluid] > *
      para que los hijos hereden los tamaños del contenedor y no del viewport.
      Usa multiplicación/división encadenada en calc() (sin pow()) para funcionar
-     también en navegadores que degradan al fallback estático o lineal. */
+     también en navegadores que degradan al fallback estático o lineal.
+     En los pasos negativos, max() evita que un ratio máximo mayor encoja el texto al crecer. */
   :root,
   [data-fluid] > * {
     --_step--1-min: calc(var(--type-base-min) / var(--type-ratio-min));
-    --_step--1-max: calc(var(--type-base-max) / var(--type-ratio-max));
+    --_step--1-max: max(var(--_step--1-min), var(--type-base-max) / var(--type-ratio-max));
     --_step--2-min: calc(var(--_step--1-min) / var(--type-ratio-min));
-    --_step--2-max: calc(var(--_step--1-max) / var(--type-ratio-max));
+    --_step--2-max: max(var(--_step--2-min), var(--type-base-max) / var(--type-ratio-max) / var(--type-ratio-max));
 
     --_step-1-min: calc(var(--type-base-min) * var(--type-ratio-min));
     --_step-1-max: calc(var(--type-base-max) * var(--type-ratio-max));
@@ -489,102 +498,230 @@
 }
 /* ==========================================================================
    Fluid CSS — Utilities Layer
-   Utilidades mínimas y predecibles para padding, margin, gap y ritmo vertical.
+   GENERADO por scripts/utilities.mjs con `npm run build`: no editar a mano.
    ========================================================================== */
 
 @layer fluid.utilities {
-  /* Padding uniforme */
-  .p-2xs   { padding: var(--space-2xs); }
-  .p-xs    { padding: var(--space-xs); }
-  .p-s     { padding: var(--space-s); }
-  .p-m     { padding: var(--space-m); }
-  .p-l     { padding: var(--space-l); }
-  .p-xl    { padding: var(--space-xl); }
-  .p-2xl   { padding: var(--space-2xl); }
-  .p-xs-m  { padding: var(--space-xs-m); }
-  .p-s-l   { padding: var(--space-s-l); }
-  .p-m-xl  { padding: var(--space-m-xl); }
-  .p-l-2xl { padding: var(--space-l-2xl); }
+  /* Padding */
+  .p-0 { padding: 0px; }
+  .p-3xs { padding: var(--space-3xs); }
+  .p-2xs { padding: var(--space-2xs); }
+  .p-xs { padding: var(--space-xs); }
+  .p-s { padding: var(--space-s); }
+  .p-m { padding: var(--space-m); }
+  .p-l { padding: var(--space-l); }
+  .p-xl { padding: var(--space-xl); }
+  .p-2xl { padding: var(--space-2xl); }
+  .p-3xl { padding: var(--space-3xl); }
+  .p-xs-m { padding: var(--space-xs-m); }
+  .p-s-l { padding: var(--space-s-l); }
   .p-s-2xl { padding: var(--space-s-2xl); }
-
-  /* Padding inline (horizontal) */
-  .px-s     { padding-inline: var(--space-s); }
-  .px-m     { padding-inline: var(--space-m); }
-  .px-l     { padding-inline: var(--space-l); }
-  .px-s-l   { padding-inline: var(--space-s-l); }
+  .p-m-xl { padding: var(--space-m-xl); }
+  .p-m-2xl { padding: var(--space-m-2xl); }
+  .p-l-2xl { padding: var(--space-l-2xl); }
+  .p-xl-3xl { padding: var(--space-xl-3xl); }
+  .px-0 { padding-inline: 0px; }
+  .px-3xs { padding-inline: var(--space-3xs); }
+  .px-2xs { padding-inline: var(--space-2xs); }
+  .px-xs { padding-inline: var(--space-xs); }
+  .px-s { padding-inline: var(--space-s); }
+  .px-m { padding-inline: var(--space-m); }
+  .px-l { padding-inline: var(--space-l); }
+  .px-xl { padding-inline: var(--space-xl); }
+  .px-2xl { padding-inline: var(--space-2xl); }
+  .px-3xl { padding-inline: var(--space-3xl); }
+  .px-xs-m { padding-inline: var(--space-xs-m); }
+  .px-s-l { padding-inline: var(--space-s-l); }
   .px-s-2xl { padding-inline: var(--space-s-2xl); }
-  .px-m-xl  { padding-inline: var(--space-m-xl); }
-
-  /* Padding block (vertical) */
-  .py-s      { padding-block: var(--space-s); }
-  .py-m      { padding-block: var(--space-m); }
-  .py-l      { padding-block: var(--space-l); }
-  .py-s-l    { padding-block: var(--space-s-l); }
-  .py-s-2xl  { padding-block: var(--space-s-2xl); }
-  .py-m-xl   { padding-block: var(--space-m-xl); }
-  .py-m-2xl  { padding-block: var(--space-m-2xl); }
-  .py-l-2xl  { padding-block: var(--space-l-2xl); }
+  .px-m-xl { padding-inline: var(--space-m-xl); }
+  .px-m-2xl { padding-inline: var(--space-m-2xl); }
+  .px-l-2xl { padding-inline: var(--space-l-2xl); }
+  .px-xl-3xl { padding-inline: var(--space-xl-3xl); }
+  .py-0 { padding-block: 0px; }
+  .py-3xs { padding-block: var(--space-3xs); }
+  .py-2xs { padding-block: var(--space-2xs); }
+  .py-xs { padding-block: var(--space-xs); }
+  .py-s { padding-block: var(--space-s); }
+  .py-m { padding-block: var(--space-m); }
+  .py-l { padding-block: var(--space-l); }
+  .py-xl { padding-block: var(--space-xl); }
+  .py-2xl { padding-block: var(--space-2xl); }
+  .py-3xl { padding-block: var(--space-3xl); }
+  .py-xs-m { padding-block: var(--space-xs-m); }
+  .py-s-l { padding-block: var(--space-s-l); }
+  .py-s-2xl { padding-block: var(--space-s-2xl); }
+  .py-m-xl { padding-block: var(--space-m-xl); }
+  .py-m-2xl { padding-block: var(--space-m-2xl); }
+  .py-l-2xl { padding-block: var(--space-l-2xl); }
   .py-xl-3xl { padding-block: var(--space-xl-3xl); }
-
-  /* Padding direccional (block-start / block-end) */
-  .pt-xs    { padding-block-start: var(--space-xs); }
-  .pt-s     { padding-block-start: var(--space-s); }
-  .pt-m     { padding-block-start: var(--space-m); }
-  .pt-l     { padding-block-start: var(--space-l); }
-  .pt-xl    { padding-block-start: var(--space-xl); }
-  .pt-s-l   { padding-block-start: var(--space-s-l); }
-  .pt-m-xl  { padding-block-start: var(--space-m-xl); }
+  .pt-0 { padding-block-start: 0px; }
+  .pt-3xs { padding-block-start: var(--space-3xs); }
+  .pt-2xs { padding-block-start: var(--space-2xs); }
+  .pt-xs { padding-block-start: var(--space-xs); }
+  .pt-s { padding-block-start: var(--space-s); }
+  .pt-m { padding-block-start: var(--space-m); }
+  .pt-l { padding-block-start: var(--space-l); }
+  .pt-xl { padding-block-start: var(--space-xl); }
+  .pt-2xl { padding-block-start: var(--space-2xl); }
+  .pt-3xl { padding-block-start: var(--space-3xl); }
+  .pt-xs-m { padding-block-start: var(--space-xs-m); }
+  .pt-s-l { padding-block-start: var(--space-s-l); }
+  .pt-s-2xl { padding-block-start: var(--space-s-2xl); }
+  .pt-m-xl { padding-block-start: var(--space-m-xl); }
+  .pt-m-2xl { padding-block-start: var(--space-m-2xl); }
   .pt-l-2xl { padding-block-start: var(--space-l-2xl); }
-
-  .pb-xs    { padding-block-end: var(--space-xs); }
-  .pb-s     { padding-block-end: var(--space-s); }
-  .pb-m     { padding-block-end: var(--space-m); }
-  .pb-l     { padding-block-end: var(--space-l); }
-  .pb-xl    { padding-block-end: var(--space-xl); }
-  .pb-s-l   { padding-block-end: var(--space-s-l); }
-  .pb-m-xl  { padding-block-end: var(--space-m-xl); }
+  .pt-xl-3xl { padding-block-start: var(--space-xl-3xl); }
+  .pb-0 { padding-block-end: 0px; }
+  .pb-3xs { padding-block-end: var(--space-3xs); }
+  .pb-2xs { padding-block-end: var(--space-2xs); }
+  .pb-xs { padding-block-end: var(--space-xs); }
+  .pb-s { padding-block-end: var(--space-s); }
+  .pb-m { padding-block-end: var(--space-m); }
+  .pb-l { padding-block-end: var(--space-l); }
+  .pb-xl { padding-block-end: var(--space-xl); }
+  .pb-2xl { padding-block-end: var(--space-2xl); }
+  .pb-3xl { padding-block-end: var(--space-3xl); }
+  .pb-xs-m { padding-block-end: var(--space-xs-m); }
+  .pb-s-l { padding-block-end: var(--space-s-l); }
+  .pb-s-2xl { padding-block-end: var(--space-s-2xl); }
+  .pb-m-xl { padding-block-end: var(--space-m-xl); }
+  .pb-m-2xl { padding-block-end: var(--space-m-2xl); }
   .pb-l-2xl { padding-block-end: var(--space-l-2xl); }
+  .pb-xl-3xl { padding-block-end: var(--space-xl-3xl); }
 
-  /* Margin direccional (block-start / block-end) */
-  .mt-xs    { margin-block-start: var(--space-xs); }
-  .mt-s     { margin-block-start: var(--space-s); }
-  .mt-m     { margin-block-start: var(--space-m); }
-  .mt-l     { margin-block-start: var(--space-l); }
-  .mt-xl    { margin-block-start: var(--space-xl); }
-  .mt-s-l   { margin-block-start: var(--space-s-l); }
-  .mt-m-xl  { margin-block-start: var(--space-m-xl); }
+  /* Margin */
+  .m-0 { margin: 0px; }
+  .m-3xs { margin: var(--space-3xs); }
+  .m-2xs { margin: var(--space-2xs); }
+  .m-xs { margin: var(--space-xs); }
+  .m-s { margin: var(--space-s); }
+  .m-m { margin: var(--space-m); }
+  .m-l { margin: var(--space-l); }
+  .m-xl { margin: var(--space-xl); }
+  .m-2xl { margin: var(--space-2xl); }
+  .m-3xl { margin: var(--space-3xl); }
+  .m-xs-m { margin: var(--space-xs-m); }
+  .m-s-l { margin: var(--space-s-l); }
+  .m-s-2xl { margin: var(--space-s-2xl); }
+  .m-m-xl { margin: var(--space-m-xl); }
+  .m-m-2xl { margin: var(--space-m-2xl); }
+  .m-l-2xl { margin: var(--space-l-2xl); }
+  .m-xl-3xl { margin: var(--space-xl-3xl); }
+  .mx-0 { margin-inline: 0px; }
+  .mx-3xs { margin-inline: var(--space-3xs); }
+  .mx-2xs { margin-inline: var(--space-2xs); }
+  .mx-xs { margin-inline: var(--space-xs); }
+  .mx-s { margin-inline: var(--space-s); }
+  .mx-m { margin-inline: var(--space-m); }
+  .mx-l { margin-inline: var(--space-l); }
+  .mx-xl { margin-inline: var(--space-xl); }
+  .mx-2xl { margin-inline: var(--space-2xl); }
+  .mx-3xl { margin-inline: var(--space-3xl); }
+  .mx-xs-m { margin-inline: var(--space-xs-m); }
+  .mx-s-l { margin-inline: var(--space-s-l); }
+  .mx-s-2xl { margin-inline: var(--space-s-2xl); }
+  .mx-m-xl { margin-inline: var(--space-m-xl); }
+  .mx-m-2xl { margin-inline: var(--space-m-2xl); }
+  .mx-l-2xl { margin-inline: var(--space-l-2xl); }
+  .mx-xl-3xl { margin-inline: var(--space-xl-3xl); }
+  .my-0 { margin-block: 0px; }
+  .my-3xs { margin-block: var(--space-3xs); }
+  .my-2xs { margin-block: var(--space-2xs); }
+  .my-xs { margin-block: var(--space-xs); }
+  .my-s { margin-block: var(--space-s); }
+  .my-m { margin-block: var(--space-m); }
+  .my-l { margin-block: var(--space-l); }
+  .my-xl { margin-block: var(--space-xl); }
+  .my-2xl { margin-block: var(--space-2xl); }
+  .my-3xl { margin-block: var(--space-3xl); }
+  .my-xs-m { margin-block: var(--space-xs-m); }
+  .my-s-l { margin-block: var(--space-s-l); }
+  .my-s-2xl { margin-block: var(--space-s-2xl); }
+  .my-m-xl { margin-block: var(--space-m-xl); }
+  .my-m-2xl { margin-block: var(--space-m-2xl); }
+  .my-l-2xl { margin-block: var(--space-l-2xl); }
+  .my-xl-3xl { margin-block: var(--space-xl-3xl); }
+  .mt-0 { margin-block-start: 0px; }
+  .mt-3xs { margin-block-start: var(--space-3xs); }
+  .mt-2xs { margin-block-start: var(--space-2xs); }
+  .mt-xs { margin-block-start: var(--space-xs); }
+  .mt-s { margin-block-start: var(--space-s); }
+  .mt-m { margin-block-start: var(--space-m); }
+  .mt-l { margin-block-start: var(--space-l); }
+  .mt-xl { margin-block-start: var(--space-xl); }
+  .mt-2xl { margin-block-start: var(--space-2xl); }
+  .mt-3xl { margin-block-start: var(--space-3xl); }
+  .mt-xs-m { margin-block-start: var(--space-xs-m); }
+  .mt-s-l { margin-block-start: var(--space-s-l); }
+  .mt-s-2xl { margin-block-start: var(--space-s-2xl); }
+  .mt-m-xl { margin-block-start: var(--space-m-xl); }
+  .mt-m-2xl { margin-block-start: var(--space-m-2xl); }
   .mt-l-2xl { margin-block-start: var(--space-l-2xl); }
-
-  .mb-xs    { margin-block-end: var(--space-xs); }
-  .mb-s     { margin-block-end: var(--space-s); }
-  .mb-m     { margin-block-end: var(--space-m); }
-  .mb-l     { margin-block-end: var(--space-l); }
-  .mb-xl    { margin-block-end: var(--space-xl); }
-  .mb-s-l   { margin-block-end: var(--space-s-l); }
-  .mb-m-xl  { margin-block-end: var(--space-m-xl); }
+  .mt-xl-3xl { margin-block-start: var(--space-xl-3xl); }
+  .mb-0 { margin-block-end: 0px; }
+  .mb-3xs { margin-block-end: var(--space-3xs); }
+  .mb-2xs { margin-block-end: var(--space-2xs); }
+  .mb-xs { margin-block-end: var(--space-xs); }
+  .mb-s { margin-block-end: var(--space-s); }
+  .mb-m { margin-block-end: var(--space-m); }
+  .mb-l { margin-block-end: var(--space-l); }
+  .mb-xl { margin-block-end: var(--space-xl); }
+  .mb-2xl { margin-block-end: var(--space-2xl); }
+  .mb-3xl { margin-block-end: var(--space-3xl); }
+  .mb-xs-m { margin-block-end: var(--space-xs-m); }
+  .mb-s-l { margin-block-end: var(--space-s-l); }
+  .mb-s-2xl { margin-block-end: var(--space-s-2xl); }
+  .mb-m-xl { margin-block-end: var(--space-m-xl); }
+  .mb-m-2xl { margin-block-end: var(--space-m-2xl); }
   .mb-l-2xl { margin-block-end: var(--space-l-2xl); }
+  .mb-xl-3xl { margin-block-end: var(--space-xl-3xl); }
+  .mx-auto { margin-inline: auto; }
 
   /* Gap */
-  .gap-2xs   { gap: var(--space-2xs); }
-  .gap-xs    { gap: var(--space-xs); }
-  .gap-s     { gap: var(--space-s); }
-  .gap-m     { gap: var(--space-m); }
-  .gap-l     { gap: var(--space-l); }
-  .gap-xl    { gap: var(--space-xl); }
-  .gap-xs-m  { gap: var(--space-xs-m); }
-  .gap-s-l   { gap: var(--space-s-l); }
-  .gap-m-xl  { gap: var(--space-m-xl); }
+  .gap-0 { gap: 0px; }
+  .gap-3xs { gap: var(--space-3xs); }
+  .gap-2xs { gap: var(--space-2xs); }
+  .gap-xs { gap: var(--space-xs); }
+  .gap-s { gap: var(--space-s); }
+  .gap-m { gap: var(--space-m); }
+  .gap-l { gap: var(--space-l); }
+  .gap-xl { gap: var(--space-xl); }
+  .gap-2xl { gap: var(--space-2xl); }
+  .gap-3xl { gap: var(--space-3xl); }
+  .gap-xs-m { gap: var(--space-xs-m); }
+  .gap-s-l { gap: var(--space-s-l); }
+  .gap-s-2xl { gap: var(--space-s-2xl); }
+  .gap-m-xl { gap: var(--space-m-xl); }
+  .gap-m-2xl { gap: var(--space-m-2xl); }
+  .gap-l-2xl { gap: var(--space-l-2xl); }
+  .gap-xl-3xl { gap: var(--space-xl-3xl); }
 
-  /* Modificadores de ritmo .flow */
-  .flow-tight  { --flow-space: 0.65lh; }
+  /* Ritmo .flow */
+  .flow-0 { --flow-space: 0px; }
+  .flow-3xs { --flow-space: var(--space-3xs); }
+  .flow-2xs { --flow-space: var(--space-2xs); }
+  .flow-xs { --flow-space: var(--space-xs); }
+  .flow-s { --flow-space: var(--space-s); }
+  .flow-m { --flow-space: var(--space-m); }
+  .flow-l { --flow-space: var(--space-l); }
+  .flow-xl { --flow-space: var(--space-xl); }
+  .flow-2xl { --flow-space: var(--space-2xl); }
+  .flow-3xl { --flow-space: var(--space-3xl); }
+  .flow-xs-m { --flow-space: var(--space-xs-m); }
+  .flow-s-l { --flow-space: var(--space-s-l); }
+  .flow-s-2xl { --flow-space: var(--space-s-2xl); }
+  .flow-m-xl { --flow-space: var(--space-m-xl); }
+  .flow-m-2xl { --flow-space: var(--space-m-2xl); }
+  .flow-l-2xl { --flow-space: var(--space-l-2xl); }
+  .flow-xl-3xl { --flow-space: var(--space-xl-3xl); }
+  .flow-tight { --flow-space: 0.65lh; }
   .flow-normal { --flow-space: 1lh; }
-  .flow-loose  { --flow-space: 1.5lh; }
-  .flow-s-l    { --flow-space: var(--space-s-l); }
-  .flow-m-xl   { --flow-space: var(--space-m-xl); }
+  .flow-loose { --flow-space: 1.5lh; }
 
+  /* Fallback para navegadores sin unidad lh */
   @supports not (margin-block-start: 1lh) {
-    .flow-tight  { --flow-space: 1em; }
+    .flow-tight { --flow-space: 1em; }
     .flow-normal { --flow-space: 1.5em; }
-    .flow-loose  { --flow-space: 2.25em; }
+    .flow-loose { --flow-space: 2.25em; }
   }
 }

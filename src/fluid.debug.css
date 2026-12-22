@@ -1,0 +1,101 @@
+/* ==========================================================================
+   Fluid CSS — Debug (solo desarrollo)
+   Señala en pantalla los usos que fallan en silencio. Cárgala después de fluid.css
+   y no la incluyas en producción. Va fuera de @layer para ganar a cualquier capa.
+   ========================================================================== */
+
+/* 1. Escala de tipo en la raíz: font-size depende de 1rem y viceversa, --_e queda en 0 */
+:root:is([class^="type-"], [class*=" type-"])::before {
+  --_fluid-d1: "type-* en <html> fija la escala en su mínimo: muévela a <body>. ";
+}
+
+/* 2. Espacio o tipo sobre el propio contenedor: usa la escala de fuera, no la suya */
+[data-fluid]:is(
+  [class^="type-"], [class*=" type-"],
+  [class^="p-"], [class*=" p-"],
+  [class^="px-"], [class*=" px-"],
+  [class^="py-"], [class*=" py-"],
+  [class^="pt-"], [class*=" pt-"],
+  [class^="pb-"], [class*=" pb-"],
+  [class^="gap-"], [class*=" gap-"],
+  [class^="vf-"], [class*=" vf-"]
+):not(:root)::before {
+  --_fluid-d2: "p-*, gap-*, type-* o vf-* sobre [data-fluid] usan la escala exterior: muévelas al hijo. ";
+}
+
+/* 3. Contenedor dentro de contenedor sin wrapper: mide al padre con su propio rango */
+[data-fluid] > [data-fluid]::before {
+  --_fluid-d3: "[data-fluid] es hijo directo de otro: añade un wrapper intermedio. ";
+}
+
+/* 4. Texto suelto: sin hijos directos nadie recalcula la escala */
+[data-fluid]:not(:empty, :has(> *))::before {
+  --_fluid-d4: "[data-fluid] no tiene ningún elemento hijo: envuelve el contenido. ";
+}
+
+/* 5. Curva donde no se evalúa, o con un nombre que no existe */
+[data-curve]:not(:root, [data-fluid])::before {
+  --_fluid-d5: "data-curve solo actúa en <html> o junto a data-fluid. ";
+}
+[data-curve]:not(
+  [data-curve="editorial"], [data-curve="linear"], [data-curve="ease-out"],
+  [data-curve="ease-in"], [data-curve="ease-in-out"], [data-curve="dramatic"]
+)::before {
+  --_fluid-d6: "data-curve no reconocido: " attr(data-curve) ". ";
+}
+
+/* Borde y etiqueta fuera del flujo para no alterar el layout (misma lista que arriba) */
+:root:is([class^="type-"], [class*=" type-"]),
+[data-fluid]:is(
+  [class^="type-"], [class*=" type-"],
+  [class^="p-"], [class*=" p-"],
+  [class^="px-"], [class*=" px-"],
+  [class^="py-"], [class*=" py-"],
+  [class^="pt-"], [class*=" pt-"],
+  [class^="pb-"], [class*=" pb-"],
+  [class^="gap-"], [class*=" gap-"],
+  [class^="vf-"], [class*=" vf-"]
+):not(:root),
+[data-fluid] > [data-fluid],
+[data-fluid]:not(:empty, :has(> *)),
+[data-curve]:not(:root, [data-fluid]),
+[data-curve]:not(
+  [data-curve="editorial"], [data-curve="linear"], [data-curve="ease-out"],
+  [data-curve="ease-in"], [data-curve="ease-in-out"], [data-curve="dramatic"]
+) {
+  outline: 2px dashed #d00 !important;
+  outline-offset: -2px !important;
+
+  &::before {
+    all: initial !important;
+    content: "Fluid CSS: " var(--_fluid-d1, "") var(--_fluid-d2, "") var(--_fluid-d3, "")
+      var(--_fluid-d4, "") var(--_fluid-d5, "") var(--_fluid-d6, "") !important;
+    position: absolute !important;
+    z-index: 2147483647 !important;
+    max-inline-size: 28rem !important;
+    padding: 0.25rem 0.5rem !important;
+    background: #d00 !important;
+    color: #fff !important;
+    font: 600 0.75rem/1.4 system-ui, sans-serif !important;
+  }
+}
+
+/* 6. Contenedor colapsado: container-type ignora a sus hijos al calcular el ancho */
+@container (inline-size < 1px) {
+  [data-fluid] > * {
+    outline: 2px dashed #d00 !important;
+    outline-offset: -2px !important;
+
+    &::before {
+      all: initial !important;
+      content: "Fluid CSS: [data-fluid] mide 0px de ancho: dale un ancho explícito o flex: 1. " !important;
+      position: absolute !important;
+      z-index: 2147483647 !important;
+      max-inline-size: 28rem !important;
+      padding: 0.25rem 0.5rem !important;
+      background: #d00 !important;
+      color: #fff !important;
+      font: 600 0.75rem/1.4 system-ui, sans-serif !important;
+    }
+  }
+}

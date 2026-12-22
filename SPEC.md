@@ -31,7 +31,8 @@
 | `fluid.type.css` | `fluid.type` | Escala modular fluida (`step -2` a `7`), roles compuestos y ejes de Variable Fonts opt-in (`.vf-wght`, `.vf-opsz`). |
 | `fluid.space.css` | `fluid.space` | Escala espacial fluida, pares asimétricos (`s-l`, `m-xl`, etc.) y ritmo vertical (`.flow` con `lh`). |
 | `fluid.layout.css` | `fluid.layout` | Primitivas intrínsecas (`.container-page`, `.stack`, `.cluster`, `.grid-fluid`, `.measure`). |
-| `fluid.utilities.css` | `fluid.utilities` | Utilidades de padding/margin direccionales (`.p-*`, `.pt-*`, `.pb-*`, `.mt-*`, `.mb-*`), `.gap-*` y `.flow-*`. |
+| `fluid.utilities.css` | `fluid.utilities` | Matriz completa familia × valor de padding, margin, `.gap-*` y `.flow-*`, más `.mx-auto`. Generado desde `scripts/utilities.mjs`. |
+| `fluid.debug.css` | *(sin capa)* | Opcional, solo desarrollo: señala en pantalla usos que fallan en silencio. No forma parte de `dist/`. |
 | `fluid.css` | *(entrypoint)* | Importa las capas en el orden correcto. |
 
 ---
@@ -133,7 +134,7 @@ Para cualquier paso `n` (`-2, -1, 0, 1, 2, 3, 4, 5, 6, 7`):
 - `max(n) = var(--type-base-max) * pow(var(--type-ratio-max), n)`
 - `font-size(n) = calc(min(n) + (max(n) - min(n)) * var(--_e))`
 
-La implementación obtiene cada potencia multiplicando o dividiendo el paso anterior en `calc()`, sin llamar a `pow()`, para funcionar también en navegadores que no lo soportan.
+La implementación obtiene cada potencia multiplicando o dividiendo el paso anterior en `calc()`, sin llamar a `pow()`, para funcionar también en navegadores que no lo soportan. En los pasos negativos, `max(n)` nunca baja de `min(n)`: con los valores por defecto `.type-xs` se mantiene en `0.756rem` en lugar de encoger al crecer el contenedor.
 
 ### 4.2. Clases de escala tipográfica (t-shirt sizing + alias semánticos)
 
@@ -262,4 +263,10 @@ Soporte completo: **Chrome/Edge 120+** (`pow()`), **Safari 16.4+**, **Firefox 12
 8. **Ergonomía para frameworks de componentes y escala extendida (v0.5.0):** Ranura `@layer fluid.components` antes de `fluid.utilities`, token público estable `--fluid-progress` (alias `@property` de `--_e`), pasos tipográficos `--step-6`/`--step-7` (`.type-4xl`/`.type-5xl`) y pares espaciales `--space-s-2xl`, `--space-m-2xl` y `--space-xl-3xl`.
 9. **Fix de `atan2()` con unidades relativas en Safari y Firefox (v0.5.1):** Registro `@property` (`<length>`) de `--_w-len` (`100cqi`) y `--_rem-len` (`1rem`) antes de `tan(atan2())`, y ajuste de `@supports not` a `tan(atan2(1px, 1px))` para evitar que Safari 18.4–26.0 evalúe `--_e` en `0` o que Firefox (< 162) caiga en el respaldo estático `0.5`.
 10. **Fallback sin `@property`, módulos sueltos y minificador (v0.5.2):** Firefox 110–127 y Safari 16.0–16.3 (con `cqi` y `atan2()`, sin `@property`) caen ahora en la escala estática `0.5`; cada archivo de `src/` declara el orden completo de `@layer` para importarse solo o en cualquier orden; y el minificador conserva el espacio previo a `:` en selectores descendientes (`.a :hover`).
-11. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` (y sincroniza `docs/fluid.min.css`, versión y tamaño gzip en `docs/index.html` y `README.md`), y `npm test` ejecuta la suite de regresión en Chrome headless sin dependencias externas.
+11. **Utilidades completas, depuración y pruebas en tres motores (v0.6.0):**
+    - Cada familia (`p`, `px`, `py`, `pt`, `pb`, `m`, `mx`, `my`, `mt`, `mb`, `gap`, `flow`) existe para `0`, los 9 pasos y los 7 pares, más `.mx-auto`.
+    - `fluid.debug.css` (`fluid-css/debug`) señala usos que fallan en silencio.
+    - `--fluid-min-w`, `--fluid-max-w`, `--fluid-component-min-w`, `--fluid-component-max-w` y `--fluid-curve-power` se registran como `<number>`: un valor inválido hereda el del contexto superior.
+    - `.type-xs` ya no encoge al crecer el contenedor.
+    - La suite corre en Chrome, Firefox y WebKit, también en GitHub Actions.
+12. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` (y sincroniza `docs/fluid.min.css`, versión y tamaño gzip en `docs/index.html` y `README.md`), y `npm test` ejecuta la suite de regresión en Chrome y Firefox sin dependencias externas (WebKit es opcional, vía Playwright).

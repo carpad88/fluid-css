@@ -949,25 +949,6 @@ a:hover {
   padding: var(--space-3xs) var(--space-s);
 }
 
-/* Mapa de utilidades */
-.util-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--space-s);
-}
-
-.util-group {
-  background: var(--paper-elevated);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-md);
-}
-
-.util-tokens {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
 /* Arquitectura de capas visual */
 .layer-strip {
   display: flex;

@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { minifyCss } from "./minify.mjs";
+import { utilitiesCss, utilitiesDocs } from "./utilities.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
@@ -13,6 +14,12 @@ const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
 
 const entryPath = resolve(srcDir, "fluid.css");
 const entrySource = readFileSync(entryPath, "utf8");
+
+writeFileSync(
+  resolve(srcDir, "fluid.utilities.css"),
+  utilitiesCss(entrySource.match(/@layer [^{};]+;/)[0]),
+  "utf8"
+);
 
 // Each module repeats the @layer order so it works when imported alone; the bundle needs it once
 const LAYER_ORDER = /(?:\/\*[^*]*\*\/\s*)?@layer [^{};]+;\s*/;
@@ -51,6 +58,7 @@ const minorVer = `${major}.${minor}`;
 // Keep version and gzip size in sync across docs/index.html and README.md
 const docsHtmlPath = resolve(docsDir, "index.html");
 const docsHtml = readFileSync(docsHtmlPath, "utf8")
+  .replace(/(<!-- utilities:start -->\n)[\s\S]*?( *<!-- utilities:end -->)/, (_, a, b) => `${a}${utilitiesDocs()}\n${b}`)
   .replace(/(Documentación interactiva de Fluid CSS v)\d+\.\d+(?:\.\d+)?/, `$1${minorVer}`)
   .replace(/(<span class="brand-version type-xs">)v\d+\.\d+\.\d+(<\/span>)/, `$1v${pkg.version}$2`)
   .replace(/(<strong>Fluid CSS )v\d+\.\d+\.\d+(<\/strong>)/, `$1v${pkg.version}$2`)
