@@ -3,6 +3,9 @@
    Tokens editables por proyecto (rangos, curvas, escalas base y ratios).
    ========================================================================== */
 
+/* Mismo orden que fluid.css: garantiza la precedencia al importar este módulo suelto. */
+@layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.components, fluid.utilities;
+
 @layer fluid.config {
   :root {
     /* Rangos globales en rem (sin unidad) para el viewport (:root) */

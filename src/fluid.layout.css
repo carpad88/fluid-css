@@ -3,6 +3,9 @@
    Primitivas de layout intrínsecas y fluidas sin breakpoints manuales.
    ========================================================================== */
 
+/* Mismo orden que fluid.css: garantiza la precedencia al importar este módulo suelto. */
+@layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.components, fluid.utilities;
+
 @layer fluid.layout {
   /* Contenedor centrado de página con margen lateral fluido */
   .container-page {

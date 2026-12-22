@@ -14,7 +14,7 @@ Importa `dist/fluid.css` (o `dist/fluid.min.css`):
 O desde tu bundler JS/CSS (instalando vía GitHub con tag de versión o paquete local):
 
 ```bash
-npm install github:carpad88/fluid-css#v0.5.1
+npm install github:carpad88/fluid-css#v0.5.2
 ```
 
 ```js

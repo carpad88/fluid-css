@@ -3,6 +3,9 @@
    Utilidades mínimas y predecibles para padding, margin, gap y ritmo vertical.
    ========================================================================== */
 
+/* Mismo orden que fluid.css: garantiza la precedencia al importar este módulo suelto. */
+@layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.components, fluid.utilities;
+
 @layer fluid.utilities {
   /* Padding uniforme */
   .p-2xs   { padding: var(--space-2xs); }

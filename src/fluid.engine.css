@@ -4,6 +4,9 @@
    Inmune a prefers-reduced-motion y a colisiones con animaciones en componentes.
    ========================================================================== */
 
+/* Mismo orden que fluid.css: garantiza la precedencia al importar este módulo suelto. */
+@layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.components, fluid.utilities;
+
 /* @property --_e es estructural: al registrarla como <number>, se evalúa en
    :root o [data-fluid] > * y los descendientes heredan el número ya resuelto
    sin re-evaluar 100cqi contra contenedores intermedios con container-type. */
@@ -105,7 +108,11 @@
 
   /* Degradación progresiva:
      1) Sin pow() (ej. Chrome 111–119): conserva escalado fluido cqi/linear y curvas S.
-     2) Sin cqi o tan(atan2()) (ej. Safari 15.4–16.3, Chrome 99–110): escala estática limpia en 0.5. */
+     2) Sin cqi, tan(atan2()) o @property (Safari 15.4–16.3, Chrome 99–110, Firefox 97–127):
+        escala estática limpia en 0.5. @supports no puede consultar @property, y sin él
+        100cqi/1rem llegan sin resolver a atan2(); se detecta con sintaxis equivalente:
+        oklab(from ...) llegó con @property a Firefox 128 y Safari 16.4, y
+        view-transition-name cubre Chrome 111–118 (con @property pero sin color relativo). */
   @supports not (line-height: pow(2, 2)) {
     :root,
     [data-fluid] > * {
@@ -114,7 +121,10 @@
     }
   }
 
-  @supports not ((width: 100cqi) and (line-height: tan(atan2(1px, 1px)))) {
+  @supports not (
+    (width: 100cqi) and (line-height: tan(atan2(1px, 1px))) and
+    ((color: oklab(from red l a b)) or (view-transition-name: none))
+  ) {
     :root,
     [data-fluid] > * {
       --_e: 0.5;

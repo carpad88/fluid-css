@@ -1,7 +1,10 @@
 /* ==========================================================================
    Fluid CSS — Typography Layer
-   Escala modular fluida (-2..5) + roles compuestos + .type-fluid + Variable Fonts.
+   Escala modular fluida (-2..7) + roles compuestos + .type-fluid + Variable Fonts.
    ========================================================================== */
+
+/* Mismo orden que fluid.css: garantiza la precedencia al importar este módulo suelto. */
+@layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.components, fluid.utilities;
 
 /* Evita herencia accidental al anidar .type-fluid dentro de .type-fluid.
    Con syntax: "*" sin initial-value, var() sigue aplicando sus fallbacks. */

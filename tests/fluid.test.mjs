@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { minifyCss } from "../scripts/minify.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
@@ -112,12 +113,12 @@ class CDPBrowser {
     });
   }
 
-  async setHTML(bodyHtml, extraCss = "", htmlAttrs = "") {
+  async setHTML(bodyHtml, extraCss = "", htmlAttrs = "", frameworkCss = cssText) {
     const doc = `<!DOCTYPE html>
 <html lang="en" ${htmlAttrs}>
 <head>
   <meta charset="UTF-8" />
-  <style>${cssText}</style>
+  <style>${frameworkCss}</style>
   <style>
     @layer reset { *, *::before, *::after { box-sizing: border-box; margin: 0; } }
     ${extraCss}
@@ -647,7 +648,7 @@ describe("Fluid CSS v0.5 — Browser Regression Suite (dist/fluid.min.css)", () 
     assert.match(cssText, /@property --_w-len\{syntax:"<length>"/);
     assert.match(cssText, /@property --_rem-len\{syntax:"<length>"/);
     assert.match(cssText, /@supports not \(line-height:pow\(2,2\)\)/);
-    assert.match(cssText, /@supports not \(\(width:100cqi\) and \(line-height:tan\(atan2\(1px,1px\)\)\)\)/);
+    assert.match(cssText, /@supports not \(\(width:100cqi\) and \(line-height:tan\(atan2\(1px,1px\)\)\) and /);
     assert.match(cssText, /@supports not \(margin-block-start:1lh\)/);
 
     // 2) Verify every step (-2..5) and space token resolves cleanly when :root falls back to --_e: 0.5
@@ -835,5 +836,75 @@ describe("Fluid CSS v0.5 — Browser Regression Suite (dist/fluid.min.css)", () 
     assertClose(res.max.pM2xl, 80, 0.2, "--space-m-2xl at max (5rem)");
     assertClose(res.min.pXl3xl, 48, 0.2, "--space-xl-3xl at min (3rem)");
     assertClose(res.max.pXl3xl, 120, 0.2, "--space-xl-3xl at max (7.5rem)");
+  });
+
+  it("20. Engines with cqi/atan2() but no @property fall back to the static 0.5 scale", async () => {
+    // Emulates Firefox 110–127 / Safari 16.0–16.3: no @property, no relative colors or
+    // view-transition-name, and atan2() rejecting unresolved 100cqi/1rem.
+    const swap = (css, from, to) => {
+      assert.ok(css.includes(from), `expected "${from}" in dist/fluid.min.css`);
+      return css.replaceAll(from, to);
+    };
+    let legacyCss = cssText.replace(/@property [^{]+\{[^}]*\}/g, "");
+    legacyCss = swap(legacyCss, "atan2(var(--_w-len),var(--_rem-len))", "atan2(1px,1)");
+    legacyCss = swap(legacyCss, "(color:oklab(from red l a b))", "(x-unsupported:1)");
+    legacyCss = swap(legacyCss, "(view-transition-name:none)", "(x-unsupported:1)");
+
+    await browser.setViewport(1280);
+    await browser.setHTML(
+      `<h1 id="root-h" class="type-h1">Root</h1>
+       <div data-fluid style="width:256px;"><div id="card" class="type-h1 p-s-l">Card</div></div>`,
+      "",
+      "",
+      legacyCss
+    );
+    const res = await browser.eval(`(() => {
+      const root = getComputedStyle(document.getElementById('root-h'));
+      const card = getComputedStyle(document.getElementById('card'));
+      return { root: parseFloat(root.fontSize), card: parseFloat(card.fontSize), pad: parseFloat(card.paddingTop) };
+    })()`);
+
+    const h1Mid = (16 * 1.15 ** 4 + 18 * 1.25 ** 4) / 2;
+    assertClose(res.root, h1Mid, 0.15, "legacy root .type-h1");
+    assertClose(res.card, h1Mid, 0.15, "legacy card .type-h1");
+    assertClose(res.pad, 28, 0.1, "legacy card .p-s-l");
+  });
+
+  it("21. src/ modules keep layer precedence when imported alone, in any order, before the reset", async () => {
+    const names = ["utilities", "layout", "space", "type", "engine", "config"];
+    const read = (n) => readFileSync(resolve(root, `src/fluid${n ? `.${n}` : ""}.css`), "utf8");
+    const order = read("").match(/@layer [^{};]+;/)[0];
+    for (const n of names) assert.ok(read(n).includes(order), `fluid.${n}.css must declare: ${order}`);
+    assert.equal(cssText.split(minifyCss(order).trim()).length - 1, 1, "bundle declares the layer order once");
+
+    await browser.setViewport(1280);
+    await browser.setHTML(
+      `<div id="stack" class="stack gap-xl"></div>
+       <div class="flow"><p>a</p><p id="mt" class="mt-xl">b</p></div>`,
+      "",
+      "",
+      names.map(read).join("\n")
+    );
+    const res = await browser.eval(`({
+      gap: parseFloat(getComputedStyle(document.getElementById('stack')).rowGap),
+      mt: parseFloat(getComputedStyle(document.getElementById('mt')).marginTop),
+    })`);
+    assertClose(res.gap, 60, 0.1, ".gap-xl overrides .stack");
+    assertClose(res.mt, 60, 0.1, ".mt-xl overrides .flow and @layer reset");
+  });
+
+  it("22. Minifier keeps descendant pseudo-class selectors and calc() operators", () => {
+    assert.equal(
+      minifyCss(".a :hover , .b > * + * {\n  width: calc(1px + 2px) ;\n}"),
+      ".a :hover,.b>* + *{width:calc(1px + 2px)}\n"
+    );
+  });
+
+  it("23. docs/index.html documents every public class and scale token", () => {
+    const docs = readFileSync(resolve(root, "docs/index.html"), "utf8");
+    const classes = new Set(cssText.match(/\.[a-z][\w-]*(?=[^{}]*\{)/g));
+    const tokens = new Set(cssText.match(/--(?:space|step)-[\w-]+(?=:)/g).filter((t) => !t.endsWith("-k")));
+    const listed = (name) => new RegExp(`${name.replace(".", "\\.")}(?![\\w-])`).test(docs);
+    assert.deepEqual([...classes, ...tokens].filter((n) => !listed(n)), []);
   });
 });

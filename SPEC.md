@@ -28,7 +28,7 @@
 | :--- | :--- | :--- |
 | `fluid.config.css` | `fluid.config` | Tokens editables por proyecto (rangos, curva por defecto, base, ratios y Variable Fonts). |
 | `fluid.engine.css` | `fluid.engine` | Cálculo de `--_t`/`--_e` con `tan(atan2())`, familias de curvas matemáticas (`pow()`, smoothstep, smootherstep), presets `data-curve` y `[data-fluid]`. |
-| `fluid.type.css` | `fluid.type` | Escala modular fluida (`step -2` a `5`), roles compuestos y ejes de Variable Fonts opt-in (`.vf-wght`, `.vf-opsz`). |
+| `fluid.type.css` | `fluid.type` | Escala modular fluida (`step -2` a `7`), roles compuestos y ejes de Variable Fonts opt-in (`.vf-wght`, `.vf-opsz`). |
 | `fluid.space.css` | `fluid.space` | Escala espacial fluida, pares asimétricos (`s-l`, `m-xl`, etc.) y ritmo vertical (`.flow` con `lh`). |
 | `fluid.layout.css` | `fluid.layout` | Primitivas intrínsecas (`.container-page`, `.stack`, `.cluster`, `.grid-fluid`, `.measure`). |
 | `fluid.utilities.css` | `fluid.utilities` | Utilidades de padding/margin direccionales (`.p-*`, `.pt-*`, `.pb-*`, `.mt-*`, `.mb-*`), `.gap-*` y `.flow-*`. |
@@ -117,7 +117,7 @@ calc(var(--min) + (var(--max) - var(--min)) * var(--fluid-progress))
 
 ### 4.1. Escala modular calculada en CSS puro
 
-En lugar de hardcodear 8 pares de tamaños, la escala se deriva de **4 tokens** usando `pow()`:
+En lugar de hardcodear 8 pares de tamaños, la escala se deriva de **4 tokens** en CSS puro:
 
 ```css
 :root {
@@ -133,9 +133,11 @@ Para cualquier paso `n` (`-2, -1, 0, 1, 2, 3, 4, 5, 6, 7`):
 - `max(n) = var(--type-base-max) * pow(var(--type-ratio-max), n)`
 - `font-size(n) = calc(min(n) + (max(n) - min(n)) * var(--_e))`
 
+La implementación obtiene cada potencia multiplicando o dividiendo el paso anterior en `calc()`, sin llamar a `pow()`, para funcionar también en navegadores que no lo soportan.
+
 ### 4.2. Clases de escala tipográfica (t-shirt sizing + alias semánticos)
 
-Cada nivel agrupa **tamaño + leading inverso + tracking**, todos impulsados por `--_e` y personalizables vía `--type-<talla>-lh-min/max` / `--type-<talla>-ls-min/max` (o sus alias `--type-<rol>-lh-min/max`, por ejemplo `--type-3xl-lh-min: 0.88; --type-3xl-lh-max: 0.84;` para fuentes condensadas). Las clases principales desacoplan la escala visual de la etiqueta HTML; las clases semánticas anteriores se conservan como alias 100% equivalentes:
+Cada nivel agrupa **tamaño + leading inverso + tracking**, todos impulsados por `--_e` y personalizables vía `--type-<talla>-lh-min/max` / `--type-<talla>-ls-min/max` (o sus alias `--type-<rol>-lh-min/max`, por ejemplo `--type-3xl-lh-min: 0.88; --type-3xl-lh-max: 0.84;` para fuentes condensadas). Las clases principales desacoplan la escala visual de la etiqueta HTML; las clases semánticas anteriores se conservan como alias con los mismos valores (si se definen tokens de ambos nombres, el de la talla tiene prioridad sobre el del alias):
 
 | Clase (alias) | Paso | `line-height` (min → max) | `letter-spacing` (min → max) | Uso semántico sugerido *(guía, no regla)* |
 | :--- | :---: | :---: | :---: | :--- |
@@ -243,7 +245,7 @@ Soporte completo: **Chrome/Edge 120+** (`pow()`), **Safari 16.4+**, **Firefox 12
 
 **Degradación progresiva automática (`@supports not`):**
 - **Chrome/Edge 111–119** *(sin `pow()`)*: la escala tipográfica usa multiplicación/división encadenada en `calc()` (sin `pow()`), conservando el escalado fluido `cqi`, las curvas S (`ease-in-out`/`dramatic`) y degradando `editorial`/`ease-out`/`ease-in` a lineal (`var(--_t)`).
-- **Chrome 99–110, Safari 15.4–16.3, Firefox 97–117** *(sin `cqi` o `tan(atan2())`)*: `--_e` cae automáticamente a `0.5`, manteniendo intactos todos los pasos `--step-*`, los 13 `--space-*`, `.type-fluid` y las primitivas de layout en una escala estática equilibrada.
+- **Chrome 99–110, Safari 15.4–16.3, Firefox 97–127** *(sin `cqi`, `tan(atan2())` o `@property`)*: `--_e` cae automáticamente a `0.5`, manteniendo intactos todos los pasos `--step-*`, los 16 `--space-*`, `.type-fluid` y las primitivas de layout en una escala estática equilibrada.
 - **Sin unidad `lh`** *(Chrome 99–108, Safari 15.4–16.3, Firefox 97–119)*: `.flow` y `.flow-tight/normal/loose` caen automáticamente a `em` (`1.5em`, `1em`, `2.25em`).
 
 ---
@@ -259,4 +261,5 @@ Soporte completo: **Chrome/Edge 120+** (`pow()`), **Safari 16.4+**, **Firefox 12
 7. **Escala desacoplada, `.type-trim` y calibrador por fuente (v0.4.0):** Clases de escala puras (`.type-xs`–`.type-3xl`) con alias semánticos (`.type-display`, `.type-h1`–`.type-h4`, `.type-body`), recorte óptico opt-in `.type-trim` detrás de `@supports (text-box-trim: trim-both)` y calibrador interactivo por *x-height* en `docs/index.html`.
 8. **Ergonomía para frameworks de componentes y escala extendida (v0.5.0):** Ranura `@layer fluid.components` antes de `fluid.utilities`, token público estable `--fluid-progress` (alias `@property` de `--_e`), pasos tipográficos `--step-6`/`--step-7` (`.type-4xl`/`.type-5xl`) y pares espaciales `--space-s-2xl`, `--space-m-2xl` y `--space-xl-3xl`.
 9. **Fix de `atan2()` con unidades relativas en Safari y Firefox (v0.5.1):** Registro `@property` (`<length>`) de `--_w-len` (`100cqi`) y `--_rem-len` (`1rem`) antes de `tan(atan2())`, y ajuste de `@supports not` a `tan(atan2(1px, 1px))` para evitar que Safari 18.4–26.0 evalúe `--_e` en `0` o que Firefox (< 162) caiga en el respaldo estático `0.5`.
-10. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` (y sincroniza `docs/fluid.min.css`, versión y tamaño gzip en `docs/index.html` y `README.md`), y `npm test` ejecuta 19 pruebas de regresión en Chrome headless sin dependencias externas.
+10. **Fallback sin `@property`, módulos sueltos y minificador (v0.5.2):** Firefox 110–127 y Safari 16.0–16.3 (con `cqi` y `atan2()`, sin `@property`) caen ahora en la escala estática `0.5`; cada archivo de `src/` declara el orden completo de `@layer` para importarse solo o en cualquier orden; y el minificador conserva el espacio previo a `:` en selectores descendientes (`.a :hover`).
+11. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` (y sincroniza `docs/fluid.min.css`, versión y tamaño gzip en `docs/index.html` y `README.md`), y `npm test` ejecuta la suite de regresión en Chrome headless sin dependencias externas.

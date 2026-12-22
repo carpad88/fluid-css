@@ -42,7 +42,7 @@
 
         <a class="brand" href="#inicio">
           <span class="brand-name type-h3">Fluid CSS</span>
-          <span class="brand-version type-xs">v0.5.1</span>
+          <span class="brand-version type-xs">v0.5.2</span>
         </a>
       </div>
 
@@ -104,7 +104,7 @@
       </nav>
 
       <div class="sidebar-meta stack type-xs" style="--stack-space: var(--space-3xs);">
-        <p class="mono">dist/fluid.min.css · 2.79 kB gzip</p>
+        <p class="mono">dist/fluid.min.css · 2.84 kB gzip</p>
         <p>Toda esta página está maquetada con la escala por defecto de Fluid CSS.</p>
       </div>
     </aside>
@@ -140,7 +140,7 @@
         </div>
 
         <div class="hero-facts type-sm">
-          <span class="hero-fact"><strong>2.79 kB</strong> <span class="mono">min + gzip</span></span>
+          <span class="hero-fact"><strong>2.84 kB</strong> <span class="mono">min + gzip</span></span>
           <span class="hero-fact"><strong>0 KB</strong> <span>JavaScript en runtime</span></span>
           <span class="hero-fact"><strong>6 curvas</strong> <span>en matemática CSS pura</span></span>
           <span class="hero-fact"><strong>WCAG 1.4.4</strong> <span>seguro hasta 500% zoom</span></span>
@@ -297,12 +297,12 @@
               <tr>
                 <td class="mono">fluid.type.css</td>
                 <td class="mono">fluid.type</td>
-                <td>Escala modular fluida (<code>--step--2</code> a <code>--step-5</code>), 8 roles compuestos y ejes opt-in de Variable Fonts.</td>
+                <td>Escala modular fluida (<code>--step--2</code> a <code>--step-7</code>), 10 tallas con sus alias semánticos, <code>.type-fluid</code>, <code>.type-trim</code> y ejes opt-in de Variable Fonts.</td>
               </tr>
               <tr>
                 <td class="mono">fluid.space.css</td>
                 <td class="mono">fluid.space</td>
-                <td>Escala espacial (<code>--space-3xs</code> a <code>--space-3xl</code>), 4 pares asimétricos y ritmo vertical <code>.flow</code>.</td>
+                <td>Escala espacial (<code>--space-3xs</code> a <code>--space-3xl</code>), 7 pares asimétricos y ritmo vertical <code>.flow</code>.</td>
               </tr>
               <tr>
                 <td class="mono">fluid.layout.css</td>
@@ -590,6 +590,14 @@
             </div>
           </section>
         </div>
+
+        <h3 class="type-h3">Casos que conviene evitar</h3>
+        <ul class="type-body measure muted flow flow-tight">
+          <li><strong>Clases <code>.type-*</code> en <code>&lt;html&gt;</code>.</strong> Un <code>font-size</code> basado en <code>--step-*</code> sobre la raíz crea un ciclo con <code>1rem</code> y fija <code>--_e</code> en <code>0</code>. Aplícalas en <code>&lt;body&gt;</code>.</li>
+          <li><strong><code>[data-fluid]</code> como hijo directo de otro <code>[data-fluid]</code>.</strong> El interno mediría el ancho del padre con su propio rango. Coloca un wrapper entre ambos.</li>
+          <li><strong><code>[data-fluid]</code> donde el ancho depende del contenido.</strong> En un <code>inline-block</code> o como ítem de <code>.cluster</code> mide <code>0px</code>, porque <code>container-type: inline-size</code> ignora a sus hijos. Dale un ancho explícito o <code>flex: 1</code>.</li>
+          <li><strong><code>data-curve</code> fuera de <code>:root</code> o <code>[data-fluid]</code>.</strong> No tiene efecto: solo esos contextos recalculan la curva.</li>
+        </ul>
       </section>
 
       <!-- 5. Tipografía fluida y Variable Fonts -->
@@ -607,10 +615,11 @@
 
         <p class="type-body measure muted">
           Las clases principales usan <strong>tallas de escala puras</strong> (<code>.type-xs</code> a
-          <code>.type-3xl</code>) para desacoplar el tamaño visual de la etiqueta HTML (por ejemplo, un KPI
+          <code>.type-5xl</code>) para desacoplar el tamaño visual de la etiqueta HTML (por ejemplo, un KPI
           destacado puede usar <code>.type-3xl</code> sin ser un <code>&lt;h1&gt;</code>). Los alias
           semánticos (<code>.type-display</code>, <code>.type-h1</code>–<code>.type-h4</code>,
-          <code>.type-body</code>) siguen disponibles y son 100% equivalentes.
+          <code>.type-body</code>) siguen disponibles y aplican los mismos valores. Si defines los tokens de ambos
+          nombres, el de la talla (<code>--type-2xl-*</code>) tiene prioridad sobre el del alias (<code>--type-h1-*</code>).
         </p>
 
         <!-- Espécimen vivo calculado en tiempo real -->
@@ -846,7 +855,7 @@
           <em>x-height</em> bajo (como <em>Newsreader</em>, <em>Garamond</em> o <em>Akkurat</em>) se percibe
           más pequeña y densa a <code>16px</code> que una neo-grotesca de <em>x-height</em> alto (como
           <em>Inter</em> o <em>Plus Jakarta Sans</em>). Mide la proporción real <code>1ex / 1em</code> de tu
-          fuente aquí y obtén un punto de partida óptico listo para pegar en <code>fluid.config.css</code>:
+          fuente aquí y obtén un punto de partida óptico listo para pegar en el <code>:root</code> de tu proyecto:
         </p>
 
         <div class="demo-stage p-m stack" style="--stack-space: var(--space-m);">
@@ -942,7 +951,7 @@
         <p class="type-body measure muted">
           La unidad base espacial interpola entre <code>--space-base-min</code> (<code>1rem</code>) y
           <code>--space-base-max</code> (<code>1.25rem</code>) siguiendo la misma curva <code>--_e</code>.
-          Los nueve pasos proporcionales nacen de multiplicadores <code>--space-*-k</code> y los cuatro
+          Los nueve pasos proporcionales nacen de multiplicadores <code>--space-*-k</code> y los siete
           pares asimétricos permiten saltos más amplios entre contenedores estrechos y anchos.
         </p>
 
@@ -959,8 +968,11 @@
           <div class="space-row" data-space-token="--space-3xl"><code class="type-xs">--space-3xl</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar" style="width: var(--space-3xl);"></div></div></div>
           <div class="space-row" data-space-token="--space-xs-m"><code class="type-xs">--space-xs-m</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar space-bar--pair" style="width: var(--space-xs-m);"></div></div></div>
           <div class="space-row" data-space-token="--space-s-l"><code class="type-xs">--space-s-l</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar space-bar--pair" style="width: var(--space-s-l);"></div></div></div>
+          <div class="space-row" data-space-token="--space-s-2xl"><code class="type-xs">--space-s-2xl</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar space-bar--pair" style="width: var(--space-s-2xl);"></div></div></div>
           <div class="space-row" data-space-token="--space-m-xl"><code class="type-xs">--space-m-xl</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar space-bar--pair" style="width: var(--space-m-xl);"></div></div></div>
+          <div class="space-row" data-space-token="--space-m-2xl"><code class="type-xs">--space-m-2xl</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar space-bar--pair" style="width: var(--space-m-2xl);"></div></div></div>
           <div class="space-row" data-space-token="--space-l-2xl"><code class="type-xs">--space-l-2xl</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar space-bar--pair" style="width: var(--space-l-2xl);"></div></div></div>
+          <div class="space-row" data-space-token="--space-xl-3xl"><code class="type-xs">--space-xl-3xl</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar space-bar--pair" style="width: var(--space-xl-3xl);"></div></div></div>
         </div>
 
         <p class="type-xs muted">
@@ -1122,15 +1134,16 @@
             <h3 class="type-h4" style="margin-block-start: 0;">Padding uniforme</h3>
             <div class="util-tokens type-xs">
               <code>.p-2xs</code><code>.p-xs</code><code>.p-s</code><code>.p-m</code><code>.p-l</code>
-              <code>.p-xl</code><code>.p-2xl</code><code>.p-xs-m</code><code>.p-s-l</code><code>.p-m-xl</code><code>.p-l-2xl</code>
+              <code>.p-xl</code><code>.p-2xl</code><code>.p-xs-m</code><code>.p-s-l</code><code>.p-s-2xl</code><code>.p-m-xl</code><code>.p-l-2xl</code>
             </div>
           </div>
 
           <div class="util-group p-s flow flow-tight">
             <h3 class="type-h4" style="margin-block-start: 0;">Padding inline y block</h3>
             <div class="util-tokens type-xs">
-              <code>.px-s</code><code>.px-m</code><code>.px-l</code><code>.px-s-l</code><code>.px-m-xl</code>
-              <code>.py-s</code><code>.py-m</code><code>.py-l</code><code>.py-s-l</code><code>.py-m-xl</code><code>.py-l-2xl</code>
+              <code>.px-s</code><code>.px-m</code><code>.px-l</code><code>.px-s-l</code><code>.px-s-2xl</code><code>.px-m-xl</code>
+              <code>.py-s</code><code>.py-m</code><code>.py-l</code><code>.py-s-l</code><code>.py-s-2xl</code><code>.py-m-xl</code><code>.py-m-2xl</code>
+              <code>.py-l-2xl</code><code>.py-xl-3xl</code>
             </div>
           </div>
 
@@ -1197,9 +1210,9 @@
               <tr><td class="mono">--fluid-max-w</td><td class="mono">80</td><td>Global / Local</td><td>Ancho máximo en <code>rem</code> sin unidad (<code>1280px</code>) donde <code>--_t = 1</code>.</td></tr>
               <tr><td class="mono">--fluid-component-min-w</td><td class="mono">16</td><td><code>[data-fluid]</code></td><td>Ancho mínimo por defecto de componentes (<code>256px</code>).</td></tr>
               <tr><td class="mono">--fluid-component-max-w</td><td class="mono">48</td><td><code>[data-fluid]</code></td><td>Ancho máximo por defecto de componentes (<code>768px</code>).</td></tr>
-              <tr><td class="mono">--fluid-curve-power</td><td class="mono">1.65</td><td>Global / Local</td><td>Exponente de las familias <code>ease-out</code> / <code>ease-in</code> (<code>1</code> equivale a lineal).</td></tr>
+              <tr><td class="mono">--fluid-curve-power</td><td class="mono">1.65</td><td>Global / Local</td><td>Exponente de las familias <code>ease-out</code> / <code>ease-in</code> (<code>1</code> equivale a lineal). No afecta a <code>ease-in-out</code> ni <code>dramatic</code>, y si lo defines en tu <code>:root</code> prevalece sobre <code>data-curve</code> en <code>&lt;html&gt;</code>.</td></tr>
               <tr><td class="mono">--type-base-min / max</td><td class="mono">1rem / 1.125rem</td><td>Global / Local</td><td>Tamaño del paso base (<code>--step-0</code>) en los extremos del rango.</td></tr>
-              <tr><td class="mono">--type-ratio-min / max</td><td class="mono">1.15 / 1.25</td><td>Global / Local</td><td>Razón modular tipográfica en mínimo y máximo (mantener <code>max/min ≤ 2.5</code> para WCAG).</td></tr>
+              <tr><td class="mono">--type-ratio-min / max</td><td class="mono">1.15 / 1.25</td><td>Global / Local</td><td>Razón modular tipográfica en mínimo y máximo (para WCAG, el tamaño final de cada paso que uses debe cumplir <code>max/min ≤ 2.5</code>; subir la razón afecta sobre todo a los pasos <code>6</code> y <code>7</code>).</td></tr>
               <tr><td class="mono">--type-&lt;rol&gt;-lh-min / max</td><td class="mono">por rol</td><td><code>.type-*</code></td><td>Sobrescribe el rango de <code>line-height</code> de cualquier rol (<code>display</code>, <code>h1</code>–<code>h4</code>, <code>body</code>, <code>sm</code>, <code>xs</code>).</td></tr>
               <tr><td class="mono">--type-&lt;rol&gt;-ls-min / max</td><td class="mono">por rol</td><td><code>.type-*</code></td><td>Sobrescribe el rango de <code>letter-spacing</code> de cualquier rol tipográfico.</td></tr>
               <tr><td class="mono">--type-fluid-from / to</td><td class="mono">var(--step-0)</td><td><code>.type-fluid</code></td><td>Tamaños mínimo y máximo arbitrarios para titulares fuera de la escala (junto a <code>--type-fluid-lh-min/max</code> y <code>--type-fluid-ls-min/max</code>; registrados con <code>inherits: false</code>).</td></tr>
@@ -1251,9 +1264,10 @@
             <h3 class="type-h4" style="margin-block-start: 0;">WCAG 1.4.4 (Zoom hasta 500%)</h3>
             <p class="type-sm muted">
               Todos los tamaños finales se calculan en <code>rem</code> y el ancho del contenedor se
-              normaliza contra <code>1rem</code>. Con la relación por defecto <code>max/min ≤ 2.5</code>,
-              el texto siempre supera el 200% visual al hacer zoom del navegador y respeta el tamaño de
-              fuente preferido del usuario.
+              normaliza contra <code>1rem</code>. Con los valores por defecto, cada paso cumple
+              <code>max/min ≤ 2.5</code> y el texto alcanza al menos el 200% visual al hacer zoom del navegador.
+              Si cambias las razones o usas <code>.type-fluid</code>, comprueba esa relación en tus tamaños.
+              También se respeta el tamaño de fuente preferido del usuario.
             </p>
           </div>
 
@@ -1263,7 +1277,7 @@
               Experiencia fluida completa en <strong>Chrome/Edge 120+</strong>, <strong>Safari 16.4+</strong>
               y <strong>Firefox 128+</strong>. Incluye fallbacks automáticos con <code>@supports not</code>:
               en Chrome 111–119 conserva el escalado fluido (degradando solo las curvas <code>pow()</code> a lineal),
-              y en navegadores de 2022–2023 (iOS 15.4–16.3, Chrome 99–110, WebViews antiguos) fija
+              y en navegadores de 2022–2023 (iOS 15.4–16.3, Chrome 99–110, Firefox 97–127, WebViews antiguos) fija
               <code>--_e: 0.5</code> y <code>.flow</code> en <code>em</code> para mantener una escala estática limpia.
             </p>
           </div>
@@ -1273,7 +1287,7 @@
         <p class="type-body measure muted">
           El repositorio no instala dependencias externas: usa Node.js nativo para empaquetar
           <code>dist/fluid.css</code>, <code>dist/fluid.min.css</code> y sincronizar esta documentación,
-          además de una suite de 16 pruebas reales en Chrome headless sobre zoom WCAG, curvas,
+          además de una suite de pruebas reales en Chrome headless sobre zoom WCAG, curvas,
           contenedores anidados, aislamiento de <code>@property --_e</code>, roles configurables,
           <code>.type-fluid</code> anidado, degradación progresiva y <code>prefers-reduced-motion</code>.
         </p>
@@ -1293,7 +1307,7 @@ npm test</code></pre>
 
       <footer class="docs-footer pt-l mt-l flow flow-tight type-sm">
         <p>
-          <strong>Fluid CSS v0.5.1</strong> · Licencia MIT · Sin dependencias ni JavaScript en runtime.
+          <strong>Fluid CSS v0.5.2</strong> · Licencia MIT · Sin dependencias ni JavaScript en runtime.
         </p>
         <p class="subtle">
           Explora también el <a href="../index.html">caso de uso editorial completo («Forma &amp; Materia»)</a>
