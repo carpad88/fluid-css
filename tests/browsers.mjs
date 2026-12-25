@@ -23,6 +23,8 @@ const BINARIES = {
   ],
 };
 
+const COMMAND_TIMEOUT = 30000;
+
 const findBinary = (name) => BINARIES[name].find((p) => p && existsSync(p));
 
 class Browser {
@@ -91,7 +93,13 @@ class SocketBrowser extends Browser {
   send(method, params = {}) {
     const id = ++this.msgId;
     return new Promise((res, rej) => {
-      this.pending.set(id, { res, rej });
+      // A stuck browser must fail the test instead of hanging the suite
+      const timeout = setTimeout(() => {
+        this.pending.delete(id);
+        rej(new Error(`${method} timed out after ${COMMAND_TIMEOUT} ms`));
+      }, COMMAND_TIMEOUT);
+      const done = (fn) => (value) => { clearTimeout(timeout); fn(value); };
+      this.pending.set(id, { res: done(res), rej: done(rej) });
       this.ws.send(JSON.stringify({ id, method, params }));
     });
   }
@@ -116,6 +124,9 @@ class Chrome extends SocketBrowser {
         "--disable-gpu",
         "--no-sandbox",
         "--no-first-run",
+        "--disable-extensions",
+        "--disable-backgrounding-occluded-windows",
+        "--disable-renderer-backgrounding",
         "--remote-debugging-port=0",
         `--user-data-dir=${profile}`,
         "about:blank",
@@ -128,6 +139,8 @@ class Chrome extends SocketBrowser {
     await this.connect(page.webSocketDebuggerUrl);
     await this.send("Page.enable");
     await this.send("Runtime.enable");
+    // Keeps the page "visible": requestAnimationFrame never fires in a hidden one and settle() would hang
+    await this.send("Emulation.setFocusEmulationEnabled", { enabled: true });
   }
 
   async load(html) {

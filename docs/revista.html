@@ -11,7 +11,8 @@
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./src/fluid.css" />
+  <link rel="stylesheet" href="./fluid.min.css" />
+  <link rel="stylesheet" href="./resizer.css" />
 
   <style>
     /* El reset DEBE ir en una capa previa a fluid.* para no anular @layer fluid.space (.flow) */
@@ -156,6 +157,13 @@
       }
       .masthead-meta {
         display: none;
+      }
+      .masthead-nav {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: var(--space-3xs) var(--space-s);
+        white-space: nowrap;
       }
       .masthead-brand {
         text-align: left;
@@ -348,20 +356,7 @@
     .lab-stage {
       background: var(--paper-tint);
       border: 1px solid var(--rule);
-      padding: var(--space-s-l);
-      overflow-x: auto;
-    }
-
-    .lab-resizable {
-      width: var(--lab-width, 460px);
-      max-width: 100%;
-      margin-inline: auto;
-    }
-
-    .lab-compare {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-      align-items: start;
+      padding: var(--space-xs-m);
     }
 
     .lab-readout {
@@ -378,19 +373,6 @@
     .lab-readout strong {
       color: var(--ink);
       font-weight: 500;
-    }
-
-    .slider-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-s);
-    }
-
-    .slider-row input[type="range"] {
-      flex: 1 1 14rem;
-      accent-color: var(--accent);
     }
 
     /* Modo X-Ray opcional para inspeccionar tokens en la propia revista */
@@ -479,6 +461,40 @@
       color: #d6d0c4;
       font-variant-numeric: tabular-nums;
     }
+
+    @media (max-width: 40rem) {
+      .curve-dock {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+        padding: 0.4rem;
+      }
+      .dock-group:first-child {
+        flex: 1;
+        min-width: 0;
+      }
+      .dock-select {
+        inline-size: 100%;
+        text-overflow: ellipsis;
+      }
+      .dock-label {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .dock-stat,
+      .dock-extra {
+        display: none;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .dock-select,
+      .dock-btn {
+        min-block-size: 2.75rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -491,6 +507,7 @@
         <a href="#ensayo">Ensayo</a>
         <a href="#cuadernos">Cuadernos</a>
         <a href="#laboratorio">Probar curva</a>
+        <a href="./index.html">Documentación</a>
       </nav>
     </header>
 
@@ -661,22 +678,14 @@
     </section>
 
     <!-- Colofón interactivo: comparador de curva en vivo sobre la misma tarjeta -->
-    <section id="laboratorio" class="colophon-lab p-m-xl mt-l flow flow-s-l">
+    <section id="laboratorio" class="colophon-lab p-s-l mt-l flow flow-s-l">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:var(--space-xs);">
         <h2 class="type-h2">Colofón interactivo: curva vs. lineal</h2>
-        <span class="type-xs mono" id="lab-width-label" style="color: var(--ink-secondary);">460px (28.8rem)</span>
       </div>
 
-      <div class="slider-row">
-        <label for="lab-slider" class="type-sm" style="color: var(--ink-secondary);">
-          Arrastra el ancho del contenedor para comparar cómo responde la misma pieza:
-        </label>
-        <input id="lab-slider" type="range" min="256" max="800" value="460" />
-      </div>
-
-      <div class="lab-compare gap-m">
-        <div class="lab-stage">
-          <article id="lab-curved" class="story-card lab-resizable" data-fluid>
+      <div class="lab-stage" data-resizer data-resizer-label="Arrastra el ancho del contenedor para comparar cómo responde la misma pieza" data-resizer-initial="28.75" data-resizer-max="50">
+        <div class="stack">
+          <article id="lab-curved" class="story-card" data-fluid>
             <div class="p-s-l flow flow-tight">
               <h3 class="type-h2">Geometría y luz natural en el trópico</h3>
               <p class="type-body" style="color: var(--ink-secondary);">
@@ -686,10 +695,8 @@
               <div class="lab-readout type-xs mono" id="readout-curved"></div>
             </div>
           </article>
-        </div>
 
-        <div class="lab-stage">
-          <article id="lab-linear" class="story-card lab-resizable" data-fluid data-curve="linear">
+          <article id="lab-linear" class="story-card" data-fluid data-curve="linear">
             <div class="p-s-l flow flow-tight">
               <h3 class="type-h2">Geometría y luz natural en el trópico</h3>
               <p class="type-body" style="color: var(--ink-secondary);">
@@ -721,19 +728,18 @@
     <div class="dock-group">
       <span class="dock-stat" id="dock-stat">Viewport · --_e 0%</span>
       <button id="xray-toggle" class="dock-btn" type="button" aria-pressed="false">
-        Inspeccionar [data-fluid]
+        Inspeccionar<span class="dock-extra"> [data-fluid]</span>
       </button>
     </div>
   </div>
 
-  <!-- JS mínimo solo para el dock y el slider (el escalado es 100% CSS) -->
+  <!-- JS mínimo solo para el dock y el marco redimensionable (el escalado es 100% CSS) -->
+  <script src="./resizer.js"></script>
   <script>
     const htmlEl = document.documentElement;
     const globalCurve = document.getElementById("global-curve");
     const dockStat = document.getElementById("dock-stat");
     const xrayBtn = document.getElementById("xray-toggle");
-    const labSlider = document.getElementById("lab-slider");
-    const labWidthLabel = document.getElementById("lab-width-label");
     const labCurved = document.getElementById("lab-curved");
     const labLinear = document.getElementById("lab-linear");
 
@@ -756,11 +762,6 @@
     }
 
     function sync() {
-      const px = Number(labSlider.value);
-      labWidthLabel.textContent = `${px}px (${(px / 16).toFixed(1)}rem)`;
-      labCurved.style.setProperty("--lab-width", `${px}px`);
-      labLinear.style.setProperty("--lab-width", `${px}px`);
-
       requestAnimationFrame(() => {
         const rootE = parseFloat(getComputedStyle(htmlEl).getPropertyValue("--_e")) || 0;
         dockStat.textContent = `${window.innerWidth}px · --_e ${(rootE * 100).toFixed(0)}%`;
@@ -779,7 +780,7 @@
       xrayBtn.setAttribute("aria-pressed", String(active));
     });
 
-    labSlider.addEventListener("input", sync);
+    document.addEventListener("resizer:change", sync);
     window.addEventListener("resize", sync);
     sync();
   </script>

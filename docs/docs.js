@@ -118,8 +118,6 @@
   /* ========================================================================
      2. Comparador interactivo [data-fluid] (Curva vs Lineal) y anidado
      ======================================================================== */
-  const compSlider = document.getElementById("comp-slider");
-  const compWidthLabel = document.getElementById("comp-width-label");
   const demoCurved = document.getElementById("demo-curved");
   const demoLinear = document.getElementById("demo-linear");
   const demoCurvedReadout = document.getElementById("demo-curved-readout");
@@ -151,10 +149,9 @@
     const readBox = (el) => {
       const inner = el.firstElementChild;
       const h = inner.querySelector(".type-h2");
-      const rect = el.getBoundingClientRect();
       const e = parseFloat(getComputedStyle(inner).getPropertyValue("--_e")) || 0;
       const fs = parseFloat(getComputedStyle(h).fontSize).toFixed(1);
-      return `${Math.round(rect.width)}px · --_e ${(e * 100).toFixed(0)}% · .type-h2 ${fs}px`;
+      return `${el.offsetWidth}px · --_e ${(e * 100).toFixed(0)}% · .type-h2 ${fs}px`;
     };
     nestedOuterStat.textContent = readBox(nestedOuter);
     nestedInnerStat.textContent = readBox(nestedInner);
@@ -165,8 +162,6 @@
      ======================================================================== */
   const specimenRows = Array.from(document.querySelectorAll("[data-specimen-role]"));
   const spaceRows = Array.from(document.querySelectorAll("[data-space-token]"));
-  const vfSlider = document.getElementById("vf-slider");
-  const vfWidthLabel = document.getElementById("vf-width-label");
   const vfDemo = document.getElementById("vf-demo");
   const vfSample = document.getElementById("vf-sample");
   const vfReadout = document.getElementById("vf-readout");
@@ -182,7 +177,9 @@
       const lh = (parseFloat(cs.lineHeight) / fs).toFixed(2);
       const lsPx = cs.letterSpacing === "normal" ? 0 : parseFloat(cs.letterSpacing);
       const lsEm = (lsPx / fs).toFixed(3).replace(/\.?0+$/, "") || "0";
-      out.textContent = `${fs.toFixed(1)}px · lh ${lh} · ls ${lsEm}em`;
+      out.innerHTML = [`${fs.toFixed(1)}px`, `lh ${lh}`, `ls ${lsEm}em`]
+        .map((part) => `<span class="no-break">${part}</span>`)
+        .join(" · ");
     });
   }
 
@@ -191,31 +188,25 @@
       const bar = row.querySelector(".space-bar");
       const out = row.querySelector(".space-px");
       if (!bar || !out) return;
-      const px = bar.getBoundingClientRect().width;
+      const px = parseFloat(getComputedStyle(bar).width);
       out.textContent = `${px.toFixed(1)}px`;
     });
   }
 
   function updateVfDemo() {
-    const px = Number(vfSlider.value);
-    vfWidthLabel.textContent = `${px}px (${(px / 16).toFixed(1)}rem)`;
-    vfDemo.style.setProperty("--demo-width", `${px}px`);
-
-    requestAnimationFrame(() => {
-      const inner = vfDemo.firstElementChild;
-      const csInner = getComputedStyle(inner);
-      const csSample = getComputedStyle(vfSample);
-      const e = parseFloat(csInner.getPropertyValue("--_e")) || 0;
-      const wght = Math.round(parseFloat(csSample.fontWeight) || 400);
-      const opsz = Math.round(16 + (72 - 16) * e);
-      const fs = parseFloat(csSample.fontSize).toFixed(1);
-      vfReadout.innerHTML = `
-        <span>--_e <strong>${(e * 100).toFixed(0)}%</strong></span>
-        <span>font-size <strong>${fs}px</strong></span>
-        <span>wght <strong>${wght}</strong></span>
-        <span>opsz <strong>${opsz}</strong></span>
-      `;
-    });
+    const inner = vfDemo.firstElementChild;
+    const csInner = getComputedStyle(inner);
+    const csSample = getComputedStyle(vfSample);
+    const e = parseFloat(csInner.getPropertyValue("--_e")) || 0;
+    const wght = Math.round(parseFloat(csSample.fontWeight) || 400);
+    const opsz = Math.round(16 + (72 - 16) * e);
+    const fs = parseFloat(csSample.fontSize).toFixed(1);
+    vfReadout.innerHTML = `
+      <span>--_e <strong>${(e * 100).toFixed(0)}%</strong></span>
+      <span>font-size <strong>${fs}px</strong></span>
+      <span>wght <strong>${wght}</strong></span>
+      <span>opsz <strong>${opsz}</strong></span>
+    `;
   }
 
   /* ========================================================================
@@ -454,13 +445,10 @@
   /* ========================================================================
      5. Sincronización global (Dock + Resize + Cambio de curva)
      ======================================================================== */
+  let syncFrame = 0;
   function syncAll() {
-    const px = Number(compSlider.value);
-    compWidthLabel.textContent = `${px}px (${(px / 16).toFixed(1)}rem)`;
-    demoCurved.style.setProperty("--demo-width", `${px}px`);
-    demoLinear.style.setProperty("--demo-width", `${px}px`);
-
-    requestAnimationFrame(() => {
+    cancelAnimationFrame(syncFrame);
+    syncFrame = requestAnimationFrame(() => {
       const rootCs = getComputedStyle(htmlEl);
       const rootE = parseFloat(rootCs.getPropertyValue("--_e")) || 0;
       dockStat.textContent = `${window.innerWidth}px · --_e ${(rootE * 100).toFixed(0)}%`;
@@ -494,8 +482,7 @@
     xrayBtn.setAttribute("aria-pressed", String(active));
   });
 
-  compSlider.addEventListener("input", syncAll);
-  vfSlider.addEventListener("input", updateVfDemo);
+  document.addEventListener("resizer:change", syncAll);
   window.addEventListener("resize", syncAll);
 
   /* ========================================================================
@@ -577,6 +564,32 @@
     );
     sections.forEach((sec) => observer.observe(sec));
   }
+
+  /* ========================================================================
+     8. Tablas: etiquetas y roles para la vista en fichas (contenedor estrecho)
+     ======================================================================== */
+  document.querySelectorAll(".ref-table").forEach((table) => {
+    const heads = Array.from(table.querySelectorAll("th"));
+    const labels = heads.map((th) => th.textContent.trim());
+    table.setAttribute("role", "table");
+    table.querySelectorAll("thead, tbody").forEach((el) => el.setAttribute("role", "rowgroup"));
+    table.querySelectorAll("tr").forEach((el) => el.setAttribute("role", "row"));
+    heads.forEach((el) => el.setAttribute("role", "columnheader"));
+    table.querySelectorAll("tbody tr").forEach((row) =>
+      Array.from(row.cells).forEach((td, i) => {
+        td.setAttribute("role", "cell");
+        td.dataset.label = labels[i] || "";
+      })
+    );
+  });
+
+  // Código en línea corto: no se parte por sus guiones (los largos sí pueden)
+  document.querySelectorAll(":not(pre) > code").forEach((code) => {
+    if (code.textContent.length <= 28) code.classList.add("no-break");
+  });
+  document.querySelectorAll(".ref-table td.mono").forEach((td) => {
+    if (td.textContent.length <= 20) td.classList.add("no-break");
+  });
 
   // Inicialización
   renderCurveChart();

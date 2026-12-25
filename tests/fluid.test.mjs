@@ -1,6 +1,6 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { minifyCss } from "../scripts/minify.mjs";
@@ -818,17 +818,87 @@ for (const { name, available, create } of await resolveBrowsers(cssText)) descri
     for (const [id, text] of Object.entries(expected)) assert.ok(flagged[id].includes(text), `${id}: ${flagged[id]}`);
     assert.ok(flagged.both.includes("escala exterior"), "reports several problems at once");
   });
+
+  // Self-contained pages: local assets inlined, web fonts dropped so the result does not depend on the network
+  const loadDocsPage = async (path) => {
+    const read = (file) => readFileSync(resolve(root, "docs", file), "utf8");
+    const html = read(path)
+      .replace(/<link\b[^>]*fonts\.g[^>]*>/g, "")
+      .replace(/<link rel="stylesheet" href="\.\/([\w.]+)" \/>/g, (_, file) =>
+        `<style>${file === "fluid.min.css" ? cssText : read(file)}</style>`)
+      .replace(/<script src="\.\/([\w.]+)"><\/script>/g, (_, file) => `<script>${read(file)}</script>`);
+    assert.doesNotMatch(html, /<link rel="stylesheet"|<script src/, `${path} has assets this test does not inline`);
+    await browser.load(html);
+  };
+
+  it("26. Docs and demo pages (and their tables) have no horizontal overflow from 320px to 1280px", async () => {
+    for (const path of ["index.html", "revista.html"]) {
+      await browser.setViewport(1280);
+      await loadDocsPage(path);
+      const presets = await browser.eval(`document.querySelectorAll('[data-cal-preset]').length`);
+      for (const width of [320, 375, 414, 768, 1024, 1280]) {
+        await browser.setViewport(width);
+        for (let i = 0; i < Math.max(presets, 1); i++) {
+          await browser.eval(`void document.querySelectorAll('[data-cal-preset]')[${i}]?.click()`);
+          await browser.settle();
+          const [page, table] = await browser.eval(`[document.documentElement, ...document.querySelectorAll('.table-wrap')]
+            .map((el) => el.scrollWidth - el.clientWidth)
+            .reduce(([page, table], over, k) => k ? [page, Math.max(table, over)] : [over, 0], [0, 0])`);
+          assert.ok(page <= 0, `${path} overflows ${page}px at ${width}px (preset ${i})`);
+          // 1px: scrollWidth/clientWidth round fractional container widths differently
+          assert.ok(table <= 1, `${path} has a table overflowing ${table}px at ${width}px`);
+        }
+      }
+    }
+  });
+
+  it("27. Each resizable demo changes only its own container, at full range on any screen", async () => {
+    for (const path of ["index.html", "revista.html"]) {
+      for (const viewport of [375, 1280]) {
+        await browser.setViewport(viewport);
+        await loadDocsPage(path);
+        await browser.settle();
+        const count = await browser.eval(`document.querySelectorAll('[data-resizer]').length`);
+        assert.ok(count > 0, `${path} has no resizable demos`);
+        for (let i = 0; i < count; i++) {
+          for (const bound of ["min", "max"]) {
+            const before = await browser.eval(`[...document.querySelectorAll('.resizer-frame')].map((el) => el.offsetWidth)`);
+            await browser.eval(`(() => {
+              const input = document.querySelectorAll('[data-resizer] input[type=range]')[${i}];
+              input.value = input.${bound};
+              input.dispatchEvent(new Event('input', { bubbles: true }));
+            })()`);
+            await browser.settle();
+            const res = await browser.eval(`(() => {
+              const frames = [...document.querySelectorAll('.resizer-frame')];
+              const host = document.querySelectorAll('[data-resizer]')[${i}];
+              return { widths: frames.map((el) => el.offsetWidth),
+                       want: host.querySelector('input[type=range]').${bound} * 16,
+                       shown: frames[${i}].getBoundingClientRect().width, room: host.clientWidth,
+                       page: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+            })()`);
+            const where = `${path} demo ${i} at ${bound}, ${viewport}px`;
+            assertClose(res.widths[i], res.want, 1, `${where}: layout width`);
+            assert.ok(res.shown <= res.room + 1, `${where}: shown ${res.shown}px in ${res.room}px`);
+            assert.ok(res.page <= 0, `${where}: page overflows ${res.page}px`);
+            before[i] = res.widths[i];
+            assert.deepEqual(res.widths, before, `${where}: other demos changed`);
+          }
+        }
+      }
+    }
+  });
 });
 
 describe("Fluid CSS — static checks", () => {
-  it("26. Minifier keeps descendant pseudo-class selectors and calc() operators", () => {
+  it("28. Minifier keeps descendant pseudo-class selectors and calc() operators", () => {
     assert.equal(
       minifyCss(".a :hover , .b > * + * {\n  width: calc(1px + 2px) ;\n}"),
       ".a :hover,.b>* + *{width:calc(1px + 2px)}\n"
     );
   });
 
-  it("27. docs/index.html documents every public class and scale token", () => {
+  it("29. docs/index.html documents every public class and scale token", () => {
     const docs = readFileSync(resolve(root, "docs/index.html"), "utf8");
     const classes = new Set(cssText.match(/\.[a-z][\w-]*(?=[^{}]*\{)/g));
     const tokens = new Set(cssText.match(/--(?:space|step)-[\w-]+(?=:)/g).filter((t) => !t.endsWith("-k")));
@@ -838,5 +908,20 @@ describe("Fluid CSS — static checks", () => {
     const families = new Set([...matrix].map((cls) => cls.replace(/-.*/, "-*")));
     for (const family of families) assert.ok(docs.includes(`>${family}<`), `${family} not documented`);
     assert.deepEqual([...classes, ...tokens].filter((n) => !matrix.has(n) && !listed(n)), []);
+  });
+
+  it("30. Local links and assets in the docs resolve inside docs/ (all GitHub Pages publishes)", () => {
+    const docsDir = resolve(root, "docs");
+    for (const page of ["index.html", "revista.html"]) {
+      const html = readFileSync(resolve(docsDir, page), "utf8");
+      for (const [, url] of html.matchAll(/<(?:a|link|script|img)\b[^>]*?\s(?:href|src)="([^"]+)"/g)) {
+        if (/^(?:[a-z]+:|\/\/)/i.test(url)) continue;
+        const [file, hash] = url.split("#");
+        const target = file ? resolve(docsDir, file) : resolve(docsDir, page);
+        assert.ok(target.startsWith(`${docsDir}/`), `${page}: ${url} points outside docs/`);
+        assert.ok(existsSync(target), `${page}: ${url} does not exist`);
+        if (hash) assert.ok(readFileSync(target, "utf8").includes(`id="${hash}"`), `${page}: ${url} has no matching id`);
+      }
+    }
   });
 });

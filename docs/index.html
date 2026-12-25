@@ -17,6 +17,7 @@
   />
   <link rel="stylesheet" href="./fluid.min.css" />
   <link rel="stylesheet" href="./docs.css" />
+  <link rel="stylesheet" href="./resizer.css" />
 </head>
 <body>
   <a class="skip-link type-sm" href="#contenido">Saltar al contenido</a>
@@ -42,14 +43,14 @@
 
         <a class="brand" href="#inicio">
           <span class="brand-name type-h3">Fluid CSS</span>
-          <span class="brand-version type-xs">v0.6.0</span>
+          <span class="brand-version type-xs">v0.6.1</span>
         </a>
       </div>
 
       <nav class="topbar-actions type-sm" aria-label="Enlaces rápidos">
         <a class="topbar-link topbar-link--desktop" href="#inicio-rapido">Inicio rápido</a>
         <a class="topbar-link topbar-link--desktop" href="#referencia-tokens">Tokens</a>
-        <a class="topbar-link" href="../index.html">
+        <a class="topbar-link" href="./revista.html">
           <span>Revista demo</span>
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5 11L11 5" />
@@ -133,9 +134,9 @@
           </p>
           <p class="type-sm measure muted">
             Los títulos, párrafos, márgenes, tarjetas de ejemplo y retículas que ves en esta página usan
-            directamente <code>fluid.min.css</code> con sus valores por defecto. Redimensiona la ventana,
-            cambia la curva en la barra inferior o activa <strong>Inspeccionar escala</strong> para ver
-            cómo responde cada pieza en tiempo real.
+            directamente <code>fluid.min.css</code> con sus valores por defecto. Cambia el ancho de cada
+            ejemplo con su deslizador o arrastrando su borde derecho, elige otra curva en la barra inferior o activa
+            <strong>Inspeccionar escala</strong> para ver cómo responde cada pieza.
           </p>
         </div>
 
@@ -337,7 +338,7 @@
         </ul>
 
         <!-- Explorador interactivo SVG de curvas -->
-        <div class="demo-stage p-m stack" style="--stack-space: var(--space-m);">
+        <div class="demo-stage p-xs-m stack" style="--stack-space: var(--space-m);">
           <div class="demo-header">
             <h3 class="type-h3" style="margin-block-start: 0;">Explorador interactivo de curvas</h3>
             <span id="curve-formula-label" class="type-xs mono muted">1 - (1 - t)^1.65</span>
@@ -518,19 +519,13 @@
         </div>
 
         <!-- Laboratorio interactivo: Curva vs Lineal -->
-        <div class="demo-stage p-m stack" style="--stack-space: var(--space-m);">
+        <div class="demo-stage p-xs-m stack" style="--stack-space: var(--space-m);">
           <div class="demo-header">
             <h3 class="type-h3" style="margin-block-start: 0;">Comparador de contenedor en vivo</h3>
-            <span id="comp-width-label" class="type-xs mono muted">448px (28.0rem)</span>
           </div>
 
-          <div class="demo-controls">
-            <label for="comp-slider" class="type-sm muted">Ancho de ambas tarjetas <code>[data-fluid]</code>:</label>
-            <input id="comp-slider" type="range" min="256" max="768" value="448" />
-          </div>
-
-          <div class="compare-grid">
-            <div class="specimen-frame">
+          <div data-resizer data-resizer-label="Ancho de ambas tarjetas" data-resizer-initial="28">
+            <div class="stack" style="--stack-space: var(--space-s);">
               <article id="demo-curved" class="specimen-card" data-fluid>
                 <div class="p-s-l flow flow-tight">
                   <h4 class="type-h2">Mismo componente, curva activa</h4>
@@ -541,9 +536,7 @@
                   <div id="demo-curved-readout" class="specimen-telemetry type-xs mono"></div>
                 </div>
               </article>
-            </div>
 
-            <div class="specimen-frame">
               <article id="demo-linear" class="specimen-card" data-fluid data-curve="linear">
                 <div class="p-s-l flow flow-tight">
                   <h4 class="type-h2">Mismo componente, modo lineal</h4>
@@ -564,7 +557,8 @@
           tarjeta estrecha dentro de un bloque amplio y cada uno conservará su propia escala sin interferencias:
         </p>
 
-        <div class="demo-stage p-m">
+        <div class="demo-stage p-xs-m">
+          <div data-resizer data-resizer-label="Ancho del contenedor exterior">
           <section id="nested-outer" class="nested-outer" data-fluid>
             <div class="p-s-l stack" style="--stack-space: var(--space-m);">
               <div class="nested-split">
@@ -589,6 +583,7 @@
               </div>
             </div>
           </section>
+          </div>
         </div>
 
         <h3 class="type-h3">Casos que conviene evitar</h3>
@@ -638,11 +633,13 @@
         </p>
 
         <!-- Espécimen vivo calculado en tiempo real -->
-        <div class="type-specimen-list" id="type-specimen-list" aria-label="Espécimen vivo de la escala tipográfica">
+        <div class="demo-stage p-xs-m">
+          <div data-resizer data-resizer-label="Ancho del contenedor">
+        <div class="type-specimen-list" id="type-specimen-list" data-fluid aria-label="Espécimen vivo de la escala tipográfica">
           <div class="type-specimen-row" data-specimen-role=".type-3xl">
             <div class="type-specimen-meta type-xs mono">
               <strong>.type-3xl</strong>
-              <span class="subtle">alias .type-display · --step-5</span>
+              <span class="subtle">alias .type-display · <span class="no-break">--step-5</span></span>
               <span data-live-metrics>—</span>
             </div>
             <p class="type-3xl">Proporción continua</p>
@@ -651,7 +648,7 @@
           <div class="type-specimen-row" data-specimen-role=".type-2xl">
             <div class="type-specimen-meta type-xs mono">
               <strong>.type-2xl</strong>
-              <span class="subtle">alias .type-h1 · --step-4</span>
+              <span class="subtle">alias .type-h1 · <span class="no-break">--step-4</span></span>
               <span data-live-metrics>—</span>
             </div>
             <p class="type-2xl">Encabezado principal de sección</p>
@@ -660,7 +657,7 @@
           <div class="type-specimen-row" data-specimen-role=".type-xl">
             <div class="type-specimen-meta type-xs mono">
               <strong>.type-xl</strong>
-              <span class="subtle">alias .type-h2 · --step-3</span>
+              <span class="subtle">alias .type-h2 · <span class="no-break">--step-3</span></span>
               <span data-live-metrics>—</span>
             </div>
             <p class="type-xl">Jerarquía secundaria y títulos de tarjeta</p>
@@ -669,7 +666,7 @@
           <div class="type-specimen-row" data-specimen-role=".type-lg">
             <div class="type-specimen-meta type-xs mono">
               <strong>.type-lg</strong>
-              <span class="subtle">alias .type-h3 · --step-2</span>
+              <span class="subtle">alias .type-h3 · <span class="no-break">--step-2</span></span>
               <span data-live-metrics>—</span>
             </div>
             <p class="type-lg">Subsección con interlineado adaptativo</p>
@@ -678,7 +675,7 @@
           <div class="type-specimen-row" data-specimen-role=".type-md">
             <div class="type-specimen-meta type-xs mono">
               <strong>.type-md</strong>
-              <span class="subtle">alias .type-h4 · --step-1</span>
+              <span class="subtle">alias .type-h4 · <span class="no-break">--step-1</span></span>
               <span data-live-metrics>—</span>
             </div>
             <p class="type-md">Encabezado compacto para bloques de interfaz</p>
@@ -687,7 +684,7 @@
           <div class="type-specimen-row" data-specimen-role=".type-base">
             <div class="type-specimen-meta type-xs mono">
               <strong>.type-base</strong>
-              <span class="subtle">alias .type-body · --step-0</span>
+              <span class="subtle">alias .type-body · <span class="no-break">--step-0</span></span>
               <span data-live-metrics>—</span>
             </div>
             <p class="type-base measure">
@@ -699,7 +696,7 @@
           <div class="type-specimen-row" data-specimen-role=".type-sm">
             <div class="type-specimen-meta type-xs mono">
               <strong>.type-sm</strong>
-              <span class="subtle">--step--1</span>
+              <span class="subtle"><span class="no-break">--step--1</span></span>
               <span data-live-metrics>—</span>
             </div>
             <p class="type-sm">Metadatos, subtítulos, tablas y controles secundarios.</p>
@@ -708,10 +705,12 @@
           <div class="type-specimen-row" data-specimen-role=".type-xs">
             <div class="type-specimen-meta type-xs mono">
               <strong>.type-xs</strong>
-              <span class="subtle">--step--2</span>
+              <span class="subtle"><span class="no-break">--step--2</span></span>
               <span data-live-metrics>—</span>
             </div>
             <p class="type-xs">Etiquetas breves, pies de figura y telemetría numérica.</p>
+          </div>
+        </div>
           </div>
         </div>
 
@@ -779,7 +778,7 @@
           borde exterior de la primera y última línea sin alterar el interlineado interno.
         </p>
 
-        <div class="demo-stage p-m stack" style="--stack-space: var(--space-s);">
+        <div class="demo-stage p-xs-m stack" style="--stack-space: var(--space-s);">
           <div class="demo-header">
             <span class="type-sm"><strong>Comparación visual del bounding box</strong></span>
             <span id="trim-support-badge" class="type-xs mono subtle">Comprobando soporte…</span>
@@ -836,15 +835,9 @@
           en anchos grandes se estiliza y activa el corte óptico display.
         </p>
 
-        <div class="demo-stage p-m stack" style="--stack-space: var(--space-s);">
-          <div class="demo-controls">
-            <label for="vf-slider" class="type-sm muted">Ancho del titular variable:</label>
-            <input id="vf-slider" type="range" min="256" max="768" value="620" />
-            <span id="vf-width-label" class="type-xs mono">620px</span>
-          </div>
-
-          <div class="specimen-frame">
-            <div id="vf-demo" class="specimen-card" data-fluid style="--demo-width: 620px;">
+        <div class="demo-stage p-xs-m stack" style="--stack-space: var(--space-s);">
+          <div data-resizer data-resizer-label="Ancho del titular variable" data-resizer-initial="38">
+            <div id="vf-demo" class="specimen-card" data-fluid>
               <div class="p-s-l flow flow-tight">
                 <p id="vf-sample" class="type-3xl vf-wght vf-opsz">Forma y contraste óptico</p>
                 <div id="vf-readout" class="specimen-telemetry type-xs mono"></div>
@@ -873,7 +866,7 @@
           fuente aquí y obtén un punto de partida óptico listo para pegar en el <code>:root</code> de tu proyecto:
         </p>
 
-        <div class="demo-stage p-m stack" style="--stack-space: var(--space-m);">
+        <div class="demo-stage p-xs-m stack" style="--stack-space: var(--space-m);">
           <div class="demo-header">
             <span class="type-sm"><strong>Elige un arquetipo o escribe cualquier <code>font-family</code></strong></span>
             <span id="cal-xheight-badge" class="type-xs mono muted">x-height: —</span>
@@ -904,7 +897,8 @@
             </label>
           </div>
 
-          <div class="cal-grid">
+          <div class="stack" style="--stack-space: var(--space-s);">
+            <div data-resizer data-resizer-label="Ancho de la vista previa">
             <div id="cal-preview-host" data-fluid>
               <div id="cal-preview" class="cal-preview p-s-l flow flow-tight">
                 <div class="demo-header">
@@ -920,8 +914,9 @@
                 <p class="type-xs mono subtle">Metadatos · 1280px · 0123456789 · abcdefghijklmnopqrstuvwxyz</p>
               </div>
             </div>
+            </div>
 
-            <div class="curve-readout-panel p-s stack" style="--stack-space: var(--space-3xs);">
+            <div class="curve-readout-panel cal-metrics p-s">
               <p class="type-xs mono subtle">Medición óptica en navegador</p>
               <div class="metric-row type-sm">
                 <span class="muted">x-height (<code>1ex / 1em</code>)</span>
@@ -971,7 +966,9 @@
         </p>
 
         <!-- Visualizador vivo de barras espaciales -->
-        <div class="space-list" id="space-visualizer" aria-label="Visualizador vivo de tokens de espacio">
+        <div class="demo-stage p-xs-m">
+          <div data-resizer data-resizer-label="Ancho del contenedor">
+        <div class="space-list" id="space-visualizer" data-fluid aria-label="Visualizador vivo de tokens de espacio">
           <div class="space-row" data-space-token="--space-3xs"><code class="type-xs">--space-3xs</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar" style="width: var(--space-3xs);"></div></div></div>
           <div class="space-row" data-space-token="--space-2xs"><code class="type-xs">--space-2xs</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar" style="width: var(--space-2xs);"></div></div></div>
           <div class="space-row" data-space-token="--space-xs"><code class="type-xs">--space-xs</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar" style="width: var(--space-xs);"></div></div></div>
@@ -988,6 +985,8 @@
           <div class="space-row" data-space-token="--space-m-2xl"><code class="type-xs">--space-m-2xl</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar space-bar--pair" style="width: var(--space-m-2xl);"></div></div></div>
           <div class="space-row" data-space-token="--space-l-2xl"><code class="type-xs">--space-l-2xl</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar space-bar--pair" style="width: var(--space-l-2xl);"></div></div></div>
           <div class="space-row" data-space-token="--space-xl-3xl"><code class="type-xs">--space-xl-3xl</code><span class="space-px type-xs mono subtle">—</span><div class="space-bar-track"><div class="space-bar space-bar--pair" style="width: var(--space-xl-3xl);"></div></div></div>
+        </div>
+          </div>
         </div>
 
         <p class="type-xs muted">
@@ -1078,7 +1077,7 @@
         </div>
 
         <!-- Demo interactivo de .grid-fluid con --grid-min -->
-        <div class="demo-stage p-m stack" style="--stack-space: var(--space-m);">
+        <div class="demo-stage p-xs-m stack" style="--stack-space: var(--space-m);">
           <div class="demo-header">
             <h3 class="type-h3" style="margin-block-start: 0;">Demo en vivo: <code>.grid-fluid</code> y <code>--grid-min</code></h3>
             <span id="grid-min-label" class="type-xs mono muted">--grid-min: 14rem</span>
@@ -1089,6 +1088,8 @@
             <input id="grid-min-slider" type="range" min="10" max="24" step="1" value="14" />
           </div>
 
+          <div data-resizer data-resizer-label="Ancho del contenedor" data-resizer-max="64">
+          <div data-fluid>
           <div id="grid-fluid-demo" class="grid-fluid" style="--grid-min: 14rem; --grid-space: var(--space-s);">
             <div class="layout-cell flow flow-tight">
               <p class="type-h4">Bloque A</p>
@@ -1106,6 +1107,8 @@
               <p class="type-h4">Bloque D</p>
               <p class="type-sm muted">Combínalo con <code>data-fluid</code> en cada celda para tarjetas autónomas.</p>
             </div>
+          </div>
+          </div>
           </div>
 
           <div class="layout-demo-box p-s stack" style="--stack-space: var(--space-xs);">
@@ -1145,7 +1148,7 @@
 
         <!-- utilities:start -->
         <p class="type-body measure muted">
-          Valores: <code style="white-space: nowrap;">0</code>, los nueve pasos <code style="white-space: nowrap;">3xs</code> <code style="white-space: nowrap;">2xs</code> <code style="white-space: nowrap;">xs</code> <code style="white-space: nowrap;">s</code> <code style="white-space: nowrap;">m</code> <code style="white-space: nowrap;">l</code> <code style="white-space: nowrap;">xl</code> <code style="white-space: nowrap;">2xl</code> <code style="white-space: nowrap;">3xl</code> y los siete pares <code style="white-space: nowrap;">xs-m</code> <code style="white-space: nowrap;">s-l</code> <code style="white-space: nowrap;">s-2xl</code> <code style="white-space: nowrap;">m-xl</code> <code style="white-space: nowrap;">m-2xl</code> <code style="white-space: nowrap;">l-2xl</code> <code style="white-space: nowrap;">xl-3xl</code>.
+          Valores: <code>0</code>, los nueve pasos <code>3xs</code> <code>2xs</code> <code>xs</code> <code>s</code> <code>m</code> <code>l</code> <code>xl</code> <code>2xl</code> <code>3xl</code> y los siete pares <code>xs-m</code> <code>s-l</code> <code>s-2xl</code> <code>m-xl</code> <code>m-2xl</code> <code>l-2xl</code> <code>xl-3xl</code>.
         </p>
 
         <div class="table-wrap">
@@ -1304,11 +1307,11 @@ npm i --no-save playwright &amp;&amp; PLAYWRIGHT_SKIP_BROWSER_GC=1 npx playwrigh
 
       <footer class="docs-footer pt-l mt-l flow flow-tight type-sm">
         <p>
-          <strong>Fluid CSS v0.6.0</strong> · Licencia MIT · Sin dependencias ni JavaScript en runtime.
+          <strong>Fluid CSS v0.6.1</strong> · Licencia MIT · Sin dependencias ni JavaScript en runtime.
         </p>
         <p class="subtle">
-          Explora también el <a href="../index.html">caso de uso editorial completo («Forma &amp; Materia»)</a>
-          o consulta la <a href="../SPEC.md">especificación técnica (SPEC.md)</a>.
+          Explora también el <a href="./revista.html">caso de uso editorial completo («Forma &amp; Materia»)</a>
+          o consulta la <a href="https://github.com/carpad88/fluid-css/blob/main/SPEC.md">especificación técnica (SPEC.md)</a>.
         </p>
       </footer>
     </main>
@@ -1331,11 +1334,12 @@ npm i --no-save playwright &amp;&amp; PLAYWRIGHT_SKIP_BROWSER_GC=1 npx playwrigh
     <div class="dock-group">
       <span id="dock-stat" class="dock-stat">Viewport · --_e 0%</span>
       <button id="xray-toggle" class="dock-btn" type="button" aria-pressed="false">
-        Inspeccionar escala
+        Inspeccionar<span class="dock-extra"> escala</span>
       </button>
     </div>
   </div>
 
+  <script src="./resizer.js"></script>
   <script src="./docs.js"></script>
 </body>
 </html>

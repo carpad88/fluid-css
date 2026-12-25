@@ -14,7 +14,7 @@ Importa `dist/fluid.css` (o `dist/fluid.min.css`):
 O desde tu bundler JS/CSS (instalando vía GitHub con tag de versión o paquete local):
 
 ```bash
-npm install github:carpad88/fluid-css#v0.6.0
+npm install github:carpad88/fluid-css#v0.6.1
 ```
 
 ```js
@@ -60,7 +60,7 @@ El motor usa matemática CSS pura (`pow()`, `clamp()`, `tan(atan2())`) sin `@key
 
 ## Documentación interactiva
 
-Abre [`docs/index.html`](./docs/index.html) para consultar la guía completa y la referencia de tokens (tipografía, espacio, curvas, `[data-fluid]`, primitivas de layout como `--grid-min`, utilidades y accesibilidad). La propia documentación está construida con Fluid CSS como caso de uso en vivo.
+Consulta la [documentación](https://carpad88.github.io/fluid-css/) y la [demo de revista](https://carpad88.github.io/fluid-css/revista.html), o abre [`docs/index.html`](./docs/index.html) en local, para ver la guía completa y la referencia de tokens (tipografía, espacio, curvas, `[data-fluid]`, primitivas de layout como `--grid-min`, utilidades y accesibilidad). La propia documentación está construida con Fluid CSS como caso de uso en vivo.
 
 ## Build y pruebas
 

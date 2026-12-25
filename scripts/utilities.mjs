@@ -48,7 +48,7 @@ export function utilitiesDocs() {
     ...Object.entries(families).map(([name, prop]) => [`.${name}-*`, prop]),
     ...Object.entries(extra).map(([name, decl]) => [`.${name}`, decl]),
   ]);
-  const codes = (values) => values.map((v) => `<code style="white-space: nowrap;">${v}</code>`).join(" ");
+  const codes = (values) => values.map((v) => `<code>${v}</code>`).join(" ");
   return `        <p class="type-body measure muted">
           Valores: ${codes(["0"])}, los nueve pasos ${codes(STEPS)} y los siete pares ${codes(PAIRS)}.
         </p>

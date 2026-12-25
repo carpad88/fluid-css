@@ -184,7 +184,12 @@ a:hover {
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
   padding: 0.08em 0.38em;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* docs.js la añade a los fragmentos cortos para que no se partan por sus guiones */
+.no-break {
+  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -523,6 +528,7 @@ a:hover {
    ========================================================================== */
 .table-wrap {
   width: 100%;
+  container-type: inline-size;
   overflow-x: auto;
   border: 1px solid var(--rule);
   border-radius: var(--radius-md);
@@ -545,6 +551,10 @@ a:hover {
   white-space: nowrap;
 }
 
+.ref-table th:last-child {
+  white-space: normal;
+}
+
 .ref-table td {
   padding: var(--space-xs) var(--space-s);
   border-bottom: 1px solid var(--rule);
@@ -557,8 +567,12 @@ a:hover {
   white-space: nowrap;
 }
 
+.ref-table td:first-child > .subtle {
+  display: block;
+}
+
 .ref-table td:last-child {
-  min-width: 16rem;
+  min-width: 12rem;
 }
 
 .ref-table tbody tr:last-child td {
@@ -567,6 +581,85 @@ a:hover {
 
 .ref-table tbody tr:hover td {
   background: color-mix(in srgb, var(--paper-tint) 45%, transparent);
+}
+
+/* Tablas de 3+ columnas en contenedores estrechos: cada fila pasa a ficha.
+   docs.js añade data-label y los roles ARIA que se pierden al cambiar display. */
+@container (max-width: 52rem) {
+  .ref-table:has(th:nth-child(3)) {
+    display: block;
+  }
+
+  .ref-table:has(th:nth-child(3)) thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .ref-table:has(th:nth-child(3)) tbody {
+    display: block;
+  }
+
+  .ref-table:has(th:nth-child(3)) tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(45%, 11rem), 1fr));
+    gap: var(--space-2xs) var(--space-s);
+    padding: var(--space-s);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .ref-table:has(th:nth-child(3)) tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .ref-table:has(th:nth-child(3)) td {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .ref-table:has(th:nth-child(3)) td:first-child {
+    font-weight: 600;
+  }
+
+  .ref-table:has(th:nth-child(3)) td:first-child > .subtle {
+    display: inline;
+  }
+
+  .ref-table:has(th:nth-child(3)) :is(td:first-child, td:last-child) {
+    grid-column: 1 / -1;
+  }
+
+  .ref-table:has(th:nth-child(3)) td:not(:first-child, :last-child)::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    color: var(--ink-tertiary);
+  }
+}
+
+@container (max-width: 26rem) {
+  .ref-table td:last-child {
+    min-width: 0;
+  }
+
+  .ref-table td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .ref-table td:first-child {
+    white-space: nowrap;
+  }
+
+  .ref-table td:nth-child(4):not(:last-child) {
+    grid-column: 1 / -1;
+  }
 }
 
 /* ==========================================================================
@@ -638,7 +731,7 @@ a:hover {
 
 @media (max-width: 52rem) {
   .curve-viz-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -663,38 +756,20 @@ a:hover {
 
 .metric-row {
   display: flex;
+  flex-wrap: wrap; /* si el valor no cabe junto a la etiqueta, baja de línea */
   justify-content: space-between;
   align-items: baseline;
-  gap: var(--space-s);
+  gap: var(--space-3xs) var(--space-s);
   padding-block: var(--space-2xs);
   border-bottom: 1px solid var(--rule);
-}
-
-.metric-row strong {
-  white-space: nowrap;
 }
 
 .metric-row:last-child {
   border-bottom: 0;
 }
 
-/* Comparador [data-fluid] (Curva vs Lineal) */
-.compare-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: var(--space-m);
-  align-items: start;
-}
-
-.specimen-frame {
-  overflow-x: auto;
-  padding-block: var(--space-2xs);
-}
-
+/* Tarjeta de demo: ocupa el ancho de su marco redimensionable */
 .specimen-card {
-  width: var(--demo-width, 460px);
-  max-width: 100%;
-  margin-inline: auto;
   background: var(--paper-elevated);
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
@@ -729,7 +804,7 @@ a:hover {
   align-items: start;
 }
 
-@media (max-width: 48rem) {
+@container (max-width: 34rem) {
   .nested-split {
     grid-template-columns: 1fr;
   }
@@ -769,7 +844,7 @@ a:hover {
   color: var(--ink-tertiary);
 }
 
-@media (max-width: 44rem) {
+@container (max-width: 36rem) {
   .type-specimen-row {
     grid-template-columns: 1fr;
   }
@@ -843,17 +918,18 @@ a:hover {
   border-color: var(--accent);
 }
 
-.cal-grid {
+.cal-metrics {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
-  gap: var(--space-m);
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  column-gap: var(--space-l);
 }
 
-@media (max-width: 52rem) {
-  .cal-grid {
-    grid-template-columns: 1fr;
-  }
+.cal-metrics > p {
+  grid-column: 1 / -1;
+}
+
+.cal-metrics .metric-row:last-child {
+  border-bottom: 1px solid var(--rule);
 }
 
 .cal-preview {
@@ -909,6 +985,7 @@ a:hover {
 }
 
 .space-bar {
+  flex: none;
   height: 100%;
   background: var(--accent);
   border-radius: var(--radius-sm);
@@ -919,12 +996,14 @@ a:hover {
   background: var(--sage);
 }
 
-@media (max-width: 40rem) {
+@container (max-width: 32rem) {
   .space-row {
-    grid-template-columns: 8rem minmax(0, 1fr);
+    grid-template-columns: 1fr auto;
+    row-gap: var(--space-2xs);
   }
-  .space-row .space-px {
-    display: none;
+
+  .space-row .space-bar-track {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1104,19 +1183,34 @@ body.xray .cluster {
 }
 
 /* ==========================================================================
-   Responsive: cajón de índice en pantallas menores a 62rem
+   Responsive: cajón de índice en pantallas menores a 72rem
    ========================================================================== */
 .sidebar-backdrop {
   display: none;
 }
 
-@media (max-width: 62rem) {
+@media (max-width: 72rem) {
+  html {
+    scroll-padding-top: 5rem;
+  }
+
+  /* El índice solo se abre desde la cabecera: la mantenemos a mano */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-inner {
+    padding-block: var(--space-2xs);
+  }
+
   .menu-toggle {
     display: inline-flex;
   }
 
   .docs-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sidebar {
@@ -1130,12 +1224,14 @@ body.xray .cluster {
     padding: var(--space-m);
     z-index: 60;
     transform: translateX(-105%);
-    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    visibility: hidden; /* cerrado no recibe foco */
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 220ms;
     box-shadow: var(--shadow-drawer);
   }
 
   .sidebar[data-open="true"] {
     transform: translateX(0);
+    visibility: visible;
   }
 
   .sidebar-backdrop[data-open="true"] {
@@ -1148,14 +1244,68 @@ body.xray .cluster {
 }
 
 @media (max-width: 40rem) {
+  /* Una sola línea: selector y botón */
   .curve-dock {
-    border-radius: var(--radius-md);
-    padding: 0.6rem 0.75rem;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding: 0.4rem;
+  }
+
+  .dock-group:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dock-select {
+    inline-size: 100%;
+    text-overflow: ellipsis;
+  }
+
+  .dock-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .dock-stat,
+  .dock-extra {
+    display: none;
+  }
+
+  body {
+    padding-bottom: 5rem;
+  }
+
+  .code-block pre {
+    padding: var(--space-s);
+    font-size: 0.8125rem;
   }
 
   .topbar-link--desktop,
   .brand-version {
     display: none;
+  }
+}
+
+/* Objetivos táctiles cómodos */
+@media (pointer: coarse) {
+  .menu-toggle,
+  .chip-btn,
+  .copy-btn,
+  .dock-btn,
+  .dock-select,
+  .cal-input {
+    min-block-size: 2.75rem;
+  }
+
+  .toc-link {
+    padding-block: 0.6rem;
+  }
+
+  .demo-controls input[type="range"] {
+    min-block-size: 2.75rem;
   }
 }
 
