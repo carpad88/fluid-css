@@ -44,6 +44,11 @@
   --_fluid-d6: "data-curve no reconocido: " attr(data-curve) ". ";
 }
 
+/* 6. Variables retiradas en v1.0 que ya no hacen nada (solo se detectan en style="") */
+:is([style*="--type-fluid-from"], [style*="--type-fluid-to"], [style*="--vf-opsz-"])::before {
+  --_fluid-d7: "variable retirada en v1.0: usa --type-fluid-min/max; opsz ya sigue al font-size. ";
+}
+
 /* Borde y etiqueta fuera del flujo para no alterar el layout (misma lista que arriba) */
 :root:is([class^="type-"], [class*=" type-"]),
 [data-fluid]:is(
@@ -62,14 +67,15 @@
 [data-curve]:not(
   [data-curve="editorial"], [data-curve="linear"], [data-curve="ease-out"],
   [data-curve="ease-in"], [data-curve="ease-in-out"], [data-curve="dramatic"]
-) {
+),
+:is([style*="--type-fluid-from"], [style*="--type-fluid-to"], [style*="--vf-opsz-"]) {
   outline: 2px dashed #d00 !important;
   outline-offset: -2px !important;
 
   &::before {
     all: initial !important;
     content: "Fluid CSS: " var(--_fluid-d1, "") var(--_fluid-d2, "") var(--_fluid-d3, "")
-      var(--_fluid-d4, "") var(--_fluid-d5, "") var(--_fluid-d6, "") !important;
+      var(--_fluid-d4, "") var(--_fluid-d5, "") var(--_fluid-d6, "") var(--_fluid-d7, "") !important;
     position: absolute !important;
     z-index: 2147483647 !important;
     max-inline-size: 28rem !important;
@@ -80,7 +86,7 @@
   }
 }
 
-/* 6. Contenedor colapsado: container-type ignora a sus hijos al calcular el ancho */
+/* 7. Contenedor colapsado: container-type ignora a sus hijos al calcular el ancho */
 @container (inline-size < 1px) {
   [data-fluid] > * {
     outline: 2px dashed #d00 !important;

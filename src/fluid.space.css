@@ -6,6 +6,9 @@
 /* Mismo orden que fluid.css: garantiza la precedencia al importar este módulo suelto. */
 @layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.components, fluid.utilities;
 
+/* Cada .flow decide solo el ritmo de sus hijos directos: no se hereda a los .flow anidados. */
+@property --flow-space { syntax: "*"; inherits: false; }
+
 @layer fluid.space {
   :root,
   [data-fluid] > * {
@@ -46,15 +49,34 @@
     --space-xl-3xl: calc(var(--_xl-min) + (var(--_3xl-max) - var(--_xl-min)) * var(--_e));
   }
 
-  /* Ritmo vertical automático ligado a la altura de línea (lh) */
-  .flow > * + * {
-    margin-block-start: var(--flow-space, 1lh);
+  /* Ritmo vertical automático ligado a la altura de línea (lh).
+     Un .flow hijo directo de otro .flow necesita dos valores a la vez: el del padre para su
+     propio margen y el suyo para sus hijos. Por eso alternan --_flow-a y --_flow-b (3 niveles). */
+  .flow {
+    --_flow-a: var(--flow-space, var(--_flow-default, 1lh));
+  }
+
+  .flow > .flow {
+    --_flow-a: inherit;
+    --_flow-b: var(--flow-space, var(--_flow-default, 1lh));
+  }
+
+  .flow > .flow > .flow {
+    --_flow-a: var(--flow-space, var(--_flow-default, 1lh));
+    --_flow-b: inherit;
+  }
+
+  .flow > * + *,
+  .flow > .flow > .flow > * + * {
+    margin-block-start: var(--_flow-a);
+  }
+
+  .flow > .flow > * + * {
+    margin-block-start: var(--_flow-b);
   }
 
   /* Fallback para navegadores sin unidad lh (Chrome 99–108, Safari 15.4–16.3, Firefox 97–119) */
   @supports not (margin-block-start: 1lh) {
-    .flow > * + * {
-      margin-block-start: var(--flow-space, 1.5em);
-    }
+    :root { --_flow-default: 1.5em; }
   }
 }

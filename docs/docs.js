@@ -199,7 +199,7 @@
     const csSample = getComputedStyle(vfSample);
     const e = parseFloat(csInner.getPropertyValue("--_e")) || 0;
     const wght = Math.round(parseFloat(csSample.fontWeight) || 400);
-    const opsz = Math.round(16 + (72 - 16) * e);
+    const opsz = Math.round(Math.min(72, Math.max(6, parseFloat(csSample.fontSize)))); // eje de Newsreader: 6–72
     const fs = parseFloat(csSample.fontSize).toFixed(1);
     vfReadout.innerHTML = `
       <span>--_e <strong>${(e * 100).toFixed(0)}%</strong></span>

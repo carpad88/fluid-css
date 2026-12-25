@@ -42,10 +42,8 @@
     --page-max: 84rem;
     --measure: 65ch;
 
-    /* Variable Fonts (opt-in con .vf-wght / .vf-opsz / [data-vf]) */
+    /* Variable Fonts (opt-in con .vf-wght / [data-vf~="wght"]) */
     --vf-wght-min: 480;
     --vf-wght-max: 340;
-    --vf-opsz-min: 16;
-    --vf-opsz-max: 72;
   }
 }

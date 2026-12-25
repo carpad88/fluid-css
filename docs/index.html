@@ -6,7 +6,7 @@
   <title>Fluid CSS — Documentación y Caso de Uso Vivo</title>
   <meta
     name="description"
-    content="Documentación interactiva de Fluid CSS v0.6: micro-framework CSS container-first y guiado por curvas para tipografía, espacio y layout intrínseco sin JavaScript."
+    content="Documentación interactiva de Fluid CSS v1.0: micro-framework CSS container-first y guiado por curvas para tipografía, espacio y layout intrínseco sin JavaScript."
   />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,7 +43,7 @@
 
         <a class="brand" href="#inicio">
           <span class="brand-name type-h3">Fluid CSS</span>
-          <span class="brand-version type-xs">v0.6.1</span>
+          <span class="brand-version type-xs">v1.0.0</span>
         </a>
       </div>
 
@@ -105,7 +105,7 @@
       </nav>
 
       <div class="sidebar-meta stack type-xs" style="--stack-space: var(--space-3xs);">
-        <p class="mono">dist/fluid.min.css · 3.63 kB gzip</p>
+        <p class="mono">dist/fluid.min.css · 3.65 kB gzip</p>
         <p>Toda esta página está maquetada con la escala por defecto de Fluid CSS.</p>
       </div>
     </aside>
@@ -141,7 +141,7 @@
         </div>
 
         <div class="hero-facts type-sm">
-          <span class="hero-fact"><strong>3.63 kB</strong> <span class="mono">min + gzip</span></span>
+          <span class="hero-fact"><strong>3.65 kB</strong> <span class="mono">min + gzip</span></span>
           <span class="hero-fact"><strong>0 KB</strong> <span>JavaScript en runtime</span></span>
           <span class="hero-fact"><strong>6 curvas</strong> <span>en matemática CSS pura</span></span>
           <span class="hero-fact"><strong>WCAG 1.4.4</strong> <span>seguro hasta 500% zoom</span></span>
@@ -245,6 +245,37 @@
   <span class="tok-k">&lt;/div&gt;</span>
 <span class="tok-k">&lt;/article&gt;</span></code></pre>
         </div>
+
+        <h3 id="prefijo" class="type-h3">5. Prefijo opcional para convivir con otro framework</h3>
+        <p class="type-body measure muted">
+          Por defecto las clases y variables no llevan prefijo, y no lo necesitas si Fluid CSS es tu único
+          framework. Si convive con otro que también define <code>.p-m</code> o <code>--space-m</code>,
+          genera una copia con el prefijo que prefieras:
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span class="code-lang type-xs">Terminal</span>
+            <button class="copy-btn" type="button" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="tok-c"># Con el paquete instalado; añade --min para la versión minificada</span>
+npx fluid-css --prefix fl --out src/fluid.css</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span class="code-lang type-xs">HTML</span>
+            <button class="copy-btn" type="button" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="tok-k">&lt;article</span> <span class="tok-v">data-fluid</span><span class="tok-k">&gt;</span>
+  <span class="tok-k">&lt;div</span> <span class="tok-v">class</span>=<span class="tok-s">"fl-p-s-l fl-flow"</span> <span class="tok-v">style</span>=<span class="tok-s">"--fl-flow-space: var(--fl-space-s)"</span><span class="tok-k">&gt;</span>…<span class="tok-k">&lt;/div&gt;</span>
+<span class="tok-k">&lt;/article&gt;</span></code></pre>
+        </div>
+        <p class="type-sm measure muted">
+          El prefijo se aplica a todas las clases y variables, incluidas las de configuración
+          (<code>--fl-type-base-min</code>). No cambian las capas <code>fluid.*</code> ni los atributos
+          <code>data-fluid</code>, <code>data-curve</code> y <code>data-vf</code>.
+        </p>
       </section>
 
       <!-- 2. Arquitectura de capas -->
@@ -736,7 +767,7 @@
               <tr><td class="mono">.type-base <span class="subtle">(.type-body)</span></td><td class="mono">--step-0</td><td class="mono">1.60 → 1.50</td><td class="mono">0em</td><td>Párrafos (<code>&lt;p&gt;</code>), listas y cuerpo principal · <code>text-wrap: pretty</code></td></tr>
               <tr><td class="mono">.type-sm</td><td class="mono">--step--1</td><td class="mono">1.50 → 1.45</td><td class="mono">0.005em → 0em</td><td>Metadatos, tablas, subtítulos secundarios y controles</td></tr>
               <tr><td class="mono">.type-xs</td><td class="mono">--step--2</td><td class="mono">1.45 → 1.40</td><td class="mono">0.02em → 0.01em</td><td>Etiquetas, badges, captions y telemetría</td></tr>
-              <tr><td class="mono">.type-fluid</td><td class="mono">--type-fluid-from / to</td><td class="mono">1.20 → 1.05</td><td class="mono">0em → -0.02em</td><td>Display arbitrario fuera de escala · no heredable (<code>@property</code>)</td></tr>
+              <tr><td class="mono">.type-fluid</td><td class="mono">--type-fluid-min / max</td><td class="mono">1.20 → 1.05</td><td class="mono">0em → -0.02em</td><td>Display arbitrario fuera de escala · no heredable (<code>@property</code>)</td></tr>
             </tbody>
           </table>
         </div>
@@ -764,7 +795,7 @@
 }
 
 <span class="tok-c">&lt;!-- 2. Display arbitrario fuera de la escala modular con .type-fluid --&gt;</span>
-<span class="tok-k">&lt;h1</span> <span class="tok-v">class</span>=<span class="tok-s">"type-fluid"</span> <span class="tok-v">style</span>=<span class="tok-s">"--type-fluid-from: 4.25rem; --type-fluid-to: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84;"</span><span class="tok-k">&gt;</span>
+<span class="tok-k">&lt;h1</span> <span class="tok-v">class</span>=<span class="tok-s">"type-fluid"</span> <span class="tok-v">style</span>=<span class="tok-s">"--type-fluid-min: 4.25rem; --type-fluid-max: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84;"</span><span class="tok-k">&gt;</span>
   Titular condensado gigante
 <span class="tok-k">&lt;/h1&gt;</span></code></pre>
         </div>
@@ -829,10 +860,12 @@
 
         <h3 class="type-h3">Variable Fonts opt-in (<code>.vf-wght</code> y <code>.vf-opsz</code>)</h3>
         <p class="type-body measure muted">
-          Si cargas una fuente variable (como <em>Newsreader</em> en esta página), puedes acoplar el peso
-          y el eje óptico <code>opsz</code> al progreso <code>--_e</code> mediante clases o el atributo
-          <code>data-vf="wght opsz"</code>. En anchos pequeños el titular gana peso para mantenerse firme;
-          en anchos grandes se estiliza y activa el corte óptico display.
+          Si cargas una fuente variable (como <em>Newsreader</em> en esta página), <code>.vf-wght</code>
+          acopla el peso al progreso <code>--_e</code>: en anchos pequeños el titular gana peso para
+          mantenerse firme y en anchos grandes se estiliza. El tamaño óptico <code>opsz</code> sigue al
+          <code>font-size</code> real. El navegador ya lo hace por defecto; <code>.vf-opsz</code> lo
+          reactiva si otra hoja usa <code>font-optical-sizing: none</code>. También puedes usar el atributo
+          <code>data-vf="wght opsz"</code>.
         </p>
 
         <div class="demo-stage p-xs-m stack" style="--stack-space: var(--space-s);">
@@ -1001,7 +1034,9 @@
           entre párrafos y bloques acompaña automáticamente la tipografía activa. Puedes modularlo con
           <code>.flow-tight</code> (<code>0.65lh</code>), <code>.flow-normal</code> (<code>1lh</code>),
           <code>.flow-loose</code> (<code>1.5lh</code>), <code>.flow-s-l</code>, <code>.flow-m-xl</code>
-          o definiendo <code>--flow-space</code> localmente.
+          o definiendo <code>--flow-space</code> en el propio <code>.flow</code>. El valor se aplica solo a
+          sus hijos directos: un <code>.flow</code> anidado empieza de nuevo en <code>1lh</code>. Para cambiar
+          el margen de un solo hijo usa <code>.mt-*</code>.
         </p>
       </section>
 
@@ -1028,6 +1063,8 @@
             <code>--cluster-space</code> y <code>--flow-space</code> no se declaran en <code>:root</code> a
             propósito: cada primitiva lee un fallback seguro (por ejemplo <code>var(--grid-min, 18rem)</code>)
             para que solo tengas que definirlas en el elemento donde necesitas cambiar el comportamiento.
+            No se heredan: afectan a esa primitiva y no a las que contiene. Para cambiar el valor por defecto
+            de todas, usa la clase: <code>.stack { --stack-space: var(--space-l); }</code>.
           </p>
         </div>
 
@@ -1212,7 +1249,7 @@
               <tr><td class="mono">--type-ratio-min / max</td><td class="mono">1.15 / 1.25</td><td>Global / Local</td><td>Razón modular tipográfica en mínimo y máximo (para WCAG, el tamaño final de cada paso que uses debe cumplir <code>max/min ≤ 2.5</code>; subir la razón afecta sobre todo a los pasos <code>6</code> y <code>7</code>).</td></tr>
               <tr><td class="mono">--type-&lt;rol&gt;-lh-min / max</td><td class="mono">por rol</td><td><code>.type-*</code></td><td>Sobrescribe el rango de <code>line-height</code> de cualquier rol (<code>display</code>, <code>h1</code>–<code>h4</code>, <code>body</code>, <code>sm</code>, <code>xs</code>).</td></tr>
               <tr><td class="mono">--type-&lt;rol&gt;-ls-min / max</td><td class="mono">por rol</td><td><code>.type-*</code></td><td>Sobrescribe el rango de <code>letter-spacing</code> de cualquier rol tipográfico.</td></tr>
-              <tr><td class="mono">--type-fluid-from / to</td><td class="mono">var(--step-0)</td><td><code>.type-fluid</code></td><td>Tamaños mínimo y máximo arbitrarios para titulares fuera de la escala (junto a <code>--type-fluid-lh-min/max</code> y <code>--type-fluid-ls-min/max</code>; registrados con <code>inherits: false</code>).</td></tr>
+              <tr><td class="mono">--type-fluid-min / max</td><td class="mono">var(--step-0)</td><td><code>.type-fluid</code></td><td>Tamaños mínimo y máximo arbitrarios para titulares fuera de la escala (junto a <code>--type-fluid-lh-min/max</code> y <code>--type-fluid-ls-min/max</code>; registrados con <code>inherits: false</code>).</td></tr>
               <tr><td class="mono">--space-base-min / max</td><td class="mono">1rem / 1.25rem</td><td>Global / Local</td><td>Unidad espacial base que alimenta <code>--space-*</code> y pares asimétricos.</td></tr>
               <tr><td class="mono">--space-3xs-k … 3xl-k</td><td class="mono">0.25 … 6</td><td>Global / Local</td><td>Multiplicadores únicos para todos los pasos espaciales (<code>0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6</code>).</td></tr>
               <tr><td class="mono">--page-max</td><td class="mono">84rem</td><td><code>.container-page</code></td><td>Ancho máximo de <code>.container-page</code>.</td></tr>
@@ -1223,7 +1260,6 @@
               <tr><td class="mono">--cluster-space</td><td class="mono">var(--space-s)</td><td><code>.cluster</code></td><td>Separación entre elementos de <code>.cluster</code>.</td></tr>
               <tr><td class="mono">--flow-space</td><td class="mono">1lh <span class="subtle">(fallback)</span></td><td><code>.flow</code></td><td>Margen superior entre hermanos dentro de <code>.flow</code>.</td></tr>
               <tr><td class="mono">--vf-wght-min / max</td><td class="mono">480 / 340</td><td><code>.vf-wght</code></td><td>Rango de peso interpolado para fuentes variables.</td></tr>
-              <tr><td class="mono">--vf-opsz-min / max</td><td class="mono">16 / 72</td><td><code>.vf-opsz</code></td><td>Rango del eje óptico <code>opsz</code> interpolado por <code>--_e</code>.</td></tr>
             </tbody>
           </table>
         </div>
@@ -1307,7 +1343,7 @@ npm i --no-save playwright &amp;&amp; PLAYWRIGHT_SKIP_BROWSER_GC=1 npx playwrigh
 
       <footer class="docs-footer pt-l mt-l flow flow-tight type-sm">
         <p>
-          <strong>Fluid CSS v0.6.1</strong> · Licencia MIT · Sin dependencias ni JavaScript en runtime.
+          <strong>Fluid CSS v1.0.0</strong> · Licencia MIT · Sin dependencias ni JavaScript en runtime.
         </p>
         <p class="subtle">
           Explora también el <a href="./revista.html">caso de uso editorial completo («Forma &amp; Materia»)</a>

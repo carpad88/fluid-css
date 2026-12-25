@@ -28,7 +28,7 @@
 | :--- | :--- | :--- |
 | `fluid.config.css` | `fluid.config` | Tokens editables por proyecto (rangos, curva por defecto, base, ratios y Variable Fonts). |
 | `fluid.engine.css` | `fluid.engine` | Cálculo de `--_t`/`--_e` con `tan(atan2())`, familias de curvas matemáticas (`pow()`, smoothstep, smootherstep), presets `data-curve` y `[data-fluid]`. |
-| `fluid.type.css` | `fluid.type` | Escala modular fluida (`step -2` a `7`), roles compuestos y ejes de Variable Fonts opt-in (`.vf-wght`, `.vf-opsz`). |
+| `fluid.type.css` | `fluid.type` | Escala modular fluida (`step -2` a `7`), roles compuestos y Variable Fonts opt-in (`.vf-wght`, `.vf-opsz`). |
 | `fluid.space.css` | `fluid.space` | Escala espacial fluida, pares asimétricos (`s-l`, `m-xl`, etc.) y ritmo vertical (`.flow` con `lh`). |
 | `fluid.layout.css` | `fluid.layout` | Primitivas intrínsecas (`.container-page`, `.stack`, `.cluster`, `.grid-fluid`, `.measure`). |
 | `fluid.utilities.css` | `fluid.utilities` | Matriz completa familia × valor de padding, margin, `.gap-*` y `.flow-*`, más `.mx-auto`. Generado desde `scripts/utilities.mjs`. |
@@ -152,13 +152,13 @@ Cada nivel agrupa **tamaño + leading inverso + tracking**, todos impulsados por
 | `.type-base` (`.type-body`) | `0` | `1.60 → 1.50` | `0em → 0em` | Párrafos (`<p>`) y cuerpo principal |
 | `.type-sm` | `-1` | `1.50 → 1.45` | `0.005em → 0em` | Metadatos, subtítulos, tablas |
 | `.type-xs` | `-2` | `1.45 → 1.40` | `0.02em → 0.01em` | Etiquetas, badges, captions |
-| `.type-fluid` | *libre* | `--type-fluid-lh-min/max` (`1.20 → 1.05`) | `--type-fluid-ls-min/max` (`0em → -0.02em`) | Display arbitrario fuera de escala (`--type-fluid-from` → `--type-fluid-to`, no heredable vía `@property`) |
+| `.type-fluid` | *libre* | `--type-fluid-lh-min/max` (`1.20 → 1.05`) | `--type-fluid-ls-min/max` (`0em → -0.02em`) | Display arbitrario fuera de escala (`--type-fluid-min` → `--type-fluid-max`, no heredable vía `@property`) |
 
 ### 4.3. Recorte óptico opt-in (`.type-trim`)
 
 Detrás de `@supports (text-box-trim: trim-both)`, `.type-trim` recorta el *half-leading* superior e inferior del bloque de texto (`text-box-trim: trim-both; text-box-edge: var(--type-trim-edge, cap alphabetic);`) para alinear titulares, botones o texto junto a iconos a su *cap-height* y línea base reales sin alterar el interlineado interno.
 
-*(Opcionalmente, si se usan Variable Fonts, el mismo `--_e` puede modular `font-variation-settings` como `opsz` o `wght`.)*
+*(Opcionalmente, si se usan Variable Fonts, `.vf-wght` modula el peso con el mismo `--_e`. El eje `opsz` sigue al `font-size` real.)*
 
 ---
 
@@ -196,10 +196,11 @@ Para casos donde un espacio debe ser compacto en contenedores estrechos pero muy
 Utilidad `.flow` para mantener ritmo vertical proporcional a la altura de línea actual:
 
 ```css
-.flow > * + * {
-  margin-block-start: var(--flow-space, 1lh);
-}
+.flow { --_flow-a: var(--flow-space, 1lh); }
+.flow > * + * { margin-block-start: var(--_flow-a); }
 ```
+
+`--flow-space` no se hereda y gobierna solo a los hijos directos. Un `.flow` que es hijo directo de otro necesita dos valores (el del padre para su propio margen y el suyo para sus hijos), así que los niveles alternan entre `--_flow-a` y `--_flow-b`, hasta tres seguidos.
 
 ---
 
@@ -251,7 +252,7 @@ Soporte completo: **Chrome/Edge 120+** (`pow()`), **Safari 16.4+**, **Firefox 12
 
 ---
 
-## 8. Novedades integradas en v0.2–v0.5
+## 8. Historial de cambios
 
 1. **Motor matemático CSS puro (sin `animation`):** Los hijos de `[data-fluid]` pueden animarse libremente y el escalado es inmune a resets de `prefers-reduced-motion`.
 2. **Primitivas de layout (`fluid.layout.css`):** `.container-page`, `.stack`, `.cluster`, `.grid-fluid` y `.measure` (`65ch`).
@@ -270,4 +271,9 @@ Soporte completo: **Chrome/Edge 120+** (`pow()`), **Safari 16.4+**, **Firefox 12
     - `.type-xs` ya no encoge al crecer el contenedor.
     - La suite corre en Chrome, Firefox y WebKit, también en GitHub Actions.
 12. **Documentación responsiva y demos redimensionables (v0.6.1):** `docs/index.html` se adapta de 320 a 1280px (tablas en fichas, índice lateral plegable, sin desborde horizontal). Cada demo cambia su propio ancho con un deslizador o un tirador (`docs/resizer.js`), sin redimensionar la ventana; si el ancho no cabe, se muestra a escala. La demo de revista pasa de `index.html` a `docs/revista.html`, porque GitHub Pages solo publica `docs/`. Sin cambios en el CSS del framework.
-13. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` (y sincroniza `docs/fluid.min.css`, versión y tamaño gzip en `docs/index.html` y `README.md`), y `npm test` ejecuta la suite de regresión en Chrome y Firefox sin dependencias externas (WebKit es opcional, vía Playwright).
+13. **API estable (v1.0.0, con cambios incompatibles; guía de migración en `README.md`):**
+    - Prefijo opcional, desactivado por defecto: `npx fluid-css --prefix fl --out …` renombra clases y variables para convivir con otro framework.
+    - `--flow-space`, `--stack-space`, `--cluster-space`, `--grid-space` y `--grid-min` no se heredan. Un `.flow` anidado ya no hereda el ritmo exterior ni aplica el suyo a su propio margen.
+    - `.type-fluid` usa `--type-fluid-min/max`, como el resto de tokens, en lugar de `from/to`.
+    - `.vf-opsz` deja el tamaño óptico en manos de `font-optical-sizing: auto` (`opsz` = `font-size` en px). Se retiran `--vf-opsz-min/max`.
+14. **Empaquetado y pruebas automatizadas:** `npm run build` genera `dist/fluid.css` + `dist/fluid.min.css` (y sincroniza `docs/fluid.min.css`, versión y tamaño gzip en `docs/index.html` y `README.md`), y `npm test` ejecuta la suite de regresión en Chrome y Firefox sin dependencias externas (WebKit es opcional, vía Playwright).

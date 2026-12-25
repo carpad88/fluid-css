@@ -6,6 +6,13 @@
 /* Mismo orden que fluid.css: garantiza la precedencia al importar este módulo suelto. */
 @layer reset, fluid.config, fluid.engine, fluid.type, fluid.space, fluid.layout, fluid.components, fluid.utilities;
 
+/* Ajustes de una sola primitiva: no se heredan a las primitivas anidadas.
+   Para cambiar el valor por defecto de todas: .stack { --stack-space: … } en tu CSS. */
+@property --stack-space { syntax: "*"; inherits: false; }
+@property --cluster-space { syntax: "*"; inherits: false; }
+@property --grid-space { syntax: "*"; inherits: false; }
+@property --grid-min { syntax: "*"; inherits: false; }
+
 @layer fluid.layout {
   /* Contenedor centrado de página con margen lateral fluido */
   .container-page {

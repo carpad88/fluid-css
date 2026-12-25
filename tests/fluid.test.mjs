@@ -1,9 +1,11 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { minifyCss } from "../scripts/minify.mjs";
+import { prefixCss } from "../scripts/prefix.mjs";
 import { matrixClasses } from "../scripts/utilities.mjs";
 import { resolveBrowsers } from "./browsers.mjs";
 
@@ -415,17 +417,17 @@ for (const { name, available, create } of await resolveBrowsers(cssText)) descri
     assertClose(res.max.lsEm, -0.02, 0.005, "custom display tracking at max");
   });
 
-  it("13. .type-fluid interpolates arbitrary display pairs (--type-fluid-from / --type-fluid-to)", async () => {
+  it("13. .type-fluid interpolates arbitrary display pairs (--type-fluid-min / --type-fluid-max)", async () => {
     await browser.setViewport(1280);
     await browser.setHTML(`
       <div id="min" data-fluid style="width:256px;">
-        <h1 class="type-fluid" style="--type-fluid-from: 4.25rem; --type-fluid-to: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84; --type-fluid-ls-min: -0.01em; --type-fluid-ls-max: -0.01em;">Hero</h1>
+        <h1 class="type-fluid" style="--type-fluid-min: 4.25rem; --type-fluid-max: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84; --type-fluid-ls-min: -0.01em; --type-fluid-ls-max: -0.01em;">Hero</h1>
       </div>
       <div id="mid" data-fluid data-curve="linear" style="width:512px;">
-        <h1 class="type-fluid" style="--type-fluid-from: 4.25rem; --type-fluid-to: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84; --type-fluid-ls-min: -0.01em; --type-fluid-ls-max: -0.01em;">Hero</h1>
+        <h1 class="type-fluid" style="--type-fluid-min: 4.25rem; --type-fluid-max: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84; --type-fluid-ls-min: -0.01em; --type-fluid-ls-max: -0.01em;">Hero</h1>
       </div>
       <div id="max" data-fluid style="width:768px;">
-        <h1 class="type-fluid" style="--type-fluid-from: 4.25rem; --type-fluid-to: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84; --type-fluid-ls-min: -0.01em; --type-fluid-ls-max: -0.01em;">Hero</h1>
+        <h1 class="type-fluid" style="--type-fluid-min: 4.25rem; --type-fluid-max: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84; --type-fluid-ls-min: -0.01em; --type-fluid-ls-max: -0.01em;">Hero</h1>
       </div>
     `);
 
@@ -474,7 +476,7 @@ for (const { name, available, create } of await resolveBrowsers(cssText)) descri
     await browser.setViewport(1280);
     await browser.setHTML(`
       <div data-fluid style="width: 768px;">
-        <div id="parent-tf" class="type-fluid" style="--type-fluid-from: 4rem; --type-fluid-to: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84;">
+        <div id="parent-tf" class="type-fluid" style="--type-fluid-min: 4rem; --type-fluid-max: 7rem; --type-fluid-lh-min: 0.88; --type-fluid-lh-max: 0.84;">
           Parent
           <span id="child-tf" class="type-fluid">Child without overrides</span>
         </div>
@@ -802,6 +804,8 @@ for (const { name, available, create } of await resolveBrowsers(cssText)) descri
       <div id="typo" data-fluid data-curve="easeout"><p>x</p></div>
       <div class="cluster"><div data-fluid><p id="zero">x</p></div></div>
       <div id="both" data-fluid class="p-m">x</div>
+      <h1 id="removed" class="type-fluid" style="--type-fluid-from: 2rem">x</h1>
+      <h1 id="ok-range" class="type-fluid" style="--type-fluid-min: 2rem; --type-fluid-max: 3rem">x</h1>
       `,
       "",
       `class="type-body"`,
@@ -813,6 +817,7 @@ for (const { name, available, create } of await resolveBrowsers(cssText)) descri
     const expected = {
       HTML: "<html>", "on-container": "escala exterior", nested: "hijo directo", text: "ningún elemento hijo",
       curve: "solo actúa", typo: "easeout", zero: "0px", both: "ningún elemento hijo",
+      removed: "retirada en v1.0",
     };
     assert.deepEqual(Object.keys(flagged).sort(), Object.keys(expected).sort());
     for (const [id, text] of Object.entries(expected)) assert.ok(flagged[id].includes(text), `${id}: ${flagged[id]}`);
@@ -888,17 +893,91 @@ for (const { name, available, create } of await resolveBrowsers(cssText)) descri
       }
     }
   });
+
+  it("28. Each .flow sets the rhythm of its own children only", async () => {
+    await browser.setHTML(`
+      <div class="flow" style="--flow-space:40px; line-height:20px; font-size:16px">
+        <p>x</p><p data-mt="40">set by the parent</p>
+        <p data-mt="7" style="margin-block-start:7px">own margin wins</p>
+        <div data-mt="40" class="flow"><p>x</p><p data-mt="20">default</p>
+          <div data-mt="20" class="flow" style="--flow-space:5px"><p>x</p><p data-mt="5">third level</p></div>
+        </div>
+        <div data-mt="40" class="flow flow-0"><p>x</p><p data-mt="0">x</p></div>
+        <div data-mt="40"><div class="flow"><p>x</p><p data-mt="20">not a direct child</p></div></div>
+      </div>
+      <div class="flow flow-s" style="line-height:20px"><p>x</p><div data-mt="space-s" class="flow flow-tight"><p>x</p><p data-mt="13">x</p></div></div>`);
+    const res = await browser.eval(`(() => {
+      const s = document.createElement('div'); s.style.marginTop = 'var(--space-s)'; document.body.append(s);
+      const spaceS = parseFloat(getComputedStyle(s).marginTop);
+      return [...document.querySelectorAll('[data-mt]')].map((el) => {
+        const want = el.dataset.mt === 'space-s' ? spaceS : Number(el.dataset.mt);
+        return [el.className + ' ' + el.textContent.trim().slice(0, 20), parseFloat(getComputedStyle(el).marginTop), want];
+      });
+    })()`);
+    for (const [label, got, want] of res) assertClose(got, want, 0.1, label);
+  });
+
+  it("29. --stack-space, --cluster-space, --grid-space and --grid-min do not leak into nested primitives", async () => {
+    await browser.setHTML(`
+      <div style="width:900px; --stack-space:99px; --cluster-space:99px; --grid-space:99px; --grid-min:99px">
+        <div id="own" class="stack" style="--stack-space:3px"><div class="stack" data-ref="--space-m"></div></div>
+        <div class="cluster" style="--cluster-space:3px"><div class="cluster" data-ref="--space-s"></div></div>
+        <div class="grid-fluid" style="--grid-space:3px; --grid-min:900px"><div class="grid-fluid" id="grid" data-ref="--space-m"><i></i><i></i><i></i></div></div>
+      </div>`);
+    const res = await browser.eval(`(() => {
+      const gap = (el) => parseFloat(getComputedStyle(el).rowGap);
+      return { own: gap(document.getElementById('own')),
+        nested: [...document.querySelectorAll('[data-ref]')].map((el) => {
+          const probe = document.createElement('b'); probe.style.cssText = 'display:block;width:var(' + el.dataset.ref + ')'; document.body.append(probe);
+          return [el.className, gap(el), parseFloat(getComputedStyle(probe).width)];
+        }),
+        columns: getComputedStyle(document.getElementById('grid')).gridTemplateColumns.split(' ').length };
+    })()`);
+    assertClose(res.own, 3, 0.1, "own --stack-space");
+    for (const [label, got, want] of res.nested) assertClose(got, want, 0.1, `nested .${label}`);
+    assert.equal(res.columns, 2, "nested .grid-fluid uses the default --grid-min (2 × 18rem in 900px)");
+  });
+
+  it("30. .vf-opsz leaves optical size to the real font-size, even under font-optical-sizing: none", async () => {
+    await browser.setHTML(`<div style="font-optical-sizing:none">
+      <p id="a" class="type-3xl vf-opsz vf-wght">x</p><p id="b" data-vf="opsz">x</p></div>`);
+    const res = await browser.eval(`['a', 'b'].map((id) => {
+      const cs = getComputedStyle(document.getElementById(id));
+      return [cs.fontOpticalSizing, cs.fontVariationSettings];
+    })`);
+    assert.deepEqual(res, [["auto", "normal"], ["auto", "normal"]]);
+  });
+
+  it("31. The prefixed build renders like the original and coexists with another framework", async () => {
+    const body = (p) => `
+      <article data-fluid data-curve="dramatic" style="width:500px"><div class="${p}p-s-l ${p}flow ${p}flow-tight">
+        <h2 class="${p}type-h2">Title</h2><p class="${p}type-body">Text</p>
+        <p class="${p}type-fluid" style="--${p}type-fluid-min:2rem; --${p}type-fluid-max:5rem">Big</p>
+        <div class="${p}grid-fluid" style="--${p}grid-min:6rem"><i>a</i><i>b</i></div><div class="${p}stack ${p}mt-0"><i>a</i><i>b</i></div>
+      </div></article>`;
+    // Same names as Fluid CSS, no layers: it would win over the unprefixed build
+    const other = `:root { --space-m: 1px; --step-3: 1px; --_e: 0; } .type-h2, .p-s-l, .stack { font-size: 1px; padding: 99px; }`;
+    const measure = () => browser.eval(`[...document.querySelectorAll('article, article *')].map((el) => {
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+      return [cs.fontSize, cs.lineHeight, cs.letterSpacing, cs.paddingTop, cs.marginTop, cs.rowGap, r.width, r.height];
+    })`);
+    await browser.setViewport(1280);
+    await browser.setHTML(body(""));
+    const original = await measure();
+    await browser.setHTML(body("fl-"), other, "", prefixCss(cssText, "fl"));
+    assert.deepEqual(await measure(), original);
+  });
 });
 
 describe("Fluid CSS — static checks", () => {
-  it("28. Minifier keeps descendant pseudo-class selectors and calc() operators", () => {
+  it("32. Minifier keeps descendant pseudo-class selectors and calc() operators", () => {
     assert.equal(
       minifyCss(".a :hover , .b > * + * {\n  width: calc(1px + 2px) ;\n}"),
       ".a :hover,.b>* + *{width:calc(1px + 2px)}\n"
     );
   });
 
-  it("29. docs/index.html documents every public class and scale token", () => {
+  it("33. docs/index.html documents every public class and scale token", () => {
     const docs = readFileSync(resolve(root, "docs/index.html"), "utf8");
     const classes = new Set(cssText.match(/\.[a-z][\w-]*(?=[^{}]*\{)/g));
     const tokens = new Set(cssText.match(/--(?:space|step)-[\w-]+(?=:)/g).filter((t) => !t.endsWith("-k")));
@@ -910,7 +989,7 @@ describe("Fluid CSS — static checks", () => {
     assert.deepEqual([...classes, ...tokens].filter((n) => !matrix.has(n) && !listed(n)), []);
   });
 
-  it("30. Local links and assets in the docs resolve inside docs/ (all GitHub Pages publishes)", () => {
+  it("34. Local links and assets in the docs resolve inside docs/ (all GitHub Pages publishes)", () => {
     const docsDir = resolve(root, "docs");
     for (const page of ["index.html", "revista.html"]) {
       const html = readFileSync(resolve(docsDir, page), "utf8");
@@ -922,6 +1001,31 @@ describe("Fluid CSS — static checks", () => {
         assert.ok(existsSync(target), `${page}: ${url} does not exist`);
         if (hash) assert.ok(readFileSync(target, "utf8").includes(`id="${hash}"`), `${page}: ${url} has no matching id`);
       }
+    }
+  });
+
+  it("35. Prefix tool renames every class and custom property, and nothing else", () => {
+    for (const file of ["dist/fluid.css", "dist/fluid.min.css", "src/fluid.debug.css"]) {
+      const css = readFileSync(resolve(root, file), "utf8");
+      const out = prefixCss(css, "fl-");
+      const code = out.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@layer[^{;]*/g, "");
+      const names = code.replace(/"[^"]*"/g, '""').match(/\.[a-z][\w-]*|(?<![\w-])--[a-z_][\w-]*/g);
+      assert.deepEqual(names.filter((name) => !/^(?:\.|--)fl-/.test(name)), [], file);
+      assert.doesNotMatch(code, /\[class[*^]="(?! ?fl-)/, file);
+      assert.equal(out.replaceAll("fl-", ""), css, `${file}: only the prefix is added`);
+    }
+  });
+
+  it("36. CLI writes the prefixed bundle and rejects bad input", () => {
+    const cli = resolve(root, "bin/fluid-css.mjs");
+    const run = (...args) => execFileSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+    assert.equal(run("--prefix", "fl", "--min"), prefixCss(readFileSync(resolve(root, "dist/fluid.min.css"), "utf8"), "fl-"));
+    assert.match(run("--prefix", "fl", "--debug"), /\[class\^="fl-type-"\]/);
+    for (const args of [[], ["--prefix", "9x"], ["--prefix", "a.b"], ["--nope"]]) {
+      const { status, stderr, stdout } = spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+      assert.equal(status, 1, args.join(" "));
+      assert.match(stderr, /Uso: fluid-css/);
+      assert.equal(stdout, "");
     }
   });
 });

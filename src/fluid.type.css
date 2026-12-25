@@ -8,8 +8,8 @@
 
 /* Evita herencia accidental al anidar .type-fluid dentro de .type-fluid.
    Con syntax: "*" sin initial-value, var() sigue aplicando sus fallbacks. */
-@property --type-fluid-from { syntax: "*"; inherits: false; }
-@property --type-fluid-to { syntax: "*"; inherits: false; }
+@property --type-fluid-min { syntax: "*"; inherits: false; }
+@property --type-fluid-max { syntax: "*"; inherits: false; }
 @property --type-fluid-lh-min { syntax: "*"; inherits: false; }
 @property --type-fluid-lh-max { syntax: "*"; inherits: false; }
 @property --type-fluid-ls-min { syntax: "*"; inherits: false; }
@@ -173,8 +173,8 @@
 
   /* Interpolación tipográfica libre fuera de la escala modular (ej. display 4.25rem → 7rem) */
   .type-fluid {
-    --_fs-min: var(--type-fluid-from, var(--step-0));
-    --_fs-max: var(--type-fluid-to, var(--_fs-min));
+    --_fs-min: var(--type-fluid-min, var(--step-0));
+    --_fs-max: var(--type-fluid-max, var(--_fs-min));
     --_lh-min: var(--type-fluid-lh-min, 1.20);
     --_lh-max: var(--type-fluid-lh-max, 1.05);
     --_ls-min: var(--type-fluid-ls-min, 0em);
@@ -194,7 +194,7 @@
     }
   }
 
-  /* Variable Fonts (opt-in): conecta ejes tipográficos a la misma curva --_e */
+  /* Variable Fonts (opt-in): el peso sigue la curva --_e; el tamaño óptico, el font-size real */
   .vf-wght,
   [data-vf~="wght"] {
     font-weight: calc(var(--vf-wght-min) + (var(--vf-wght-max) - var(--vf-wght-min)) * var(--_e));
@@ -202,7 +202,6 @@
 
   .vf-opsz,
   [data-vf~="opsz"] {
-    font-optical-sizing: none;
-    font-variation-settings: "opsz" calc(var(--vf-opsz-min) + (var(--vf-opsz-max) - var(--vf-opsz-min)) * var(--_e));
+    font-optical-sizing: auto; /* opsz = font-size en px, limitado al rango de la fuente */
   }
 }

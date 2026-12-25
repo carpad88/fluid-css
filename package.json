@@ -1,6 +1,6 @@
 {
   "name": "fluid-css",
-  "version": "0.6.1",
+  "version": "1.0.0",
   "description": "Container-first, curve-driven fluid CSS framework for typography, leading, tracking, spacing, and intrinsic layout.",
   "type": "module",
   "style": "./dist/fluid.css",
@@ -16,9 +16,14 @@
     "./utilities": "./src/fluid.utilities.css",
     "./debug": "./src/fluid.debug.css"
   },
+  "bin": {
+    "fluid-css": "bin/fluid-css.mjs"
+  },
   "files": [
+    "bin",
     "dist",
     "src",
+    "scripts/prefix.mjs",
     "README.md",
     "SPEC.md"
   ],

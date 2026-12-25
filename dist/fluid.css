@@ -1,4 +1,4 @@
-/*! Fluid CSS v0.6.1 | MIT License | Container-first, curve-driven CSS */
+/*! Fluid CSS v1.0.0 | MIT License | Container-first, curve-driven CSS */
 
 /* ==========================================================================
    Fluid CSS — Entrypoint
@@ -47,11 +47,9 @@
     --page-max: 84rem;
     --measure: 65ch;
 
-    /* Variable Fonts (opt-in con .vf-wght / .vf-opsz / [data-vf]) */
+    /* Variable Fonts (opt-in con .vf-wght / [data-vf~="wght"]) */
     --vf-wght-min: 480;
     --vf-wght-max: 340;
-    --vf-opsz-min: 16;
-    --vf-opsz-max: 72;
   }
 }
 /* ==========================================================================
@@ -199,8 +197,8 @@
 
 /* Evita herencia accidental al anidar .type-fluid dentro de .type-fluid.
    Con syntax: "*" sin initial-value, var() sigue aplicando sus fallbacks. */
-@property --type-fluid-from { syntax: "*"; inherits: false; }
-@property --type-fluid-to { syntax: "*"; inherits: false; }
+@property --type-fluid-min { syntax: "*"; inherits: false; }
+@property --type-fluid-max { syntax: "*"; inherits: false; }
 @property --type-fluid-lh-min { syntax: "*"; inherits: false; }
 @property --type-fluid-lh-max { syntax: "*"; inherits: false; }
 @property --type-fluid-ls-min { syntax: "*"; inherits: false; }
@@ -364,8 +362,8 @@
 
   /* Interpolación tipográfica libre fuera de la escala modular (ej. display 4.25rem → 7rem) */
   .type-fluid {
-    --_fs-min: var(--type-fluid-from, var(--step-0));
-    --_fs-max: var(--type-fluid-to, var(--_fs-min));
+    --_fs-min: var(--type-fluid-min, var(--step-0));
+    --_fs-max: var(--type-fluid-max, var(--_fs-min));
     --_lh-min: var(--type-fluid-lh-min, 1.20);
     --_lh-max: var(--type-fluid-lh-max, 1.05);
     --_ls-min: var(--type-fluid-ls-min, 0em);
@@ -385,7 +383,7 @@
     }
   }
 
-  /* Variable Fonts (opt-in): conecta ejes tipográficos a la misma curva --_e */
+  /* Variable Fonts (opt-in): el peso sigue la curva --_e; el tamaño óptico, el font-size real */
   .vf-wght,
   [data-vf~="wght"] {
     font-weight: calc(var(--vf-wght-min) + (var(--vf-wght-max) - var(--vf-wght-min)) * var(--_e));
@@ -393,14 +391,16 @@
 
   .vf-opsz,
   [data-vf~="opsz"] {
-    font-optical-sizing: none;
-    font-variation-settings: "opsz" calc(var(--vf-opsz-min) + (var(--vf-opsz-max) - var(--vf-opsz-min)) * var(--_e));
+    font-optical-sizing: auto; /* opsz = font-size en px, limitado al rango de la fuente */
   }
 }
 /* ==========================================================================
    Fluid CSS — Space Layer
    Escala espacial fluida + pares asimétricos derivados de --space-*-k + ritmo (lh).
    ========================================================================== */
+
+/* Cada .flow decide solo el ritmo de sus hijos directos: no se hereda a los .flow anidados. */
+@property --flow-space { syntax: "*"; inherits: false; }
 
 @layer fluid.space {
   :root,
@@ -442,22 +442,48 @@
     --space-xl-3xl: calc(var(--_xl-min) + (var(--_3xl-max) - var(--_xl-min)) * var(--_e));
   }
 
-  /* Ritmo vertical automático ligado a la altura de línea (lh) */
-  .flow > * + * {
-    margin-block-start: var(--flow-space, 1lh);
+  /* Ritmo vertical automático ligado a la altura de línea (lh).
+     Un .flow hijo directo de otro .flow necesita dos valores a la vez: el del padre para su
+     propio margen y el suyo para sus hijos. Por eso alternan --_flow-a y --_flow-b (3 niveles). */
+  .flow {
+    --_flow-a: var(--flow-space, var(--_flow-default, 1lh));
+  }
+
+  .flow > .flow {
+    --_flow-a: inherit;
+    --_flow-b: var(--flow-space, var(--_flow-default, 1lh));
+  }
+
+  .flow > .flow > .flow {
+    --_flow-a: var(--flow-space, var(--_flow-default, 1lh));
+    --_flow-b: inherit;
+  }
+
+  .flow > * + *,
+  .flow > .flow > .flow > * + * {
+    margin-block-start: var(--_flow-a);
+  }
+
+  .flow > .flow > * + * {
+    margin-block-start: var(--_flow-b);
   }
 
   /* Fallback para navegadores sin unidad lh (Chrome 99–108, Safari 15.4–16.3, Firefox 97–119) */
   @supports not (margin-block-start: 1lh) {
-    .flow > * + * {
-      margin-block-start: var(--flow-space, 1.5em);
-    }
+    :root { --_flow-default: 1.5em; }
   }
 }
 /* ==========================================================================
    Fluid CSS — Layout Layer
    Primitivas de layout intrínsecas y fluidas sin breakpoints manuales.
    ========================================================================== */
+
+/* Ajustes de una sola primitiva: no se heredan a las primitivas anidadas.
+   Para cambiar el valor por defecto de todas: .stack { --stack-space: … } en tu CSS. */
+@property --stack-space { syntax: "*"; inherits: false; }
+@property --cluster-space { syntax: "*"; inherits: false; }
+@property --grid-space { syntax: "*"; inherits: false; }
+@property --grid-min { syntax: "*"; inherits: false; }
 
 @layer fluid.layout {
   /* Contenedor centrado de página con margen lateral fluido */

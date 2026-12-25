@@ -14,12 +14,20 @@ Importa `dist/fluid.css` (o `dist/fluid.min.css`):
 O desde tu bundler JS/CSS (instalando vía GitHub con tag de versión o paquete local):
 
 ```bash
-npm install github:carpad88/fluid-css#v0.6.1
+npm install github:carpad88/fluid-css#v1.0.0
 ```
 
 ```js
 import "fluid-css"; // o "fluid-css/min"
 ```
+
+**Prefijo opcional.** Por defecto no hay prefijo. Si otro framework ya define nombres como `.p-m` o `--space-m`, genera una copia con el tuyo (con el paquete ya instalado como arriba):
+
+```bash
+npx fluid-css --prefix fl --out src/fluid.css   # --min: minificado · --debug: hoja de depuración
+```
+
+Obtienes `.fl-p-m`, `.fl-type-h2`, `--fl-space-m`, etc. No cambian las capas `fluid.*` ni los atributos `data-fluid`, `data-curve` y `data-vf`.
 
 ### 2. Regla importante sobre resets y `@layer`
 Fluid CSS organiza sus capas en este orden:
@@ -51,12 +59,23 @@ El motor usa matemática CSS pura (`pow()`, `clamp()`, `tan(atan2())`) sin `@key
 - **Escala desacoplada + alias semánticos:** usa tallas puras (`.type-xs` hasta `.type-5xl`, `--step--2` a `--step-7`) o sus alias semánticos equivalentes (`.type-body`, `.type-h4`–`.type-h1`, `.type-display`).
 - **Leading y tracking por nivel:** cada `.type-*` acepta `--type-<talla>-lh-min/max` y `--type-<talla>-ls-min/max` (así como sus alias `--type-<rol>-lh-min/max`, ej. `--type-3xl-lh-min: 0.88; --type-3xl-lh-max: 0.84;`).
 - **Recorte óptico (`.type-trim`):** opt-in progresivo (`@supports (text-box-trim: trim-both)`) que recorta el *half-leading* superior/inferior a `cap alphabetic` (personalizable con `--type-trim-edge`).
-- **Pares libres fuera de escala (`.type-fluid`):** interpola cualquier rango (`--type-fluid-from`, `--type-fluid-to`, `--type-fluid-lh-min/max`, `--type-fluid-ls-min/max`) con la misma curva `--_e`, protegido contra herencia accidental con `@property { inherits: false }`.
-- **Variable Fonts:** agrega `.vf-wght` y/o `.vf-opsz` en fuentes variables para vincular peso y tamaño óptico a `--_e`.
+- **Pares libres fuera de escala (`.type-fluid`):** interpola cualquier rango (`--type-fluid-min/max`, `--type-fluid-lh-min/max`, `--type-fluid-ls-min/max`) con la misma curva `--_e`, protegido contra herencia accidental con `@property { inherits: false }`.
+- **Variable Fonts:** `.vf-wght` vincula el peso a `--_e`. El tamaño óptico (`opsz`) sigue al `font-size` real; `.vf-opsz` lo reactiva si otra hoja lo desactivó.
 
 ### 6. Utilidades y depuración
 - **Utilidades:** `.p`, `.px`, `.py`, `.pt`, `.pb`, `.m`, `.mx`, `.my`, `.mt`, `.mb`, `.gap` y `.flow` existen para todos los valores: `0`, `3xs`–`3xl` y los pares (`xs-m`, `s-l`, `s-2xl`, `m-xl`, `m-2xl`, `l-2xl`, `xl-3xl`).
 - **`fluid-css/debug`:** hoja opcional para desarrollo que marca en rojo los usos que fallan en silencio, como `.p-m` sobre el propio `[data-fluid]` o un `data-curve` mal escrito. No la incluyas en producción.
+
+## Migrar de 0.6 a 1.0
+
+| Antes | Ahora |
+| :--- | :--- |
+| `--type-fluid-from` / `--type-fluid-to` | `--type-fluid-min` / `--type-fluid-max` |
+| `--vf-opsz-min` / `--vf-opsz-max` | Retiradas: `opsz` sigue al `font-size` real |
+| `--flow-space`, `--stack-space`, `--cluster-space`, `--grid-space` y `--grid-min` se heredaban | Solo afectan al elemento donde se definen. Para un valor global: `.stack { --stack-space: … }` |
+| `.flow-*` o `--flow-space` en un hijo cambiaba su propio margen | Cambia solo el de sus hijos. Para un hijo concreto: `.mt-*` |
+
+`fluid-css/debug` marca en rojo las variables retiradas que queden en atributos `style`.
 
 ## Documentación interactiva
 
